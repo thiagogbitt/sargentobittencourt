@@ -52,6 +52,9 @@ p+p{margin-top:16px}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{font:700 20px/1 Oswald,sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase}
 .brand span{color:var(--gold)}
+header .brand{white-space:nowrap}
+@media (max-width:1120px){header .brand{font-size:17px;letter-spacing:.05em}}
+@media (max-width:420px){header .brand{font-size:15px;letter-spacing:.03em}}
 .nav{display:flex;gap:26px;list-style:none}
 .nav a{font:500 14px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#cfccc2}
 .nav a:hover{color:var(--gold)}
@@ -209,7 +212,7 @@ footer a:hover{color:var(--gold)}
 
 <header class="top">
  <div class="wrap">
-  <a class="brand" href="#inicio">SGT <span>Bittencourt</span></a>
+  <a class="brand" href="#inicio">Thiago Gonçalves <span>Bittencourt</span></a>
   <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
   <nav aria-label="Menu principal"><ul class="nav" id="menu">
    <li><a href="#inicio">Início</a></li>

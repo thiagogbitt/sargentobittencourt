@@ -89,11 +89,12 @@ dl.det dd{flex:1}
 </head>
 <body>
 
-<main class="tool">
+<main class="tool" id="tool" style="display:none">
+ <p style="margin-bottom:14px"><a href="./" style="color:var(--gold);font-size:14px">← Voltar ao painel</a></p>
  <h1>Gerador de <span>Proposta</span></h1>
- <p class="sub">Uso interno do Sargento Bittencourt. Cole o pedido que chegou no WhatsApp, confira os campos, ponha o valor e gere o PDF.</p>
+ <p class="sub" id="sub">Confira os campos, ponha o valor e gere o PDF.</p>
 
- <div class="box">
+ <div class="box" id="boxcola">
   <h2>1 · Cole o pedido do WhatsApp</h2>
   <textarea id="cola" placeholder="Cole aqui a mensagem inteira que chegou pelo site"></textarea>
   <button class="btn" type="button" id="ler" style="margin-top:10px">Preencher com o pedido</button>
@@ -143,11 +144,14 @@ Som, microfone e projetor no local</textarea><p class="hint">Em palestra online,
  </div>
  <p class="hint" style="margin-top:10px">No celular: toque em Gerar PDF e escolha "Salvar como PDF" (Android) ou compartilhar e salvar em Arquivos (iPhone). Depois mande o PDF no WhatsApp do cliente.</p>
  <p class="msg" id="copiado">Mensagem copiada. Cole no WhatsApp do cliente junto com o PDF.</p>
+ <button class="btn" type="button" id="enviada" style="display:none;margin-top:12px">Marcar no painel: proposta enviada (guarda o valor)</button>
+ <p class="msg" id="marcado"></p>
 
  <p class="prev-t">Prévia da proposta</p>
 </main>
 
-<div class="doc" id="doc">
+<div id="trava" style="padding:80px 20px;text-align:center;color:var(--mut)">Conferindo o acesso…</div>
+<div class="doc" id="doc" style="display:none">
  <section class="pg cover">
   <div class="ph" style="background-image:url(../assets/sobre-social.webp)"></div>
   <div class="ct">
@@ -206,6 +210,8 @@ Som, microfone e projetor no local</textarea><p class="hint">Em palestra online,
  </section>
 </div>
 
+<script src="../config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 (function(){
 var PAL={
@@ -254,6 +260,29 @@ $('copiar').addEventListener('click',function(){
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){prompt('Copie a mensagem:',txt)});else prompt('Copie a mensagem:',txt);
 });
 render();
+
+/* ---- acesso e pedido salvo no painel ---- */
+var CFG=window.SB_DB||{},sb=(CFG.url&&window.supabase)?window.supabase.createClient(CFG.url,CFG.key):null;
+var pid=new URLSearchParams(location.search).get('id');
+function libera(){$('trava').style.display='none';$('tool').style.display='';$('doc').style.display='';}
+(async function(){
+ if(!sb){$('trava').textContent='Não consegui ligar ao banco. Confira a internet e recarregue.';return}
+ var s=await sb.auth.getSession();
+ if(!s.data.session){location.replace('./');return}
+ var eq=await sb.rpc('eh_equipe');if(eq.error||eq.data!==true){location.replace('./');return}
+ libera();
+ if(!pid)return;
+ var r=await sb.from('pedidos').select('*').eq('id',pid).single();
+ if(r.error||!r.data){$('sub').textContent='Não achei esse pedido. Preencha à mão.';return}
+ var p=r.data,mapa={palestra:'palestra',nome:'nome',empresa:'empresa',cargo:'cargo',cidade:'cidade',tipo:'tipo',formato:'formato',data_prev:'data',publico:'publico'};
+ Object.keys(mapa).forEach(function(k){if(!p[k])return;if(k==='palestra'&&!PAL[p[k]])return;$(mapa[k]).value=p[k]});
+ if(p.valor!=null)$('valor').value=String(p.valor).replace('.',',');
+ $('boxcola').style.display='none';
+ $('sub').textContent='Pedido de '+(p.empresa||p.nome||'cliente')+' preenchido. Confira, ponha o valor e gere o PDF.'+(p.palestra&&!PAL[p.palestra]?' O cliente pediu ajuda para escolher a palestra: escolha a que mais combina.':'');
+ $('enviada').style.display='';
+ $('enviada').onclick=async function(){var val=num(v('valor'));var u=await sb.from('pedidos').update({status:'proposta_enviada',valor:isNaN(val)?null:val,atualizado_em:new Date().toISOString()}).eq('id',pid);var m=$('marcado');m.style.display='block';m.textContent=u.error?'Não consegui marcar: '+u.error.message:'Pronto. No painel, este pedido agora aparece como "Proposta enviada".'};
+ render();
+})();
 })();
 </script>
 </body>

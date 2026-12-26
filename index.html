@@ -510,6 +510,7 @@ footer a:hover{color:var(--gold)}
  </form>
 </dialog>
 
+<script src="config.js"></script>
 <script>
 (function(){var d=document.getElementById('pedido'),f=document.getElementById('pedido-form');if(!d||!f)return;
 var nat=typeof d.showModal==='function';
@@ -522,11 +523,19 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!nat)fechar
 f.addEventListener('submit',function(e){e.preventDefault();var req=[f.palestra,f.nome,f.empresa,f.cidade];for(var i=0;i<req.length;i++){if(!req[i].value.trim()){req[i].setCustomValidity('Preencha este campo');req[i].reportValidity();req[i].setCustomValidity('');return}}
 var L=[['Palestra',f.palestra.value],['Nome',f.nome.value],['Empresa',f.empresa.value],['Cargo',f.cargo.value],['Cidade do evento',f.cidade.value],['Tipo de evento',f.tipo.value],['Formato',f.formato.value],['Data prevista',f.data.value],['Participantes',f.publico.value],['Observações',f.obs.value]];
 var t='Olá, Sargento Bittencourt! Vim pelo site e quero levar uma palestra para o meu evento.\n';L.forEach(function(x){if(x[1].trim())t+='\n*'+x[0]+':* '+x[1].trim()});
+try{var C=window.SB_DB;if(C&&C.url&&window.fetch){var cut=function(s,n){return String(s||'').trim().slice(0,n)};fetch(C.url+'/rest/v1/pedidos',{method:'POST',keepalive:true,headers:{'apikey':C.key,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({palestra:cut(f.palestra.value,120),nome:cut(f.nome.value,200),empresa:cut(f.empresa.value,200),cargo:cut(f.cargo.value,200),cidade:cut(f.cidade.value,200),tipo:cut(f.tipo.value,120),formato:cut(f.formato.value,40),data_prev:cut(f.data.value,120),publico:cut(f.publico.value,60),obs:cut(f.obs.value,2000)})}).catch(function(){})}}catch(x){}
 var u='https://wa.me/5569981279266?text='+encodeURIComponent(t);document.getElementById('pedido-link').href=u;document.getElementById('pedido-ok').style.display='block';
 var w=window.open(u,'_blank','noopener');if(!w)location.href=u})})();
 (function(){var b=document.querySelector('.menu-btn'),n=document.getElementById('menu');
 b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
 n.addEventListener('click',function(e){if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false')}});})();
+/* Contador de visitas: uma linha por visita (sessão), sem cookie e sem dado pessoal. */
+(function(){try{var C=window.SB_DB;if(!C||!C.url||!window.fetch||navigator.webdriver||/^(localhost|127\.)/.test(location.hostname))return;
+var ss=window.sessionStorage;if(ss.getItem('sb_v'))return;var id=Math.random().toString(36).slice(2,12);ss.setItem('sb_v',id);
+var ref='';try{var r=document.referrer?new URL(document.referrer).hostname:'';if(r&&r!==location.hostname)ref=r.replace(/^www\./,'').replace(/^(l|lm|m)\./,'')}catch(x){}
+var q=new URLSearchParams(location.search),utm=q.get('utm_source')||q.get('fbclid')&&'facebook-anuncio'||'';
+var w=Math.min(screen.width,window.innerWidth||9999),ap=/iPad|Tablet/i.test(navigator.userAgent)||(w>=700&&w<1024&&'ontouchstart' in window)?'tablet':(w<700?'celular':'computador');
+fetch(C.url+'/rest/v1/visitas',{method:'POST',keepalive:true,headers:{'apikey':C.key,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({pagina:location.pathname.slice(0,200),origem:ref.slice(0,200),utm:String(utm).slice(0,100),aparelho:ap,visitante:id})}).catch(function(){})}catch(e){}})();
 </script>
 </body>
 </html>

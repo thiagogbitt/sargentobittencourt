@@ -194,6 +194,8 @@ header .brand{white-space:nowrap}
 /* final */
 .pedido{border:1px solid var(--line);border-top:3px solid var(--gold);background:var(--bg2);color:var(--tx);padding:0;width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto}
 .pedido::backdrop{background:rgba(5,6,4,.82)}
+.pedido:not([open]){display:none}
+.pedido.fb{position:fixed;inset:0;z-index:1000;margin:auto;overflow:auto;box-shadow:0 0 0 100vmax rgba(5,6,4,.82)}
 .pedido form{padding:34px 32px 30px}
 .pedido h3{font-size:clamp(26px,3.4vw,34px);line-height:1.05;padding-right:40px}
 .pedido .intro{color:var(--mut);margin:10px 0 24px;font-size:15px}
@@ -509,10 +511,14 @@ footer a:hover{color:var(--gold)}
 </dialog>
 
 <script>
-(function(){var d=document.getElementById('pedido'),f=document.getElementById('pedido-form');if(!d||typeof d.showModal!=='function')return;
-document.querySelectorAll('a[data-palestra]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();f.reset();document.getElementById('pedido-ok').style.display='none';f.palestra.value=a.getAttribute('data-palestra')||'';d.showModal();(f.palestra.value?f.nome:f.palestra).focus()})});
-d.querySelector('[data-fechar]').addEventListener('click',function(){d.close()});
-d.addEventListener('click',function(e){if(e.target===d)d.close()});
+(function(){var d=document.getElementById('pedido'),f=document.getElementById('pedido-form');if(!d||!f)return;
+var nat=typeof d.showModal==='function';
+function abrir(){if(nat){d.showModal()}else{d.setAttribute('open','');d.classList.add('fb')}}
+function fechar(){if(nat&&d.open){d.close()}else{d.removeAttribute('open');d.classList.remove('fb')}}
+document.querySelectorAll('a[data-palestra]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();f.reset();document.getElementById('pedido-ok').style.display='none';f.palestra.value=a.getAttribute('data-palestra')||'';abrir();try{(f.palestra.value?f.nome:f.palestra).focus()}catch(x){}})});
+d.querySelector('[data-fechar]').addEventListener('click',fechar);
+d.addEventListener('click',function(e){if(e.target===d)fechar()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!nat)fechar()});
 f.addEventListener('submit',function(e){e.preventDefault();var req=[f.palestra,f.nome,f.empresa,f.cidade];for(var i=0;i<req.length;i++){if(!req[i].value.trim()){req[i].setCustomValidity('Preencha este campo');req[i].reportValidity();req[i].setCustomValidity('');return}}
 var L=[['Palestra',f.palestra.value],['Nome',f.nome.value],['Empresa',f.empresa.value],['Cargo',f.cargo.value],['Cidade do evento',f.cidade.value],['Tipo de evento',f.tipo.value],['Formato',f.formato.value],['Data prevista',f.data.value],['Participantes',f.publico.value],['Observações',f.obs.value]];
 var t='Olá, Sargento Bittencourt! Vim pelo site e quero levar uma palestra para o meu evento.\n';L.forEach(function(x){if(x[1].trim())t+='\n*'+x[0]+':* '+x[1].trim()});

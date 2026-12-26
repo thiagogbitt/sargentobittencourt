@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sargento Bittencourt · Palestras, Mentoria e Livros</title>
+<meta name="description" content="Veterano das Forças Especiais, palestrante e autor. Palestras para empresas, mentoria e livros para quem precisa decidir e agir quando a pressão aperta.">
+<link rel="canonical" href="https://sargentobittencourt.com.br/">
+<meta name="theme-color" content="#0b0c0a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Sargento Bittencourt">
+<meta property="og:title" content="Sargento Bittencourt · Palestras, Mentoria e Livros">
+<meta property="og:description" content="Pressão não escolhe hora. Preparo, sim. Palestras para empresas, mentoria e livros.">
+<meta property="og:url" content="https://sargentobittencourt.com.br/">
+<meta property="og:image" content="https://sargentobittencourt.com.br/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="assets/hero-sargento.webp" fetchpriority="high">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0c0a;--bg2:#121410;--bg3:#1a1c17;--line:#2a2d25;--tx:#e9e6dd;--mut:#a6a397;--gold:#c8a24a;--gold2:#e0bd66;--olive:#4b5236}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--tx);font:400 17px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block;height:auto}
+a{color:inherit}
+h1,h2,h3,.ttl{font-family:Oswald,Impact,"Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.02em;line-height:1.08;font-weight:700}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+section{padding:96px 0;border-top:1px solid var(--line)}
+.eyebrow{display:inline-flex;align-items:center;gap:12px;font:600 13px/1 Inter,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+.eyebrow::before{content:"";width:36px;height:2px;background:var(--gold)}
+h2{font-size:clamp(32px,5vw,54px);margin-bottom:24px}
+h2 em{font-style:normal;color:var(--gold)}
+p+p{margin-top:16px}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--tx)}
+.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:14px 26px;font:600 15px/1.2 Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:2px solid var(--gold);transition:background .2s,color .2s,transform .2s;text-align:center}
+.btn-gold{background:var(--gold);color:#12130f}
+.btn-gold:hover{background:var(--gold2);border-color:var(--gold2)}
+.btn-ghost{color:var(--tx);border-color:#5b5e52}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn:active{transform:translateY(1px)}
+.btn svg{width:20px;height:20px;flex:none}
+/* header */
+.top{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(11,12,10,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{font:700 20px/1 Oswald,sans-serif;letter-spacing:.08em;text-decoration:none;text-transform:uppercase}
+.brand span{color:var(--gold)}
+.nav{display:flex;gap:26px;list-style:none}
+.nav a{font:500 14px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:#cfccc2}
+.nav a:hover{color:var(--gold)}
+.menu-btn{display:none;background:none;border:0;color:var(--tx);width:44px;height:44px;cursor:pointer}
+.menu-btn svg{width:28px;height:28px}
+@media (max-width:900px){
+ .menu-btn{display:grid;place-items:center}
+ .nav{position:fixed;top:68px;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line);display:none}
+ .nav.open{display:flex}
+ .nav a{display:block;padding:18px 20px;border-top:1px solid var(--line);font-size:15px}
+}
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;padding:110px 0 0;border:0;overflow:hidden;background:radial-gradient(80% 70% at 75% 40%,#23261c 0%,var(--bg) 70%)}
+.hero::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:56px 56px;pointer-events:none}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:end}
+.hero-txt{padding-bottom:110px}
+.name{font:700 clamp(15px,1.6vw,18px)/1 Oswald,sans-serif;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
+.role{margin:14px 0 28px;font:500 14px/1.5 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.hero h1{font-size:clamp(42px,7vw,88px);margin-bottom:26px}
+.hero h1 span{display:block;color:var(--gold)}
+.hero .lead{max-width:540px;color:#d6d3c9;margin-bottom:36px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px}
+.hero-img{align-self:end;justify-self:center;position:relative}
+.hero-img img{width:min(460px,100%);filter:contrast(1.05)}
+.hero-img::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;background:linear-gradient(transparent,var(--bg))}
+@media (max-width:900px){
+ .hero{min-height:auto;padding-top:96px}
+ .hero .wrap{grid-template-columns:1fr;gap:0}
+ .hero-txt{padding-bottom:0}
+ .hero-img{order:-1;margin-bottom:8px;max-height:46svh;overflow:hidden}
+ .hero-img img{width:min(270px,70vw)}
+ .hero-txt{position:relative;z-index:3}
+ .ctas .btn{flex:1 1 100%}
+ .hero{padding-bottom:64px}
+}
+/* sobre */
+.split{display:grid;grid-template-columns:.9fr 1.1fr;gap:64px;align-items:center}
+.photo{position:relative}
+.photo img{width:100%;aspect-ratio:4/5;object-fit:cover;filter:grayscale(.25) contrast(1.05)}
+.photo::before{content:"";position:absolute;inset:-14px 14px 14px -14px;border:2px solid var(--gold);z-index:-1}
+.motto{margin-top:32px;padding:22px 0 0;border-top:1px solid var(--line);font:700 clamp(26px,3.4vw,38px)/1.15 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.motto span{color:var(--gold)}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:44px}.photo{max-width:440px;margin-left:14px}}
+/* palestras */
+.pal-intro{max-width:760px;margin-bottom:56px}
+.feature{display:grid;grid-template-columns:1.2fr .8fr;background:var(--bg2);border:1px solid var(--line);margin-bottom:56px}
+.feature-txt{padding:56px}
+.tag{display:inline-block;font:600 12px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#12130f;background:var(--gold);padding:8px 12px;margin-bottom:22px}
+.feature h3{font-size:clamp(46px,7vw,84px);line-height:.95}
+.feature .sub{font:600 clamp(19px,2.2vw,24px)/1.25 Oswald,sans-serif;text-transform:uppercase;color:var(--gold);margin:12px 0 26px;letter-spacing:.03em}
+.feature .for{margin:24px 0 32px;padding:14px 18px;border-left:3px solid var(--gold);background:var(--bg3);font-weight:500}
+.feature-img img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+@media (max-width:900px){.feature{grid-template-columns:1fr}.feature-img{order:-1;max-height:440px;overflow:hidden}.feature-txt{padding:32px 22px}}
+.subh{font-size:clamp(22px,2.6vw,28px);margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:56px}
+.card{background:var(--bg2);border:1px solid var(--line);padding:24px 20px;border-top:3px solid var(--olive);transition:border-color .2s}
+.card:hover{border-top-color:var(--gold)}
+.card .n{font:700 14px/1 Oswald,sans-serif;color:var(--gold);letter-spacing:.1em}
+.card h4{font:600 19px/1.2 Oswald,sans-serif;text-transform:uppercase;margin-top:12px;letter-spacing:.02em}
+@media (max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:480px){.cards{grid-template-columns:1fr}}
+.solve{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px;list-style:none;margin-bottom:48px}
+.solve li{position:relative;padding:16px 0 16px 36px;border-bottom:1px solid var(--line)}
+.solve li::before{content:"";position:absolute;left:4px;top:24px;width:14px;height:14px;border:2px solid var(--gold);transform:rotate(45deg)}
+@media (max-width:700px){.solve{grid-template-columns:1fr}}
+.cred{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;padding:36px;background:linear-gradient(90deg,var(--bg3),var(--bg2));border:1px solid var(--line)}
+.cred small{display:block;margin-top:14px;color:var(--gold);font-weight:600;letter-spacing:.04em}
+@media (max-width:800px){.cred{grid-template-columns:1fr;padding:26px 22px}.cred .btn{width:100%}}
+/* treinamentos */
+.train{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:36px}
+.train .box{background:var(--bg2);border:1px solid var(--line);padding:40px 32px}
+.train .box h3{font-size:clamp(26px,3vw,34px)}
+.train .box p{margin-top:12px;color:var(--mut)}
+.train .box .ttl{font-size:13px;color:var(--gold);letter-spacing:.2em;font-family:Inter,sans-serif;font-weight:600;margin-bottom:14px}
+@media (max-width:800px){.train{grid-template-columns:1fr}.train .box{padding:30px 22px}}
+/* mentoria */
+.mentoria{position:relative;background:var(--bg2);overflow:hidden}
+.mentoria::before{content:"P.A.R.E.";position:absolute;right:-20px;bottom:-40px;font:700 clamp(120px,22vw,300px)/1 Oswald,sans-serif;color:rgba(200,162,74,.06);pointer-events:none;letter-spacing:.02em}
+.mentoria .wrap{position:relative}
+.mentoria h3{font-size:clamp(40px,6vw,72px);color:var(--gold);margin:6px 0 26px}
+.mentoria .lead{max-width:680px;margin-bottom:36px}
+/* livros */
+.books{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.book{display:flex;flex-direction:column;background:var(--bg2);border:1px solid var(--line);padding:28px}
+.book img{width:72%;margin:0 auto 26px;box-shadow:0 24px 40px rgba(0,0,0,.6)}
+.book h3{font-size:22px;margin-bottom:10px}
+.book p{color:var(--mut);flex:1;margin-bottom:22px}
+.sold{margin-top:36px;text-align:center;font:700 clamp(22px,3vw,30px)/1.2 Oswald,sans-serif;text-transform:uppercase}
+.sold span{color:var(--gold)}
+@media (max-width:900px){.books{grid-template-columns:1fr;max-width:460px;margin-inline:auto}}
+/* depoimentos */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.q{background:var(--bg2);border:1px solid var(--line);padding:30px 26px;display:flex;flex-direction:column}
+.q::before{content:"\201C";font:700 64px/.6 Oswald,serif;color:var(--gold);margin-bottom:14px}
+.q blockquote{flex:1;font-size:17px}
+.q figcaption{margin-top:20px;color:var(--gold);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.q.photo-q{flex-direction:row;gap:20px;align-items:flex-start}
+.q.photo-q::before{display:none}
+.q.photo-q img{width:96px;flex:none;border:1px solid var(--line)}
+@media (max-width:1000px){.quotes{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.quotes{grid-template-columns:1fr}}
+/* experiencia */
+.exp-banner{height:340px;background:url(assets/experiencia-sniper.webp) center 40%/cover;position:relative;border-bottom:1px solid var(--line)}
+.exp-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,12,10,.25),var(--bg))}
+.experiencia{border-top:0;padding-top:0}
+.experiencia .wrap{margin-top:-120px;position:relative;z-index:2}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.col{background:var(--bg2);border:1px solid var(--line);padding:36px 32px}
+.col h3{font-size:26px;margin-bottom:18px;color:var(--gold)}
+.col ul{list-style:none}
+.col li{padding:11px 0 11px 24px;border-bottom:1px solid var(--line);position:relative}
+.col li:last-child{border:0}
+.col li::before{content:"";position:absolute;left:0;top:21px;width:10px;height:2px;background:var(--gold)}
+@media (max-width:800px){.cols{grid-template-columns:1fr}.col{padding:28px 22px}.exp-banner{height:240px}.experiencia .wrap{margin-top:-70px}}
+/* faq */
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;align-items:center;padding:22px 0;font:600 clamp(18px,2vw,21px)/1.3 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 30px/1 Inter,sans-serif;color:var(--gold);transition:transform .2s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 22px;color:var(--mut)}
+/* final */
+.final{text-align:center;background:radial-gradient(70% 90% at 50% 100%,#23261c,var(--bg) 70%)}
+.final h2{max-width:900px;margin:0 auto 36px;font-size:clamp(34px,5.5vw,64px)}
+footer{border-top:1px solid var(--line);padding:40px 0 100px;color:var(--mut);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:20px 36px;justify-content:space-between;align-items:center}
+footer nav{display:flex;gap:24px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--gold)}
+/* whats */
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);transition:transform .2s}
+.wa-float:hover{transform:scale(1.07)}
+.wa-float svg{width:32px;height:32px;fill:#fff}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (max-width:600px){section{padding:68px 0}body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="#inicio">SGT <span>Bittencourt</span></a>
+  <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  <nav aria-label="Menu principal"><ul class="nav" id="menu">
+   <li><a href="#inicio">Início</a></li>
+   <li><a href="#sobre">Sobre</a></li>
+   <li><a href="#palestras">Palestras</a></li>
+   <li><a href="#treinamentos">Treinamentos</a></li>
+   <li><a href="#mentoria">Mentoria</a></li>
+   <li><a href="#livros">Livros</a></li>
+   <li><a href="#contato">Contato</a></li>
+  </ul></nav>
+ </div>
+</header>
+
+<main>
+<section class="hero" id="inicio">
+ <div class="wrap">
+  <div class="hero-txt">
+   <p class="name">Sargento Bittencourt</p>
+   <p class="role">Veterano das Forças Especiais · Palestrante · Autor</p>
+   <h1>Pressão não escolhe hora. <span>Preparo, sim.</span></h1>
+   <p class="lead">Palestras para empresas, mentoria e livros para quem precisa decidir e agir quando a pressão aperta.</p>
+   <div class="ctas">
+    <a class="btn btn-gold" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20quero%20levar%20a%20palestra%20Time%20de%20Elite%20para%20minha%20empresa" target="_blank" rel="noopener">Levar a palestra para minha empresa</a>
+    <a class="btn btn-ghost" href="#mentoria">Conhecer a mentoria</a>
+   </div>
+  </div>
+  <div class="hero-img"><img src="assets/hero-sargento.webp" width="652" height="1000" alt="Sargento Bittencourt de braços cruzados" fetchpriority="high"></div>
+ </div>
+</section>
+
+<section id="sobre">
+ <div class="wrap split">
+  <div class="photo"><img src="assets/sobre-campo.webp" width="800" height="1203" alt="Thiago Bittencourt camuflado em operação de campo" loading="lazy"></div>
+  <div>
+   <p class="eyebrow">Sobre</p>
+   <h2>Thiago <em>Bittencourt</em></h2>
+   <p class="lead">Sou Thiago Bittencourt. Foram 17 anos no Exército Brasileiro, boa parte deles nas Forças Especiais.</p>
+   <p>Fiz os principais cursos de elite do Exército: Paraquedista, Sniper, Mergulhador de Combate, Guerra na Selva, Ações de Comandos e Forças Especiais. Fui o primeiro colocado na maioria deles e, depois, instrutor desses cursos.</p>
+   <p>Em 2023 tirei a farda e entrei na iniciativa privada. Abri do zero uma operação internacional e hoje sou Diretor de Negócios Internacionais e sócio da empresa.</p>
+   <p class="motto">A farda sai. <span>A mentalidade fica.</span></p>
+  </div>
+ </div>
+</section>
+
+<section id="palestras">
+ <div class="wrap">
+  <div class="pal-intro">
+   <p class="eyebrow">Palestras</p>
+   <h2>Liderança, decisão e desempenho <em>sob pressão</em></h2>
+   <p class="lead">Toda empresa vive sob pressão. A diferença está em como as pessoas reagem quando ela aperta: com foco e equilíbrio, ou no impulso.</p>
+  </div>
+
+  <article class="feature">
+   <div class="feature-txt">
+    <span class="tag">Palestra principal</span>
+    <h3>Time de Elite</h3>
+    <p class="sub">Como transformar pessoas comuns em times de elite</p>
+    <p>Nas Forças Especiais ninguém chega pronto. Gente comum vira equipe de elite porque é treinada do jeito certo, todos os dias, sob pressão.</p>
+    <p>Nesta palestra eu levo esse treinamento para dentro da sua empresa: o que separa uma equipe comum de um time que entrega quando a pressão aperta, e como a sua equipe começa a mudar já no dia seguinte.</p>
+    <p class="for">Para SIPAT, convenção de vendas, encontro de líderes e cooperativas.</p>
+    <a class="btn btn-gold" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20quero%20a%20palestra%20Time%20de%20Elite%20na%20minha%20empresa" target="_blank" rel="noopener">Quero essa palestra na minha empresa</a>
+   </div>
+   <div class="feature-img"><img src="assets/palestra-terno.webp" width="800" height="1271" alt="Sargento Bittencourt palestrando com microfone" loading="lazy"></div>
+  </article>
+
+  <h3 class="subh">Outras palestras</h3>
+  <div class="cards">
+   <div class="card"><span class="n">01</span><h4>Pensar e Agir sob Pressão</h4></div>
+   <div class="card"><span class="n">02</span><h4>Liderança sob Pressão</h4></div>
+   <div class="card"><span class="n">03</span><h4>Inteligência Emocional e Resiliência</h4></div>
+   <div class="card"><span class="n">04</span><h4>Tomada de Decisão Estratégica</h4></div>
+   <div class="card"><span class="n">05</span><h4>Forças Especiais nos Negócios</h4></div>
+  </div>
+
+  <h3 class="subh">Para resolver</h3>
+  <ul class="solve">
+   <li>Perda de foco sob pressão e cobrança</li>
+   <li>Reações emocionais em situações de alta exigência</li>
+   <li>Dificuldade de manter o equilíbrio diante dos desafios</li>
+   <li>Falta de clareza nas prioridades</li>
+   <li>Lideranças sobrecarregadas, sem delegação e sem clareza de papel</li>
+   <li>Equipes desalinhadas e pouco comprometidas</li>
+  </ul>
+
+  <div class="cred">
+   <p>Como instrutor dos cursos de Comandos e Forças Especiais, conduzi simulações de alto estresse para avaliar o equilíbrio emocional e a decisão de militares de elite. É essa experiência que eu levo para a sua empresa.<small>Credenciado no SESCOOP/SC · Programas sob medida para cada organização.</small></p>
+   <a class="btn btn-gold" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20quero%20levar%20uma%20palestra%20para%20minha%20empresa" target="_blank" rel="noopener">Levar uma palestra para minha empresa</a>
+  </div>
+ </div>
+</section>
+
+<section id="treinamentos">
+ <div class="wrap">
+  <p class="eyebrow">Treinamentos</p>
+  <h2>Treinamentos para <em>empresas</em></h2>
+  <div class="train">
+   <div class="box"><p class="ttl">Programa</p><h3>Formação de Líderes e Times de Alta Performance</h3></div>
+   <div class="box"><p class="ttl">Experiência</p><h3>Travessia: o jogo</h3><p>Simulação de pressão e desafios reais · 12 horas</p></div>
+  </div>
+  <a class="btn btn-gold" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20quero%20montar%20um%20treinamento%20para%20minha%20equipe" target="_blank" rel="noopener">Montar um treinamento para minha equipe</a>
+ </div>
+</section>
+
+<section class="mentoria" id="mentoria">
+ <div class="wrap">
+  <p class="eyebrow">Mentoria · Como pensar e agir sob pressão</p>
+  <h3>Protocolo P.A.R.E.</h3>
+  <p class="lead">Na hora da pressão, a maioria das pessoas trava ou reage no impulso. Depois se arrepende. A mentoria ensina o que fazer nesses segundos, com o mesmo protocolo que usei onde errar não era uma opção.</p>
+  <a class="btn btn-gold" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20quero%20saber%20mais%20sobre%20a%20mentoria%20Protocolo%20P.A.R.E." target="_blank" rel="noopener">Quero a mentoria</a>
+ </div>
+</section>
+
+<section id="livros">
+ <div class="wrap">
+  <p class="eyebrow">Livros</p>
+  <h2>Os <em>livros</em></h2>
+  <div class="books">
+   <article class="book">
+    <img src="assets/livro-ate-o-fim.webp" width="480" height="758" alt="Capa do livro Até o Fim: Desistir Nunca Mais" loading="lazy">
+    <h3>Até o Fim: Desistir Nunca Mais</h3>
+    <p>Como eliminar o "quase" da sua vida e transformar dúvida em decisão.</p>
+    <a class="btn btn-gold" href="https://pay.hotmart.com/K102795148W?checkoutMode=10" target="_blank" rel="noopener">Comprar</a>
+   </article>
+   <article class="book">
+    <img src="assets/livro-controle-sua-mente.webp" width="480" height="688" alt="Capa do livro Controle sua Mente ou Ela Controlará Você" loading="lazy">
+    <h3>Controle sua Mente ou Ela Controlará Você</h3>
+    <p>Cinco fundamentos para transformar dor em força.</p>
+    <a class="btn btn-gold" href="https://pay.hotmart.com/G103078010T?off=p43fu6yz"target="_blank" rel="noopener">Comprar</a>
+   </article>
+   <article class="book">
+    <img src="assets/livro-essa-historia.webp" width="480" height="750" alt="Capa do livro Essa História Pode Ser Sua" loading="lazy">
+    <h3>Essa História Pode Ser Sua</h3>
+    <p>Os atributos dos cursos operacionais aplicados à vida civil.</p>
+    <a class="btn btn-gold" href="https://pay.hotmart.com/U103718766A?off=nxv43jpj" target="_blank" rel="noopener">Comprar</a>
+   </article>
+  </div>
+  <p class="sold">Mais de <span>1.000 livros</span> vendidos.</p>
+ </div>
+</section>
+
+<section id="leitores">
+ <div class="wrap">
+  <p class="eyebrow">Depoimentos</p>
+  <h2>O que dizem os <em>leitores</em></h2>
+  <div class="quotes">
+   <figure class="q"><blockquote>Até o fim com certeza é um livro que o conhecimento sai do papel pra vida real.</blockquote><figcaption>Leitor, Instagram</figcaption></figure>
+   <figure class="q"><blockquote>Estou lendo o livro e é simplesmente uma lição de vida, todo pai, marido e filho deveria ler.</blockquote><figcaption>Leitor, Instagram</figcaption></figure>
+   <figure class="q"><blockquote>Comprei seu livro e li em dois dias, pq não conseguia parar de ler.</blockquote><figcaption>Daniel</figcaption></figure>
+   <figure class="q"><blockquote>Ontem terminei teu livro... cada vez que tiver meio para baixo já vou direto no teu livro.</blockquote><figcaption>Leitor, WhatsApp</figcaption></figure>
+   <figure class="q"><blockquote>Fiz a leitura do livro 'Controle sua mente ou ela controlará você'. Um excelente livro!</blockquote><figcaption>Leitor, WhatsApp</figcaption></figure>
+   <figure class="q photo-q"><img src="assets/leitor-aviao.webp" width="190" height="262" alt="Leitor com o livro Até o Fim no avião" loading="lazy"><div><blockquote>"A caminho de Inverness, Escócia. Aprendendo um monte com os teus ensinamentos."</blockquote><figcaption>Leitor, com o livro no avião</figcaption></div></figure>
+  </div>
+ </div>
+</section>
+
+<div class="exp-banner" role="img" aria-label="Atiradores de elite em posição no campo"></div>
+<section class="experiencia" id="experiencia">
+ <div class="wrap">
+  <p class="eyebrow">Experiência</p>
+  <h2>Do campo de batalha <em>à sala de reunião</em></h2>
+  <div class="cols">
+   <div class="col">
+    <h3>Forças Especiais</h3>
+    <ul>
+     <li>17 anos no Exército Brasileiro</li>
+     <li>Sargento das Forças Especiais</li>
+     <li>Instrutor dos cursos de Comandos e Forças Especiais</li>
+     <li>Segurança presidencial</li>
+     <li>Olimpíadas e Copa do Mundo</li>
+     <li>Guerra na Selva e Ações de Comandos</li>
+     <li>Sniper e Mergulhador de Combate</li>
+     <li>Paraquedista mestre de salto</li>
+     <li>Recordista militar</li>
+     <li>Atleta de alto rendimento</li>
+     <li>Faixa marrom de jiu-jítsu</li>
+    </ul>
+   </div>
+   <div class="col">
+    <h3>Mundo corporativo</h3>
+    <ul>
+     <li>Desde 2023 na iniciativa privada</li>
+     <li>Abriu do zero uma operação internacional</li>
+     <li>Diretor de Negócios Internacionais e sócio, com operações na Turquia, Espanha e Argentina</li>
+     <li>Bacharel em Segurança Pública</li>
+     <li>MBA em Segurança Privada</li>
+     <li>MBA em Logística e Comércio Internacional</li>
+     <li>Practitioner em PNL</li>
+     <li>Inglês e espanhol fluentes</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="perguntas">
+ <div class="wrap">
+  <p class="eyebrow">Perguntas frequentes</p>
+  <h2>Perguntas <em>frequentes</em></h2>
+  <div class="faq">
+   <details><summary>Para quem são as palestras e treinamentos?</summary><p>Para donos de empresa, gestores, equipes de liderança, colaboradores e cooperativas.</p></details>
+   <details><summary>Preciso ter experiência militar para participar?</summary><p>Não. O conteúdo é pensado para a realidade das empresas e de quem trabalha nelas.</p></details>
+   <details><summary>Os programas são personalizados?</summary><p>Sim. Cada programa é montado sob medida para a organização.</p></details>
+   <details><summary>Como contratar uma palestra ou treinamento?</summary><p>Pelo WhatsApp. Começamos com uma conversa para entender o momento da sua empresa.</p></details>
+   <details><summary>Vocês atendem fora de Santa Catarina?</summary><p>Sim. A base é em Tubarão (SC) e o atendimento é em todo o Brasil.</p></details>
+  </div>
+ </div>
+</section>
+
+<section class="final" id="contato">
+ <div class="wrap">
+  <h2>A próxima vantagem competitiva será a sua <em>mentalidade</em></h2>
+  <a class="btn btn-gold" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20Sargento%20Bittencourt.%20Vim%20pelo%20site%20e%20quero%20conversar" target="_blank" rel="noopener">Fale com o Sargento Bittencourt</a>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap">
+  <a class="brand" href="#inicio">SGT <span>Bittencourt</span></a>
+  <nav aria-label="Contato">
+   <a href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20Sargento%20Bittencourt" target="_blank" rel="noopener">WhatsApp</a>
+   <a href="https://instagram.com/thiagogbitt" target="_blank" rel="noopener">Instagram @thiagogbitt</a>
+  </nav>
+  <p>© 2026 Sargento Bittencourt.</p>
+ </div>
+</footer>
+
+<a class="wa-float" href="https://wa.me/5569981279266?text=Ol%C3%A1%2C%20vim%20pelo%20site%20do%20Sargento%20Bittencourt" target="_blank" rel="noopener" aria-label="Conversar no WhatsApp"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.300 1.7 6.6 1.7 7.200 0 13-5.700 13-12.800S23.2 3 16 3zm0 23.4c-2.1 0-4.100-.6-5.900-1.700l-.4-.2-3.800 1.200 1.200-3.700-.3-.4a10.400 10.400 0 0 1-1.700-5.700C5.100 10 10 5.200 16 5.200S26.900 10 26.900 15.900 22 26.400 16 26.400zm6-7.800c-.3-.2-1.900-.9-2.200-1s-.5-.2-.7.200-.8 1-1 1.200-.4.200-.7.100a8.900 8.900 0 0 1-4.400-3.800c-.3-.6.300-.5 1-1.800.1-.2 0-.4 0-.5l-1-2.400c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.100-.8.400s-1 1-1 2.500 1.100 2.900 1.200 3.100c.2.200 2.100 3.200 5.100 4.500 1.900.8 2.600.9 3.600.7.600-.1 1.900-.8 2.100-1.500.3-.7.3-1.300.2-1.500 0-.1-.3-.2-.6-.3z"/></svg></a>
+
+<script>
+(function(){var b=document.querySelector('.menu-btn'),n=document.getElementById('menu');
+b.addEventListener('click',function(){var o=n.classList.toggle('open');b.setAttribute('aria-expanded',o)});
+n.addEventListener('click',function(e){if(e.target.tagName==='A'){n.classList.remove('open');b.setAttribute('aria-expanded','false')}});})();
+</script>
+</body>
+</html>

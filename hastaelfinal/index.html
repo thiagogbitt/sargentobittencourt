@@ -280,6 +280,12 @@ footer{border-top:1px solid var(--borda);padding:22px var(--gutter) 30px;text-al
 .barra-fixa .btn{min-height:52px}
 @media (min-width:900px){.barra-fixa{display:none}}
 footer{padding-bottom:90px}
+.video-f{max-width:300px;margin:6px auto 26px;text-align:center}
+.video-f .selo-idioma{display:inline-block;background:var(--mostarda);color:var(--preto);font-family:var(--cond);font-stretch:68%;font-weight:850;text-transform:uppercase;font-size:20px;letter-spacing:.04em;padding:7px 16px;border-radius:999px;margin-bottom:10px;box-shadow:0 6px 18px -6px rgba(201,134,39,.6)}
+.video-f .moldura-video{border-radius:14px;overflow:hidden;box-shadow:0 14px 34px -14px rgba(0,0,0,.8);border:1px solid rgba(201,134,39,.45)}
+.video-f video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000}
+.video-f .nota-idioma{margin:12px 0 0;font-size:15px;line-height:1.45;color:var(--creme-txt)}
+.video-f .nota-idioma b{color:var(--mostarda-2)}
 </style>
 </head>
 <body>
@@ -340,6 +346,11 @@ footer{padding-bottom:90px}
 <section class="virada">
   <div class="wrap">
     <h2 class="cond surge" style="margin-bottom:18px">Lo aprendí en el curso de Comandos.</h2>
+    <div class="video-f">
+      <span class="selo-idioma">Ahora en español</span>
+      <div class="moldura-video"><video src="assets/video-f-es.mp4" poster="assets/video-f-capa.jpg" controls playsinline preload="none" width="720" height="1280" aria-label="El Sargento Bittencourt cuenta cómo 125 empezaron el curso de Comandos y 27 lo concluyeron. Hablado en portugués con subtítulos en español."></video></div>
+      <p class="nota-idioma">Grabado en Brasil, donde el libro ya vendió más de 1.000 ejemplares; por eso el libro en mis manos está en portugués. <b>Recibes la edición completa en español.</b></p>
+    </div>
     <div class="cena">
       <p>Era casi medianoche. Todavía faltaba una última misión: una orientación nocturna, horas en la oscuridad, en silencio, con una brújula en la mano. El cuerpo ya estaba al límite.</p>
       <p>Mientras esperábamos, un alumno empezó a repetir que después nos mandarían a cruzar el mar. Que sería horrible. Lo repetía sin parar.</p>

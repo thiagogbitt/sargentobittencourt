@@ -3,6 +3,9 @@
    Modo de teste (config.js modoTeste:true): conteúdo de conteudo.js, qualquer e-mail entra, progresso só no aparelho.
    No site (modoTeste:false): entra com o código de 6 números que chega no e-mail da compra (Supabase Auth);
    o texto vem do banco e só abre para comprador ativo; o progresso fica no aparelho e no banco. */
+/* Toda vez que o app é aberto, começa na tela inicial (pedido do dono, 2026-12-28). */
+if(location.hash&&location.hash!=="#/"){try{history.replaceState(null,"",location.pathname+location.search+"#/")}catch(e){location.hash="#/"}}
+
 (function(){
 "use strict";
 var K = null, CFG = window.KIT_CONFIG || {modoTeste:true};
@@ -128,7 +131,11 @@ function sair(){
 /* ---------- início ---------- */
 function telaInicio(){
   var t=E.teste, missao="";
-  if(t&&t.missao){
+  if(!E.briefingLido){
+    missao='<div class="cartao destaque"><div class="rot">Passo 1 · comece por aqui</div><h2>Briefing da missão</h2>'+
+      '<p class="mu">Como o aplicativo funciona e o método que está em todos os roteiros. Leia antes do teste.</p>'+
+      '<a class="btn" href="#/briefing/0">Ler o briefing</a></div>';
+  }else if(t&&t.missao){
     var r=ROT[t.missao.n];
     missao='<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
       '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+

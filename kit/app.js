@@ -84,6 +84,7 @@ function tela(html,opc){
   app.innerHTML=html;
   if(opc.barra){var d=document.createElement("div");d.className="barra";d.innerHTML=opc.barra;document.body.appendChild(d)}
   document.querySelectorAll("#abas a").forEach(function(a){a.classList.toggle("ativa",a.dataset.aba===opc.aba)});
+  var at=document.querySelector('#abas a[data-aba="teste"]');if(at&&E){var feito=!!(E.teste&&E.teste.missao);at.textContent=feito?"Resultado":"Teste";at.setAttribute("href",feito?"#/resultado":"#/teste")}
   if(!opc.manterRolagem)window.scrollTo(0,0);
 }
 function item(href,num,txt,dir,sub){
@@ -151,7 +152,7 @@ function telaInicio(){
   tela(missao+
     '<ul class="lista">'+
     item("#/briefing","","Briefing da missão","", "Leia antes de tudo")+
-    item("#/teste","","Teste de 2 minutos","",E.teste&&E.teste.missao?"Feito":"Mostra os roteiros para você treinar")+
+    (E.teste&&E.teste.missao?item("#/resultado","","Resultado do meu teste","","Feito em "+E.teste.feitoEm.split("-").reverse().join("/")+" · os roteiros para treinar"):item("#/teste","","Teste de 2 minutos","","Mostra os roteiros para você treinar"))+
     item("#/roteiros","","Os 29 roteiros","","Escolha o grupo e o problema")+
     item("#/treino","","Treino dos cartões","",fila.length?fila.length+" carta"+(fila.length>1?"s":"")+" para hoje":"Treino de hoje feito")+
     item("#/plano","","Os 30 dias do respeito","",E.inicio30?"Dia "+diaDo30()+" de 30":"Ainda não começou")+
@@ -258,7 +259,7 @@ function resultados(){
 }
 function telaTeste(){
   if(!T.passo){
-    if(E.teste&&E.teste.missao){return telaTesteFeito()}
+    if(E.teste&&E.teste.missao){location.hash="#/resultado";return}
     testeNovo();
   }
   var P=K.teste.passos, p=P[T.passo-1], h="", barra="", ok=true;
@@ -286,7 +287,7 @@ function telaTeste(){
     h='<p class="mu">'+esc(K.teste.itens[top.i])+'</p>'+
       '<div class="pergunta-t">Horas perdidas por semana com o problema (retrabalho, cobrir a falta, apagar incêndio)</div><div class="chips" data-campo="horas">'+[1,2,3,4,5,6,8,10].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.horas===v)+'">'+v+'</button>'}).join("")+'</div>'+
       '<div class="pergunta-t">Semanas que você está adiando</div><div class="chips" data-campo="semanas">'+[1,2,3,4,6,8,12,16,24,52].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.semanas===v)+'">'+v+'</button>'}).join("")+'</div>'+
-      (total!==null?'<div class="horas">'+total+'</div><p style="text-align:center"><strong>horas que você já pagou</strong></p>':"");
+      (total!==null?'<div class="horas">'+total+'</div><p style="text-align:center"><strong>'+(total===1?"hora":"horas")+' que você já pagou</strong></p>':"");
     ok=total!==null;
   }else{
     var top5=resultados()[0], opcoes=K.teste.liga[top5.i];
@@ -324,17 +325,25 @@ function ligarTeste(){
     E.teste={feitoEm:hoje(),marcados:T.marcados.slice(),notas:T.notas,resultados:res,
       horas:T.horas,semanas:T.semanas,missao:{n:T.n,dia:T.dia,hora:T.hora},
       roteiros:res.map(function(r){return K.teste.liga[r.i]}).reduce(function(a,b){return a.concat(b)},[])};
-    salvar();T={};aviso("Missão marcada");location.hash="#/r/"+E.teste.missao.n;
+    salvar();T={};aviso("Missão marcada");location.hash="#/resultado";
   };
 }
 function telaTesteFeito(){
-  var t=E.teste;
-  var lis=t.resultados.map(function(r){var c=corDe(r.soma),cl=NOMES_CORES[c.cor]||"";
-    return '<div class="soma '+cl+'"><span class="n">'+r.soma+'</span><div><span class="selo '+cl+'">'+esc(c.cor)+'</span><div style="margin-top:6px">'+esc(K.teste.itens[r.i])+'</div></div></div>'}).join("");
-  tela('<div class="rot">'+esc(K.teste.titulo)+'</div><h1>O seu resultado</h1><p class="mu">Feito em '+t.feitoEm.split("-").reverse().join("/")+'</p>'+lis+
-    (t.horas?'<div class="cartao"><div class="horas">'+(t.horas*t.semanas)+'</div><p style="text-align:center;margin:0"><strong>horas que você já pagou</strong></p></div>':"")+
-    '<div class="btns"><a class="btn" href="#/r/'+t.missao.n+'">Abrir o roteiro '+t.missao.n+'</a><button class="btn sec" id="refaz">Refazer o teste</button></div>',{aba:"teste"});
-  $("#refaz").onclick=function(){testeNovo();telaTeste()};
+  var t=E.teste;if(!t||!t.missao){location.hash="#/teste";return}
+  var r=ROT[t.missao.n];
+  var lis=t.resultados.map(function(x){var c=corDe(x.soma),cl=NOMES_CORES[c.cor]||"";
+    var rots=(K.teste.liga[x.i]||[]).map(function(n){return '<a class="item" href="#/r/'+n+'" style="min-height:48px;margin-top:8px"><span class="num">'+n+'</span><span class="txt">'+esc(ROT[n].titulo)+'</span><span class="seta">›</span></a>'}).join("");
+    return '<div class="soma '+cl+'" style="display:block"><div style="display:flex;gap:12px;align-items:center"><span class="n">'+x.soma+'</span><div><span class="selo '+cl+'">'+esc(c.cor)+' · '+esc(c.titulo)+'</span><div style="margin-top:6px">'+esc(K.teste.itens[x.i])+'</div></div></div>'+rots+'</div>'}).join("");
+  var legenda='<div class="explica"><p>O número é a soma das 4 notas: de 4 a 12. Quanto maior, mais a conversa pesa e mais cedo ela precisa acontecer.</p><div class="legenda">'+
+    K.teste.cores.map(function(c){var cl=NOMES_CORES[c.cor]||"";return '<div><span class="ponto '+cl+'"></span><b>'+c.de+' a '+c.ate+'</b> · '+esc(c.titulo)+'</div>'}).join("")+'</div></div>';
+  tela('<a class="voltar" href="#/">‹ Início</a><div class="rot">'+esc(K.teste.titulo)+' · feito em '+t.feitoEm.split("-").reverse().join("/")+'</div><h1>Resultado do meu teste</h1>'+
+    '<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
+    '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
+    '<div class="btns"><a class="btn" href="#/r/'+r.n+'">Abrir o roteiro '+r.n+'</a><a class="btn sec" href="#/treino">Treinar os meus cartões</a></div></div>'+
+    (t.horas?'<div class="cartao"><div class="horas">'+(t.horas*t.semanas)+'</div><p style="text-align:center;margin:0"><strong>'+(t.horas*t.semanas===1?"hora":"horas")+' que você já pagou</strong> adiando a conversa</p></div>':"")+
+    '<h2 style="margin-top:22px">Os roteiros para você treinar</h2><p class="mu">Na ordem do que pesa mais. Toque no roteiro para abrir.</p>'+legenda+lis+
+    '<div class="btns"><button class="btn sec" id="refaz">Refazer o teste</button></div>',{aba:"teste"});
+  $("#refaz").onclick=function(){testeNovo();location.hash="#/teste";telaTeste()};
 }
 
 /* ---------- Treino dos cartões ---------- */
@@ -495,6 +504,7 @@ function rota(){
     case "r": return telaRoteiro(+b);
     case "agora": return b?telaAgora(+b):telaGrupos("agora");
     case "teste": return telaTeste();
+    case "resultado": return telaTesteFeito();
     case "treino": return telaTreino();
     case "carta": return telaCarta(+b,c==="treino");
     case "plano": return telaPlano();

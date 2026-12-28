@@ -133,15 +133,20 @@ function telaInicio(){
     missao='<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
       '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
       '<div class="btns"><a class="btn" href="#/agora/'+r.n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/r/'+r.n+'">Ler o roteiro inteiro</a></div></div>';
+  }else if(!E.briefingLido){
+    missao='<div class="cartao destaque"><div class="rot">Passo 1 · comece por aqui</div><h2>Briefing da missão</h2>'+
+      '<p class="mu">Como o aplicativo funciona e o método que está em todos os roteiros. Leia antes do teste.</p>'+
+      '<a class="btn" href="#/briefing/0">Ler o briefing</a></div>';
   }else{
-    missao='<div class="cartao destaque"><div class="rot">Comece por aqui</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
-      '<p class="mu">O Teste de 2 minutos mostra a conversa que pesa mais e abre o roteiro certo.</p>'+
+    missao='<div class="cartao destaque"><div class="rot">Passo 2</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
+      '<p class="mu">O Teste de 2 minutos mostra a conversa que pesa mais. No fim, o resultado já traz os roteiros para você treinar.</p>'+
       '<a class="btn" href="#/teste">Fazer o teste</a></div>';
   }
   var fila=filaHoje();
   tela(missao+
     '<ul class="lista">'+
-    item("#/briefing","","Briefing da missão","", "Leia antes de ter a primeira conversa")+
+    item("#/briefing","","Briefing da missão","", "Leia antes de tudo")+
+    item("#/teste","","Teste de 2 minutos","",E.teste&&E.teste.missao?"Feito":"Mostra os roteiros para você treinar")+
     item("#/roteiros","","Os 29 roteiros","","Escolha o grupo e o problema")+
     item("#/treino","","Treino dos cartões","",fila.length?fila.length+" carta"+(fila.length>1?"s":"")+" para hoje":"Treino de hoje feito")+
     item("#/plano","","Os 30 dias do respeito","",E.inicio30?"Dia "+diaDo30()+" de 30":"Ainda não começou")+
@@ -156,9 +161,10 @@ function telaBriefing(){
 }
 function telaBriefingParte(i){
   var b=K.briefing[i];if(!b)return telaBriefing();
+  if(i===K.briefing.length-1&&!E.briefingLido){E.briefingLido=1;salvar()}
   var prox=K.briefing[i+1];
   tela('<a class="voltar" href="#/briefing">‹ Briefing da missão</a><h1>'+esc(b.titulo)+'</h1><div class="texto">'+b.html+'</div>'+
-    '<div class="btns">'+(prox?'<a class="btn" href="#/briefing/'+(i+1)+'">'+esc(prox.titulo)+' ›</a>':'<a class="btn" href="#/roteiros">Ir para os roteiros</a>')+'</div>',{aba:"inicio"});
+    '<div class="btns">'+(prox?'<a class="btn" href="#/briefing/'+(i+1)+'">'+esc(prox.titulo)+' ›</a>':(E.teste&&E.teste.missao?'<a class="btn" href="#/roteiros">Ir para os roteiros</a>':'<a class="btn" href="#/teste">Fazer o Teste de 2 minutos</a>'))+'</div>',{aba:"inicio"});
 }
 
 /* ---------- roteiros: grupo -> problema -> roteiro ---------- */
@@ -189,6 +195,27 @@ function bolsoHtml(n){
 }
 var DICA='<p class="dica">O que está em <mark class="pre">amarelo</mark> é seu: troque pelo seu caso. O roteiro é flexível.</p>';
 function temAmarelo(r){return r.campos.some(function(c){return c.html.indexOf('class="pre"')>=0})}
+var TEMPOS=[
+  {nome:"Situação",fases:[["Abertura","1ª fase · pergunta ou abertura"],["Situação","2ª fase · a situação em si"],["História","3ª fase · a história"]]},
+  {nome:"Missão",fases:[["Missão","O verbo e a frase"]]},
+  {nome:"Execução",fases:[["Execução","1ª fase · a execução em si"],["Confirmação","2ª fase · a confirmação"]]},
+  {nome:"Debriefing",sub:"o retorno",fases:[["Retorno","Quando você volta ao assunto"]]}
+];
+var NO_TEMPO={};TEMPOS.forEach(function(t){t.fases.forEach(function(f){NO_TEMPO[f[0]]=1})});
+function faseHtml(c,titulo){
+  return '<div class="campo'+(c.pula?" pula":"")+'"><div class="fase">'+esc(titulo||c.rotulo)+(c.extra&&c.rotulo!=="Retorno"?' <em>('+esc(c.extra)+')</em>':"")+'</div><div>'+c.html+'</div></div>';
+}
+function roteiroHtml(r){
+  var antes=r.campos.filter(function(c){return !NO_TEMPO[c.rotulo]&&(c.tipo==="passo"||c.tipo==="antes")});
+  var h=antes.length?'<div class="cartao texto"><div class="tempo-t">Antes de começar</div>'+antes.map(function(c){return faseHtml(c)}).join("")+'</div>':"";
+  TEMPOS.forEach(function(t,ti){
+    var fs=t.fases.map(function(f){var c=r.campos.filter(function(x){return x.rotulo===f[0]})[0];return c?faseHtml(c,f[1]):""}).join("");
+    if(fs)h+='<div class="cartao texto tempo"><div class="tempo-t"><span>'+(ti+1)+'</span>'+t.nome+(t.sub?' <em>('+t.sub+')</em>':"")+'</div>'+fs+'</div>';
+  });
+  var resto=r.campos.filter(function(c){return c.tipo==="porque"||c.tipo==="evite"||c.tipo==="reacao"});
+  if(resto.length)h+='<div class="cartao texto">'+resto.map(function(c){return faseHtml(c)}).join("")+'</div>';
+  return h;
+}
 function telaRoteiro(n){
   var r=ROT[n];if(!r)return telaGrupos();
   E.lidos=E.lidos||{};E.lidos[n]=1;salvar();
@@ -196,9 +223,10 @@ function telaRoteiro(n){
   tela('<a class="voltar" href="#/g/'+gi+'">‹ '+esc(K.grupos[gi].nome)+'</a>'+
     '<div class="rot">Roteiro '+n+' de 29</div><h1>'+esc(r.titulo)+'</h1>'+(temAmarelo(r)?DICA:"")+
     (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
-    '<div class="cartao texto">'+r.campos.map(campoHtml).join("")+'</div>'+
-    '<div class="cartao"><div class="rot">Cartão de bolso</div>'+bolsoHtml(n)+'</div>'+
-    '<div class="btns"><a class="btn" href="#/carta/'+n+'">Treinar esta carta</a><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a></div>'+
+    roteiroHtml(r)+
+    '<div class="cartao bolso-bloco"><div class="tempo-t">Cartão de bolso <em>(você pode treinar isso)</em></div>'+bolsoHtml(n)+
+    '<a class="btn" href="#/carta/'+n+'" style="margin-top:14px">Treinar este cartão</a></div>'+
+    '<div class="btns"><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a></div>'+
     '<div class="navr">'+(ROT[n-1]?'<a class="btn sec" href="#/r/'+(n-1)+'">‹ '+(n-1)+'</a>':'<span></span>')+(ROT[n+1]?'<a class="btn sec" href="#/r/'+(n+1)+'">'+(n+1)+' ›</a>':'<span></span>')+'</div>',
     {aba:"roteiros"});
 }

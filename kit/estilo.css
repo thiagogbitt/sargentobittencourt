@@ -158,3 +158,13 @@ mark.dono{background:rgba(196,70,47,.25);color:#ffcfc2;padding:1px 4px;border-ra
 details.ex{margin:16px 0;border-radius:12px;padding:12px 14px;background:var(--bg2)}
 details.ex summary{cursor:pointer;font-weight:600}
 @media (min-width:700px){main{padding-top:28px}}
+
+/* 2026-12-28 (pedido do dono): palavras-chave em dourado, os 4 tempos do roteiro e o cartão de bolso em bloco próprio */
+.texto strong{color:var(--gold2);font-weight:600}
+.tempo-t{display:flex;align-items:center;gap:10px;font:600 20px/1.2 var(--tit);color:var(--gold2);text-transform:uppercase;letter-spacing:.02em;margin-bottom:4px}
+.tempo-t span{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#111;font-size:15px}
+.tempo-t em{font:400 14px/1 var(--txt);color:var(--mut);text-transform:none;font-style:normal}
+.fase{font:600 14px/1.2 var(--txt);color:var(--mut);margin-bottom:4px}
+.fase em{font-style:normal;font-weight:400}
+.bolso-bloco{background:#2a2614;border:1px solid rgba(200,162,74,.35)}
+.bolso-bloco .linha{border-bottom-color:rgba(200,162,74,.2)}

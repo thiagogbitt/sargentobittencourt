@@ -141,7 +141,7 @@ function telaInicio(){
     var r=ROT[t.missao.n];
     missao='<div class="cartao"><div class="rot">Passo 2 · a sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
       '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
-      '<div class="btns"><a class="btn" href="#/agora/'+r.n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/r/'+r.n+'">Ler o roteiro inteiro</a></div></div>';
+      '<div class="btns"><a class="btn" href="#/agora/'+r.n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/resultado">Ver o resultado do meu teste</a><a class="btn sec" href="#/refazer">↻ Refazer o teste</a></div></div>';
   }else{
     missao='<div class="cartao"><div class="rot">Passo 2</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
       '<p class="mu">O Teste de 2 minutos mostra a conversa que pesa mais. No fim, o resultado já traz os roteiros para você treinar.</p>'+
@@ -337,13 +337,13 @@ function telaTesteFeito(){
   var legenda='<div class="explica"><p>O número é a soma das 4 notas: de 4 a 12. Quanto maior, mais a conversa pesa e mais cedo ela precisa acontecer.</p><div class="legenda">'+
     K.teste.cores.map(function(c){var cl=NOMES_CORES[c.cor]||"";return '<div><span class="ponto '+cl+'"></span><b>'+c.de+' a '+c.ate+'</b> · '+esc(c.titulo)+'</div>'}).join("")+'</div></div>';
   tela('<a class="voltar" href="#/">‹ Início</a><div class="rot">'+esc(K.teste.titulo)+' · feito em '+t.feitoEm.split("-").reverse().join("/")+'</div><h1>Resultado do meu teste</h1>'+
+    '<a class="btn sec" href="#/refazer" style="margin:0 0 14px">↻ Refazer o teste</a>'+
     '<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
     '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
     '<div class="btns"><a class="btn" href="#/r/'+r.n+'">Abrir o roteiro '+r.n+'</a><a class="btn sec" href="#/treino">Treinar os meus cartões</a></div></div>'+
     (t.horas?'<div class="cartao"><div class="horas">'+(t.horas*t.semanas)+'</div><p style="text-align:center;margin:0"><strong>'+(t.horas*t.semanas===1?"hora":"horas")+' que você já pagou</strong> adiando a conversa</p></div>':"")+
     '<h2 style="margin-top:22px">Os roteiros para você treinar</h2><p class="mu">Na ordem do que pesa mais. Toque no roteiro para abrir.</p>'+legenda+lis+
-    '<div class="btns"><button class="btn sec" id="refaz">Refazer o teste</button></div>',{aba:"teste"});
-  $("#refaz").onclick=function(){testeNovo();location.hash="#/teste";telaTeste()};
+    '<div class="btns"><a class="btn sec" href="#/refazer">↻ Refazer o teste</a></div>',{aba:"teste"});
 }
 
 /* ---------- Treino dos cartões ---------- */
@@ -505,6 +505,7 @@ function rota(){
     case "agora": return b?telaAgora(+b):telaGrupos("agora");
     case "teste": return telaTeste();
     case "resultado": return telaTesteFeito();
+    case "refazer": testeNovo();history.replaceState(null,"",location.pathname+location.search+"#/teste");return telaTeste();
     case "treino": return telaTreino();
     case "carta": return telaCarta(+b,c==="treino");
     case "plano": return telaPlano();

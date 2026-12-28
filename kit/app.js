@@ -130,25 +130,23 @@ function sair(){
 
 /* ---------- início ---------- */
 function telaInicio(){
-  var t=E.teste, missao="";
-  if(!E.briefingLido){
-    missao='<div class="cartao destaque"><div class="rot">Passo 1 · comece por aqui</div><h2>Briefing da missão</h2>'+
-      '<p class="mu">Como o aplicativo funciona e o método que está em todos os roteiros. Leia antes do teste.</p>'+
-      '<a class="btn" href="#/briefing/0">Ler o briefing</a></div>';
-  }else if(t&&t.missao){
+  var t=E.teste;
+  /* o briefing fica sempre em primeiro lugar (pedido do dono, 2026-12-28) */
+  var topo='<div class="cartao destaque"><div class="rot">Passo 1 · comece sempre por aqui</div><h2>Briefing da missão</h2>'+
+    '<p class="mu">Como o aplicativo funciona e o método que está em todos os roteiros.</p>'+
+    '<a class="btn" href="#/briefing/0">'+(E.briefingLido?"Rever o briefing":"Ler o briefing")+'</a></div>';
+  var missao;
+  if(t&&t.missao){
     var r=ROT[t.missao.n];
-    missao='<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
+    missao='<div class="cartao"><div class="rot">Passo 2 · a sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
       '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
       '<div class="btns"><a class="btn" href="#/agora/'+r.n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/r/'+r.n+'">Ler o roteiro inteiro</a></div></div>';
-  }else if(!E.briefingLido){
-    missao='<div class="cartao destaque"><div class="rot">Passo 1 · comece por aqui</div><h2>Briefing da missão</h2>'+
-      '<p class="mu">Como o aplicativo funciona e o método que está em todos os roteiros. Leia antes do teste.</p>'+
-      '<a class="btn" href="#/briefing/0">Ler o briefing</a></div>';
   }else{
-    missao='<div class="cartao destaque"><div class="rot">Passo 2</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
+    missao='<div class="cartao"><div class="rot">Passo 2</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
       '<p class="mu">O Teste de 2 minutos mostra a conversa que pesa mais. No fim, o resultado já traz os roteiros para você treinar.</p>'+
       '<a class="btn" href="#/teste">Fazer o teste</a></div>';
   }
+  missao=topo+missao;
   var fila=filaHoje();
   tela(missao+
     '<ul class="lista">'+

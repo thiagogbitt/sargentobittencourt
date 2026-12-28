@@ -1,6 +1,6 @@
 {
-  "name": "Kit Conversa Difícil",
-  "short_name": "Conversa Difícil",
+  "name": "Briefing do Líder",
+  "short_name": "Briefing do Líder",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b0c0a",

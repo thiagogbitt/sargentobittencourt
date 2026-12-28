@@ -94,7 +94,7 @@ function item(href,num,txt,dir,sub){
 /* ---------- entrar ---------- */
 function telaEntrar(msg){
   $(".conta").hidden=true;
-  tela('<div class="entrar"><div class="rot">Kit Conversa Difícil</div><h1>Entre com o e-mail da compra</h1>'+
+  tela('<div class="entrar"><div class="rot">Briefing do Líder</div><h1>Entre com o e-mail da compra</h1>'+
     '<p class="mu">Use o mesmo e-mail que você usou na Hotmart.</p>'+
     (CFG.modoTeste?'<p class="peq mu">Versão de teste: qualquer e-mail entra, e o progresso fica só neste aparelho.</p>':"")+
     '<form id="fe"><input type="email" id="em" autocomplete="email" inputmode="email" placeholder="seu@email.com" required>'+
@@ -120,7 +120,7 @@ function mensagemErro(j){
   if(j.status===404)return "Não encontrei uma compra com esse e-mail. Use o mesmo e-mail da compra na Hotmart. "+linkAjuda();
   return "Não consegui conferir agora. Tente de novo em instantes. "+linkAjuda();
 }
-function linkAjuda(){return '<a href="https://wa.me/5569981279266?text='+encodeURIComponent("Sargento, comprei o Kit Conversa Difícil e não consigo entrar.")+'" target="_blank" rel="noopener" style="color:var(--gold2)">Falar no WhatsApp</a>'}
+function linkAjuda(){return '<a href="https://wa.me/5569981279266?text='+encodeURIComponent("Sargento, comprei o Briefing do Líder e não consigo entrar.")+'" target="_blank" rel="noopener" style="color:var(--gold2)">Falar no WhatsApp</a>'}
 function sair(){
   enviarJa();
   var t=LS.getItem(TOKEN);if(t&&!CFG.modoTeste)chamar("sair",{token:t},true).catch(function(){});
@@ -451,7 +451,7 @@ function blocoFeedback(){
   var F=E.feedback=E.feedback||{};
   var lidos=Object.keys(E.lidos||{}).map(Number).filter(function(n){return ROT[n]}).sort(function(a,b){return a-b});
   var conv=lidos.length?lidos:Object.keys(ROT).map(Number);
-  var msg="Sargento, aqui vai o meu debriefing do Kit Conversa Difícil."+
+  var msg="Sargento, aqui vai o meu debriefing do Briefing do Líder."+
     (F.respeito?" O respeito da equipe: "+F.respeito.toLowerCase()+".":"")+
     (F.conversa?" A conversa que mais ajudou: "+F.conversa+" · "+ROT[F.conversa].titulo+".":"");
   return '<div class="cartao" id="fb"><h2>Me conte como foi</h2><p class="mu">Escolha as respostas e envie para o Sargento pelo WhatsApp.</p>'+
@@ -472,7 +472,7 @@ function telaConta(){
   tela('<h1>Conta</h1><div class="cartao"><div class="rot">Entrou com</div><p>'+esc(email())+'</p></div>'+
     '<div class="btns"><button class="btn sec" id="sair">Sair</button>'+
     (CFG.modoTeste?'<button class="btn sec" id="zera">Apagar o progresso deste teste</button>':"")+'</div>'+
-    '<p class="peq mu">Kit Conversa Difícil · Sargento Bittencourt</p>',{aba:""});
+    '<p class="peq mu">Briefing do Líder · Sargento Bittencourt</p>',{aba:""});
   $("#sair").onclick=sair;
   var z=$("#zera");if(z)z.onclick=function(){if(!z.dataset.certo){z.dataset.certo=1;z.textContent="Toque de novo para apagar";return}LS.removeItem(chave());carregar();aviso("Progresso apagado");location.hash="#/"};
 }

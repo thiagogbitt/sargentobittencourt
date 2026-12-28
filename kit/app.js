@@ -147,15 +147,16 @@ function telaInicio(){
       '<p class="mu">O Teste de 2 minutos mostra a conversa que pesa mais. No fim, o resultado já traz os roteiros para você treinar.</p>'+
       '<a class="btn" href="#/teste">Fazer o teste</a></div>';
   }
+  var pend=retornosPendentes();
+  if(pend.length){var d0=pend[0];missao+='<div class="cartao destaque"><div class="rot">Debriefing · retorno de hoje</div><h2>'+d0.n+' · '+esc(ROT[d0.n].titulo)+'</h2><p class="mu">Volte ao assunto: diga o ponto forte que viu e combine a próxima melhoria.</p><a class="btn" href="#/debriefings">Ver o meu debriefing</a></div>'}
   missao=topo+missao;
   var fila=filaHoje();
   tela(missao+
     '<ul class="lista">'+
-    item("#/briefing","","Briefing da missão","", "Leia antes de tudo")+
-    (E.teste&&E.teste.missao?item("#/resultado","","Resultado do meu teste","","Feito em "+E.teste.feitoEm.split("-").reverse().join("/")+" · os roteiros para treinar"):item("#/teste","","Teste de 2 minutos","","Mostra os roteiros para você treinar"))+
     item("#/roteiros","","Os 29 roteiros","","Escolha o grupo e o problema")+
     item("#/treino","","Treino dos cartões","",fila.length?fila.length+" carta"+(fila.length>1?"s":"")+" para hoje":"Treino de hoje feito")+
     item("#/plano","","Os 30 dias do respeito","",E.inicio30?"Dia "+diaDo30()+" de 30":"Ainda não começou")+
+    item("#/debriefings","","Meus debriefings","",resumoDebriefs())+
     item("#/agora","","Vou ter uma conversa agora","","O cartão para ler em 1 minuto")+
     '</ul>',{aba:"inicio"});
 }
@@ -199,6 +200,38 @@ function bolsoHtml(n){
   var c=K.cartoes[n];if(!c)return "";
   return '<div class="bolso">'+c.linhas.map(function(l){return '<div class="linha"><b>'+esc(l.rotulo)+'</b>'+l.html+'</div>'}).join("")+'</div>';
 }
+/* a conversa da pessoa: o que está em amarelo trocado pelo caso dela (E.preparo[n][texto do amarelo] = o que ela escreveu) */
+function seu(n,html){
+  var P=(E.preparo||{})[n];if(!P||!html)return html;
+  return html.replace(/<mark class="pre">([^<]*)<\/mark>/g,function(m,t){var v=P[t];return v?'<mark class="pre seu">'+esc(v)+'</mark>':m});
+}
+function amarelos(n){
+  var r=ROT[n],vistos={},lista=[];
+  var htmls=r.campos.map(function(c){return c.html}).concat(K.cartoes[n]?K.cartoes[n].linhas.map(function(l){return l.html}):[]);
+  htmls.forEach(function(h){
+    var re=/<mark class="pre">([^<]*)<\/mark>/g,m;
+    while((m=re.exec(h))){var t=m[1];if(vistos[t])continue;vistos[t]=1;
+      var antes=h.slice(0,m.index).replace(/<[^>]+>/g,"").split(/[.!?:]\s/).pop().slice(-60);
+      var depois=h.slice(m.index+m[0].length).replace(/<[^>]+>/g,"").split(/[.!?]\s/)[0].slice(0,40);
+      lista.push({t:t,ctx:(antes.length>=60?"…":"")+esc(antes)+'<mark class="pre">'+t+'</mark>'+esc(depois)+(depois.length>=40?"…":"")})}
+  });
+  return lista;
+}
+function preparado(n){var P=(E.preparo||{})[n];return !!(P&&Object.keys(P).some(function(k){return P[k]}))}
+function telaPreparar(n){
+  var r=ROT[n];if(!r)return telaGrupos();
+  var P=(E.preparo||{})[n]||{}, ks=amarelos(n);
+  tela('<a class="voltar" href="#/r/'+n+'">‹ Roteiro '+n+'</a><div class="rot">Preparar a minha conversa</div><h1>'+esc(r.titulo)+'</h1>'+
+    '<p class="mu">Troque cada parte em amarelo pelo seu caso: o nome, o fato, o horário. O que você deixar em branco continua como exemplo.</p>'+
+    ks.map(function(k,i){return '<div class="campo-f"><label for="pk'+i+'"><span class="ctx">'+k.ctx+'</span></label><input id="pk'+i+'" data-i="'+i+'" autocomplete="off" placeholder="no lugar de: '+esc(k.t)+'" value="'+esc(P[k.t]||"")+'"></div>'}).join("")+
+    '<div class="btns"><button class="btn" id="psalva">Salvar a minha conversa</button>'+(preparado(n)?'<button class="btn sec" id="plimpa">Voltar ao modelo</button>':"")+'</div>'+
+    '<p class="peq mu">Fica guardado na sua conta, só para você.</p>',{aba:"roteiros"});
+  $("#psalva").onclick=function(){
+    var novo={};ks.forEach(function(k,i){var v=$("#pk"+i).value.trim();if(v)novo[k.t]=v});
+    E.preparo=E.preparo||{};E.preparo[n]=novo;salvar();aviso("Conversa preparada");location.hash="#/r/"+n};
+  var l=$("#plimpa");if(l)l.onclick=function(){if(!l.dataset.certo){l.dataset.certo=1;l.textContent="Toque de novo para voltar ao modelo";return}
+    delete E.preparo[n];salvar();aviso("Voltou ao modelo");location.hash="#/r/"+n};
+}
 var DICA='<p class="dica">O que está em <mark class="pre">amarelo</mark> é seu: troque pelo seu caso. O roteiro é flexível.</p>';
 function temAmarelo(r){return r.campos.some(function(c){return c.html.indexOf('class="pre"')>=0})}
 var TEMPOS=[
@@ -227,12 +260,14 @@ function telaRoteiro(n){
   E.lidos=E.lidos||{};E.lidos[n]=1;salvar();
   var gi=GRUPO_DE[n];
   tela('<a class="voltar" href="#/g/'+gi+'">‹ '+esc(K.grupos[gi].nome)+'</a>'+
-    '<div class="rot">Roteiro '+n+' de 29</div><h1>'+esc(r.titulo)+'</h1>'+(temAmarelo(r)?DICA:"")+
+    '<div class="rot">Roteiro '+n+' de 29</div><h1>'+esc(r.titulo)+'</h1>'+
+    (temAmarelo(r)?(preparado(n)?'<p class="dica">Esta é a <mark class="pre seu">sua conversa</mark>, já com o seu caso.</p>':DICA)+
+      '<a class="btn sec" href="#/preparar/'+n+'" style="margin-bottom:14px">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':"")+
     (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
-    roteiroHtml(r)+
-    '<div class="cartao bolso-bloco"><div class="tempo-t">Cartão de bolso <em>(você pode treinar isso)</em></div>'+bolsoHtml(n)+
+    seu(n,roteiroHtml(r))+
+    '<div class="cartao bolso-bloco"><div class="tempo-t">Cartão de bolso <em>(você pode treinar isso)</em></div>'+seu(n,bolsoHtml(n))+
     '<a class="btn" href="#/carta/'+n+'" style="margin-top:14px">Treinar este cartão</a></div>'+
-    '<div class="btns"><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a></div>'+
+    '<div class="btns"><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>'+
     '<div class="navr">'+(ROT[n-1]?'<a class="btn sec" href="#/r/'+(n-1)+'">‹ '+(n-1)+'</a>':'<span></span>')+(ROT[n+1]?'<a class="btn sec" href="#/r/'+(n+1)+'">'+(n+1)+' ›</a>':'<span></span>')+'</div>',
     {aba:"roteiros"});
 }
@@ -241,9 +276,55 @@ function telaAgora(n){
   var r=ROT[n];if(!r)return telaGrupos("agora");
   tela('<a class="voltar" href="#/g/'+GRUPO_DE[n]+'/agora">‹ Voltar</a><div class="rot">Leia em 1 minuto</div><h1>'+n+' · '+esc(r.titulo)+'</h1>'+DICA+
     (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
-    '<div class="cartao destaque">'+bolsoHtml(n)+'</div>'+
-    '<details class="ex"><summary>O roteiro inteiro</summary><div class="texto" style="margin-top:8px">'+r.campos.map(campoHtml).join("")+'</div></details>',
+    '<div class="cartao destaque">'+seu(n,bolsoHtml(n))+'</div>'+
+    '<details class="ex"><summary>O roteiro inteiro</summary><div class="texto" style="margin-top:8px">'+seu(n,r.campos.map(campoHtml).join(""))+'</div></details>'+
+    '<div class="btns">'+(temAmarelo(r)?'<a class="btn sec" href="#/preparar/'+n+'">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':"")+
+    '<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>',
     {aba:"inicio"});
+}
+
+/* ---------- Debriefing: a volta da missão ---------- */
+var COMO=["Foi bem","Mais ou menos","Foi difícil"];
+var RETORNO=[["em 3 dias",3],["em 1 semana",7],["em 2 semanas",14]];
+function dataBR(iso){return iso?iso.split("-").reverse().slice(0,2).join("/"):""}
+function telaDebriefing(n){
+  var r=ROT[n];if(!r)return telaGrupos();
+  var F={como:null,ret:7};
+  tela('<a class="voltar" href="#/r/'+n+'">‹ Roteiro '+n+'</a><div class="rot">Debriefing · a volta da missão</div><h1>'+esc(r.titulo)+'</h1>'+
+    '<p class="mu">Como na volta de uma missão: o que deu certo, o que ajustar e quando você volta ao assunto. Ninguém procura culpado.</p>'+
+    '<div class="pergunta-t">Como foi a conversa?</div><div class="chips" id="fcomo">'+COMO.map(function(v){return '<button data-v="'+v+'" aria-pressed="false">'+v+'</button>'}).join("")+'</div>'+
+    '<div class="campo-f"><label for="fforte">Ponto forte: o que deu certo e precisa se repetir</label><textarea id="fforte" rows="3"></textarea></div>'+
+    '<div class="campo-f"><label for="fmelhor">Oportunidade de melhoria: o que ajustar na próxima</label><textarea id="fmelhor" rows="3"></textarea></div>'+
+    '<div class="campo-f"><label for="fcomb">O que ficou combinado</label><input id="fcomb" autocomplete="off"></div>'+
+    '<div class="pergunta-t">Quando você volta ao assunto com a pessoa?</div><div class="chips" id="fret">'+RETORNO.map(function(v){return '<button data-v="'+v[1]+'" aria-pressed="'+(v[1]===7)+'">'+v[0]+'</button>'}).join("")+'</div>'+
+    '<div class="btns"><button class="btn" id="fsalva">Salvar o debriefing</button></div>',{aba:"inicio"});
+  app.querySelectorAll("#fcomo button").forEach(function(b){b.onclick=function(){F.como=b.dataset.v;app.querySelectorAll("#fcomo button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
+  app.querySelectorAll("#fret button").forEach(function(b){b.onclick=function(){F.ret=+b.dataset.v;app.querySelectorAll("#fret button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
+  $("#fsalva").onclick=function(){
+    E.debriefs=E.debriefs||[];
+    E.debriefs.unshift({n:n,data:hoje(),como:F.como,forte:$("#fforte").value.trim(),melhoria:$("#fmelhor").value.trim(),
+      combinado:$("#fcomb").value.trim(),retorno:somaDias(hoje(),F.ret),feito:false});
+    salvar();aviso("Debriefing salvo");location.hash="#/debriefings"};
+}
+function retornosPendentes(){return (E.debriefs||[]).filter(function(d){return !d.feito&&d.retorno<=hoje()})}
+function resumoDebriefs(){
+  var ds=E.debriefs||[];if(!ds.length)return "Depois de cada conversa, o que deu certo e o que ajustar";
+  var p=retornosPendentes().length;
+  return ds.length+" conversa"+(ds.length>1?"s":"")+" registrada"+(ds.length>1?"s":"")+(p?" · "+p+" retorno"+(p>1?"s":"")+" para fazer":"");
+}
+function telaDebriefings(){
+  var ds=E.debriefs||[];
+  var lis=ds.map(function(d,i){var r=ROT[d.n];var vence=!d.feito&&d.retorno<=hoje();
+    return '<div class="cartao'+(vence?" destaque":"")+'"><div class="rot">'+dataBR(d.data)+(d.como?" · "+esc(d.como):"")+'</div><h2>'+d.n+' · '+esc(r?r.titulo:"")+'</h2>'+
+      (d.forte?'<div class="campo"><div class="fase">Ponto forte</div><div>'+esc(d.forte)+'</div></div>':"")+
+      (d.melhoria?'<div class="campo"><div class="fase">Oportunidade de melhoria</div><div>'+esc(d.melhoria)+'</div></div>':"")+
+      (d.combinado?'<div class="campo"><div class="fase">Combinado</div><div>'+esc(d.combinado)+'</div></div>':"")+
+      '<div class="campo"><div class="fase">Retorno</div><div>'+(d.feito?"Feito ✓":(vence?"<strong>Hoje: volte ao assunto com a pessoa</strong> (era "+dataBR(d.retorno)+")":"Marcado para "+dataBR(d.retorno)))+'</div></div>'+
+      (d.feito?"":'<button class="btn sec" data-feito="'+i+'" style="margin-top:10px">Fiz o retorno</button>')+'</div>'}).join("");
+  tela('<a class="voltar" href="#/">‹ Início</a><h1>Meus debriefings</h1>'+
+    (ds.length?'<p class="mu">Cada conversa que você teve, com o ponto forte, a melhoria e o dia de voltar ao assunto.</p>'+lis:
+      '<p class="mu">Ainda não há conversa registrada. Depois de ter uma conversa, abra o roteiro e toque em "Tive essa conversa · registrar o debriefing".</p><a class="btn" href="#/roteiros">Ir para os roteiros</a>'),{aba:"inicio"});
+  app.querySelectorAll("[data-feito]").forEach(function(b){b.onclick=function(){E.debriefs[+b.dataset.feito].feito=true;salvar();aviso("Retorno feito");telaDebriefings()}});
 }
 
 /* ---------- Teste de 2 minutos ---------- */
@@ -387,12 +468,12 @@ function telaCarta(n,modo){
     '<div class="rot">'+esc(K.grupos[GRUPO_DE[n]].nome)+' · carta '+n+'</div><div class="problema">'+esc(r.titulo)+'</div>';
   var barra="";
   if(C.i<0){
-    h+=(r.nota?'<div class="nota">'+r.nota+'</div>':"")+antes.map(function(c){return '<p class="mu"><strong>'+esc(c.rotulo)+':</strong> '+c.html+'</p>'}).join("")+
+    h+=(r.nota?'<div class="nota">'+r.nota+'</div>':"")+antes.map(function(c){return '<p class="mu"><strong>'+esc(c.rotulo)+':</strong> '+seu(n,c.html)+'</p>'}).join("")+
       '<div class="pergunta">Qual é o primeiro passo?</div><p class="mu peq">Pense ou fale em voz alta. Depois vire.</p></div>';
     barra='<button class="btn" id="virar">Virar</button>';
   }else if(C.i<ps.length){
     for(var k=0;k<=C.i;k++){var p=ps[k];
-      h+='<div class="revelado'+(k===C.i?" virar":"")+'"><div class="rot"><span>'+(k+1)+' · '+esc(p.rotulo)+(p.extra?' ('+esc(p.extra)+')':"")+'</span></div><div>'+p.html+'</div></div>'}
+      h+='<div class="revelado'+(k===C.i?" virar":"")+'"><div class="rot"><span>'+(k+1)+' · '+esc(p.rotulo)+(p.extra?' ('+esc(p.extra)+')':"")+'</span></div><div>'+seu(n,p.html)+'</div></div>'}
     var aval=C.notas.length>C.i;
     if(aval&&C.i+1<ps.length){h+='<div class="escondido">E agora, '+artigo(ps[C.i+1].rotulo)+'?</div>';barra='<button class="btn" id="virar">Virar</button>'}
     else if(!aval){barra='<div class="aval"><button class="ok" data-v="2">Lembrei</button><button class="meio" data-v="1">Quase</button><button class="nao" data-v="0">Não lembrei</button></div>'}
@@ -505,6 +586,9 @@ function rota(){
     case "agora": return b?telaAgora(+b):telaGrupos("agora");
     case "teste": return telaTeste();
     case "resultado": return telaTesteFeito();
+    case "preparar": return telaPreparar(+b);
+    case "debriefing": return telaDebriefing(+b);
+    case "debriefings": return telaDebriefings();
     case "refazer": testeNovo();history.replaceState(null,"",location.pathname+location.search+"#/teste");return telaTeste();
     case "treino": return telaTreino();
     case "carta": return telaCarta(+b,c==="treino");

@@ -168,3 +168,12 @@ details.ex summary{cursor:pointer;font-weight:600}
 .fase em{font-style:normal;font-weight:400}
 .bolso-bloco{background:#2a2614;border:1px solid rgba(200,162,74,.35)}
 .bolso-bloco .linha{border-bottom-color:rgba(200,162,74,.2)}
+
+/* 2026-12-28: preparar a conversa e o debriefing */
+.campo-f{margin:14px 0}
+.campo-f label{display:block;font:600 15px/1.35 var(--txt);margin-bottom:6px}
+.campo-f input,.campo-f textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:16px/1.4 var(--txt)}
+.campo-f textarea{resize:vertical}
+mark.pre.seu{background:rgba(108,154,66,.28);color:#d6ecc0}
+.campo-f .ctx{font-weight:400;color:var(--mut)}
+.campo-f .ctx mark{font-weight:700}

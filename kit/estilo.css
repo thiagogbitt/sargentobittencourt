@@ -177,3 +177,13 @@ details.ex summary{cursor:pointer;font-weight:600}
 mark.pre.seu{background:rgba(108,154,66,.28);color:#d6ecc0}
 .campo-f .ctx{font-weight:400;color:var(--mut)}
 .campo-f .ctx mark{font-weight:700}
+
+/* 2026-12-28: progresso, busca, lembrete, áudio */
+.prog{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
+.prog>div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.prog b{display:block;font:600 24px/1.1 Oswald,sans-serif;color:var(--gold2)}
+.prog span{font-size:13px;color:var(--mut)}
+.busca input{padding-left:14px}
+.lembrete{margin-top:12px;font-size:14px}
+.lembrete a{color:var(--gold2)}
+.audio audio{width:100%;margin-top:6px}

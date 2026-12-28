@@ -1,0 +1,160 @@
+/* Kit Conversa Difícil · identidade do site sargentobittencourt.com.br (fundo escuro, dourado, Oswald + Inter)
+   Versão limpa (2026-12-27, pedido do dono): um fundo, uma cor de destaque (o dourado, só em botão e no que está ativo),
+   amarelo só para o que a pessoa troca, e as 3 cores do teste só no resultado do teste. */
+:root{
+  --bg:#0f100e;--bg2:#181a16;--bg3:#22251f;--line:#262922;--tx:#eceae3;--mut:#9c998e;
+  --gold:#c8a24a;--gold2:#e0bd66;
+  --verm:#c4462f;--amar:#d6a530;--verde:#6c9a42;
+  --tit:'Oswald','Arial Narrow',sans-serif;--txt:'Inter',system-ui,sans-serif;
+  --abas:62px;--seguro:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 17px/1.6 var(--txt);min-height:100vh;
+  padding-bottom:calc(var(--abas) + var(--seguro) + 16px)}
+body.sem-abas{padding-bottom:calc(96px + var(--seguro))}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--tit);font-weight:600;line-height:1.2;margin:0 0 .5em}
+h1{font-size:30px}h2{font-size:23px}h3{font-size:20px;margin-top:1.4em}
+p{margin:0 0 .9em}
+.k{color:var(--gold)}
+.mu{color:var(--mut)}
+.peq{font-size:14px}
+
+#faixa-teste{background:var(--bg3);color:var(--mut);text-align:center;font:500 13px/1 var(--txt);padding:7px}
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px;background:rgba(15,16,14,.95);backdrop-filter:blur(6px)}
+.marca{font:600 19px/1 var(--tit);text-decoration:none;text-transform:uppercase;letter-spacing:.03em}
+.conta{font-size:14px;color:var(--mut);text-decoration:none;padding:8px 4px}
+
+main{max-width:640px;margin:0 auto;padding:16px 18px 8px}
+main:focus{outline:none}
+
+/* abas embaixo, no alcance do polegar */
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);
+  background:var(--bg2);padding-bottom:var(--seguro)}
+.abas a{display:flex;align-items:center;justify-content:center;height:var(--abas);text-decoration:none;
+  font:500 14px/1 var(--txt);color:var(--mut)}
+.abas a.ativa{color:var(--gold2)}
+body.sem-abas .abas{display:none}
+
+/* blocos */
+.cartao{background:var(--bg2);border-radius:12px;padding:18px;margin-bottom:14px}
+.rot{font:500 14px/1.2 var(--txt);color:var(--mut);margin-bottom:6px}
+.lista{display:flex;flex-direction:column;gap:8px;margin:0 0 18px;padding:0;list-style:none}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;
+  padding:14px 16px;background:var(--bg2);border:0;border-radius:12px;text-align:left;
+  text-decoration:none;font-size:17px;line-height:1.35}
+.item:active{background:var(--bg3)}
+/* blocos alternados: cinza escuro, cinza claro (pedido do dono) */
+.lista>.item:nth-child(even),.lista>li:nth-child(even)>.item{background:#34372f}
+.lista>.item:nth-child(even):active,.lista>li:nth-child(even)>.item:active{background:#3d4137}
+.item .num{font:600 15px/1 var(--tit);color:var(--mut);min-width:26px}
+.item .txt{flex:1}
+.item .seta{color:var(--mut);font-size:20px}
+.item small{display:block;color:var(--mut);font-size:13px;margin-top:3px}
+.selo{font:600 12px/1 var(--txt);padding:5px 8px;border-radius:5px;background:var(--bg3);color:var(--mut);white-space:nowrap}
+.selo.ouro{background:var(--gold);color:#111}
+.selo.vermelho{background:var(--verm);color:#fff}.selo.amarelo{background:var(--amar);color:#111}.selo.verde{background:var(--verde);color:#111}
+
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 18px;
+  border:0;border-radius:12px;background:var(--gold);color:#111;font:600 17px/1.2 var(--txt);text-decoration:none;text-align:center}
+.btn:active{background:var(--gold2)}
+.btn.sec{background:var(--bg2);color:var(--tx)}
+.btn[disabled]{opacity:.4}
+.btns{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.voltar{display:inline-block;color:var(--mut);text-decoration:none;font-size:15px;padding:6px 0;margin-bottom:6px}
+
+/* texto do kit */
+.texto table{width:100%;border-collapse:collapse;font-size:15px;margin:0 0 1em}
+.texto th,.texto td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.texto th{color:var(--mut);font-weight:600}
+.texto blockquote{margin:0 0 1em;padding:12px 14px;background:var(--bg2);border-radius:10px}
+.texto ol,.texto ul{padding-left:22px;margin:0 0 1em}.texto li{margin-bottom:.5em}
+/* amarelo: o que a pessoa troca pelo caso dela */
+mark.pre{background:rgba(214,165,48,.22);color:#f3d98f;padding:0 3px;border-radius:3px}
+/* vermelho: o que o Sargento ainda precisa preencher antes de publicar */
+mark.dono{background:rgba(196,70,47,.25);color:#ffcfc2;padding:1px 4px;border-radius:3px}
+.dica{font-size:15px;color:var(--mut);margin:-4px 0 14px}
+
+/* roteiro */
+.nota{padding:12px 14px;background:var(--bg2);border-radius:10px;margin-bottom:14px;font-size:16px}
+.campo{padding:14px 0;border-bottom:1px solid var(--line)}
+.campo:last-child{border-bottom:0}
+.campo .rot{margin-bottom:4px;font-weight:600}
+.campo .rot em{font-style:normal;font-weight:400}
+.campo.pula{opacity:.6}
+.bolso .linha{padding:10px 0;border-bottom:1px solid var(--line)}
+.bolso .linha:last-child{border-bottom:0}
+.bolso .linha b{display:block;font:600 14px/1.2 var(--txt);color:var(--mut);margin-bottom:4px}
+.navr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* barra fixa de ações (carta, teste) */
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:12px 18px calc(12px + var(--seguro));
+  background:linear-gradient(to top,var(--bg) 70%,rgba(15,16,14,0));display:flex;gap:8px;max-width:640px;margin:0 auto}
+.barra .btn{flex:1}
+.aval{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.aval button{min-height:58px;border-radius:12px;border:0;background:var(--bg3);font:600 15px/1.2 var(--txt)}
+
+/* carta */
+.carta{background:var(--bg2);border-radius:14px;padding:22px 18px;min-height:52vh}
+.carta .problema{font:600 28px/1.2 var(--tit);margin:4px 0 14px}
+.carta .pergunta{font:500 20px/1.35 var(--tit);color:var(--gold2);margin-top:22px}
+.passos{display:flex;gap:5px;margin:0 0 14px}
+.passos i{flex:1;height:5px;border-radius:3px;background:var(--bg3)}
+.passos i.ok{background:var(--verde)}.passos i.meio{background:var(--amar)}.passos i.nao{background:var(--verm)}.passos i.vez{background:var(--tx)}
+.revelado{padding:12px 0;border-bottom:1px solid var(--line)}
+.revelado .rot{display:flex;justify-content:space-between;font-weight:600}
+.escondido{margin-top:16px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center;font:500 19px/1.3 var(--tit);color:var(--mut)}
+.virar{animation:vira .32s ease}
+@keyframes vira{from{transform:rotateY(80deg);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.virar{animation:none}}
+
+/* teste */
+.chk{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px;border:0;border-radius:12px;
+  background:var(--bg2);text-align:left;font-size:16px;line-height:1.35;min-height:54px}
+.chk .cx{flex:none;width:24px;height:24px;border:2px solid var(--mut);border-radius:6px;margin-top:-1px;display:flex;align-items:center;justify-content:center}
+.chk[aria-pressed=true]{background:var(--bg3)}
+.chk[aria-pressed=true] .cx{background:var(--gold);border-color:var(--gold)}
+.chk[aria-pressed=true] .cx::after{content:"";width:6px;height:12px;border:solid #111;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pergunta-t{margin:14px 0 8px;font-weight:600;font-size:16px}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ops button,.chips button{min-height:50px;padding:8px 6px;border-radius:10px;border:0;background:var(--bg3);font-size:15px;line-height:1.2}
+.ops button small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.ops button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--gold);color:#111}
+.ops button[aria-pressed=true] small{color:#3a2f10}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:64px;padding:8px 12px}
+.explica{background:var(--bg2);border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:15px}
+.explica p{margin:0 0 10px}
+.legenda{display:flex;flex-direction:column;gap:6px}
+.legenda div{display:flex;align-items:center;gap:8px}
+.ponto{flex:none;width:12px;height:12px;border-radius:50%}
+.ponto.vermelho{background:var(--verm)}.ponto.amarelo{background:var(--amar)}.ponto.verde{background:var(--verde)}
+.soma{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;margin-bottom:10px;background:var(--bg2)}
+.soma .n{font:700 30px/1 var(--tit);min-width:44px;text-align:center}
+.soma.vermelho .n{color:#e3735e}.soma.amarelo .n{color:var(--amar)}.soma.verde .n{color:#93c069}
+.horas{font:700 54px/1 var(--tit);color:var(--gold2);text-align:center;margin:12px 0 4px}
+.progresso{height:6px;background:var(--bg3);border-radius:3px;margin:0 0 18px;overflow:hidden}
+.progresso b{display:block;height:100%;background:var(--gold)}
+
+/* plano */
+.semana{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:12px;background:var(--bg2);margin-bottom:8px}
+.semana .sn{font:700 26px/1 var(--tit);color:var(--mut);min-width:28px}
+.semana.atual .sn{color:var(--gold)}
+.semana.feita .sn{color:var(--verde)}
+.semana .acao{margin-top:10px}
+.semana .acao button{padding:9px 12px;border-radius:8px;border:0;background:var(--bg3);font-size:14px}
+.dia30{font:700 46px/1 var(--tit);color:var(--gold2)}
+
+.entrar{max-width:420px;margin:8vh auto 0}
+.entrar input{width:100%;min-height:54px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font-size:17px;margin:6px 0 12px}
+.erro{color:#ffb4a3;font-size:15px;min-height:1.4em}
+#aviso{position:fixed;left:50%;bottom:calc(var(--abas) + 20px);transform:translateX(-50%);background:var(--tx);color:#111;
+  padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#aviso.on{opacity:1}
+details.ex{margin:16px 0;border-radius:12px;padding:12px 14px;background:var(--bg2)}
+details.ex summary{cursor:pointer;font-weight:600}
+@media (min-width:700px){main{padding-top:28px}}

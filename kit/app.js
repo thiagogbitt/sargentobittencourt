@@ -1,0 +1,497 @@
+/* Kit Conversa Difícil · app de celular.
+   Conteúdo: o kit aprovado (gerado por gerar_conteudo.py). Nada de texto do kit é escrito aqui.
+   Modo de teste (config.js modoTeste:true): conteúdo de conteudo.js, qualquer e-mail entra, progresso só no aparelho.
+   No site (modoTeste:false): entra com o código de 6 números que chega no e-mail da compra (Supabase Auth);
+   o texto vem do banco e só abre para comprador ativo; o progresso fica no aparelho e no banco. */
+(function(){
+"use strict";
+var K = null, CFG = window.KIT_CONFIG || {modoTeste:true};
+/* simulador do banco: só no computador (localhost), com ?simular=1 */
+if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/[?&]simular=1/.test(location.search))CFG={modoTeste:false,simular:true};
+var $ = function(s){return document.querySelector(s)};
+var app = $("#app");
+var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+
+/* ---------- dados prontos ---------- */
+var ROT = {}, GRUPO_DE = {};
+function usarConteudo(kit){
+  K=kit;ROT={};GRUPO_DE={};
+  K.grupos.forEach(function(g,gi){g.roteiros.forEach(function(r){ROT[r.n]=r;GRUPO_DE[r.n]=gi})});
+}
+function passosDe(n){return ROT[n].campos.filter(function(c){return c.tipo==="passo"&&!c.pula})}
+var NOMES_CORES={Vermelho:"vermelho",Amarelo:"amarelo",Verde:"verde"};
+
+/* ---------- guardar ---------- */
+/* se o navegador não deixar guardar (aba anônima, página dentro de outra), o app segue funcionando e guarda só enquanto estiver aberto */
+var MEM={},LS={
+  getItem:function(k){try{return localStorage.getItem(k)}catch(e){return k in MEM?MEM[k]:null}},
+  setItem:function(k,v){MEM[k]=String(v);try{localStorage.setItem(k,v)}catch(e){}},
+  removeItem:function(k){delete MEM[k];try{localStorage.removeItem(k)}catch(e){}}
+};
+var SESSAO="kcd:email";
+function email(){return LS.getItem(SESSAO)}
+function chave(){return "kcd:dados:"+(email()||"").toLowerCase()}
+var E;
+function completar(){E.cartas=E.cartas||{};E.diasTreino=E.diasTreino||[];E.semanas=E.semanas||{};E.teste=E.teste||null}
+function carregar(){
+  try{E=JSON.parse(LS.getItem(chave()))||{}}catch(e){E={}}
+  completar();
+}
+function salvar(){E.atualizado=Date.now();LS.setItem(chave(),JSON.stringify(E));enviarProgresso()}
+
+/* ---------- banco (só no site) ----------
+   O app fala só com a função "kit" do Supabase (CFG.funcao). Ela confere o e-mail na lista de compradores,
+   devolve o texto do kit e um passe (token) que vale 7 dias e se renova a cada uso. Nenhuma chave no app. */
+var TOKEN="kcd:token";
+function carregarScript(src){return new Promise(function(ok,erro){var s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=function(){erro(new Error("Não carregou "+src))};document.head.appendChild(s)})}
+function chamar(acao,corpo,manter){
+  corpo=corpo||{};corpo.acao=acao;
+  return fetch(CFG.funcao,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(corpo),keepalive:!!manter})
+    .then(function(r){return r.json().catch(function(){return {}}).then(function(j){j.status=r.status;return j})});
+}
+var envioT=null;
+function enviarProgresso(){
+  if(CFG.modoTeste||!LS.getItem(TOKEN))return;
+  clearTimeout(envioT);envioT=setTimeout(enviarJa,1200);
+}
+function enviarJa(){
+  if(!envioT)return;clearTimeout(envioT);envioT=null;
+  var t=LS.getItem(TOKEN);if(!t||!E)return;
+  chamar("salvar",{token:t,dados:E},true).then(function(j){if(!j.ok)console.warn("progresso não foi ao banco:",j.erro||j.status)},function(){});
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")enviarJa()});
+/* resposta de "entrar" ou "abrir": guarda o texto e junta o progresso do banco com o do aparelho */
+function receberKit(j){
+  usarConteudo(j.conteudo);LS.setItem(SESSAO,j.email);if(j.token)LS.setItem(TOKEN,j.token);
+  carregar();
+  var doBanco=j.progresso;
+  if(doBanco&&(doBanco.atualizado||0)>(E.atualizado||0)){E=doBanco;completar();LS.setItem(chave(),JSON.stringify(E))}
+  else if(E.atualizado)enviarProgresso();
+}
+function hoje(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function somaDias(iso,n){var d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
+function diasEntre(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5)}
+function aviso(t){var a=$("#aviso");a.textContent=t;a.classList.add("on");clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.classList.remove("on")},2200)}
+
+/* ---------- moldura ---------- */
+function tela(html,opc){
+  opc=opc||{};
+  document.body.classList.toggle("sem-abas",!!opc.semAbas);
+  var b=document.querySelector(".barra");if(b)b.remove();
+  app.innerHTML=html;
+  if(opc.barra){var d=document.createElement("div");d.className="barra";d.innerHTML=opc.barra;document.body.appendChild(d)}
+  document.querySelectorAll("#abas a").forEach(function(a){a.classList.toggle("ativa",a.dataset.aba===opc.aba)});
+  if(!opc.manterRolagem)window.scrollTo(0,0);
+}
+function item(href,num,txt,dir,sub){
+  return '<li><a class="item" href="'+href+'">'+(num!==""?'<span class="num">'+num+'</span>':"")+
+    '<span class="txt">'+txt+(sub?'<small>'+sub+'</small>':"")+'</span>'+(dir||'<span class="seta">›</span>')+'</a></li>';
+}
+
+/* ---------- entrar ---------- */
+function telaEntrar(msg){
+  $(".conta").hidden=true;
+  tela('<div class="entrar"><div class="rot">Kit Conversa Difícil</div><h1>Entre com o e-mail da compra</h1>'+
+    '<p class="mu">Use o mesmo e-mail que você usou na Hotmart.</p>'+
+    (CFG.modoTeste?'<p class="peq mu">Versão de teste: qualquer e-mail entra, e o progresso fica só neste aparelho.</p>':"")+
+    '<form id="fe"><input type="email" id="em" autocomplete="email" inputmode="email" placeholder="seu@email.com" required>'+
+    '<div class="erro" id="er">'+(msg||"")+'</div><button class="btn">Entrar</button></form></div>',{semAbas:true});
+  $("#fe").onsubmit=function(e){
+    e.preventDefault();var v=$("#em").value.trim().toLowerCase();
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$("#er").textContent="Confira o e-mail.";return}
+    if(!CFG.modoTeste)return entrarPeloBanco(v);
+    LS.setItem(SESSAO,v);carregar();location.hash="#/";rota();
+  };
+}
+function entrarPeloBanco(v){
+  var b=$("#fe .btn");b.disabled=true;b.textContent="Conferindo...";
+  chamar("entrar",{email:v}).then(function(j){
+    b.disabled=false;b.textContent="Entrar";
+    if(j.ok){receberKit(j);location.hash="#/";rota();return}
+    $("#er").innerHTML=mensagemErro(j);
+  },function(){b.disabled=false;b.textContent="Entrar";$("#er").innerHTML="Não consegui conferir agora. Confira a internet e tente de novo."});
+}
+function mensagemErro(j){
+  if(j.status===429)return "Muitas tentativas. Espere 1 hora e tente de novo. "+linkAjuda();
+  if(j.status===403)return "O acesso deste e-mail foi encerrado (compra reembolsada ou cancelada). "+linkAjuda();
+  if(j.status===404)return "Não encontrei uma compra com esse e-mail. Use o mesmo e-mail da compra na Hotmart. "+linkAjuda();
+  return "Não consegui conferir agora. Tente de novo em instantes. "+linkAjuda();
+}
+function linkAjuda(){return '<a href="https://wa.me/5569981279266?text='+encodeURIComponent("Sargento, comprei o Kit Conversa Difícil e não consigo entrar.")+'" target="_blank" rel="noopener" style="color:var(--gold2)">Falar no WhatsApp</a>'}
+function sair(){
+  enviarJa();
+  var t=LS.getItem(TOKEN);if(t&&!CFG.modoTeste)chamar("sair",{token:t},true).catch(function(){});
+  LS.removeItem(SESSAO);LS.removeItem(TOKEN);E=null;if(!CFG.modoTeste)K=null;
+  location.hash="#/";rota();
+}
+
+/* ---------- início ---------- */
+function telaInicio(){
+  var t=E.teste, missao="";
+  if(t&&t.missao){
+    var r=ROT[t.missao.n];
+    missao='<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
+      '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
+      '<div class="btns"><a class="btn" href="#/agora/'+r.n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/r/'+r.n+'">Ler o roteiro inteiro</a></div></div>';
+  }else{
+    missao='<div class="cartao destaque"><div class="rot">Comece por aqui</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
+      '<p class="mu">O Teste de 2 minutos mostra a conversa que pesa mais e abre o roteiro certo.</p>'+
+      '<a class="btn" href="#/teste">Fazer o teste</a></div>';
+  }
+  var fila=filaHoje();
+  tela(missao+
+    '<ul class="lista">'+
+    item("#/briefing","","Briefing da missão","", "Leia antes de ter a primeira conversa")+
+    item("#/roteiros","","Os 29 roteiros","","Escolha o grupo e o problema")+
+    item("#/treino","","Treino dos cartões","",fila.length?fila.length+" carta"+(fila.length>1?"s":"")+" para hoje":"Treino de hoje feito")+
+    item("#/plano","","Os 30 dias do respeito","",E.inicio30?"Dia "+diaDo30()+" de 30":"Ainda não começou")+
+    item("#/agora","","Vou ter uma conversa agora","","O cartão para ler em 1 minuto")+
+    '</ul>',{aba:"inicio"});
+}
+
+/* ---------- briefing ---------- */
+function telaBriefing(){
+  var idx=K.briefing.map(function(b,i){return '<li><a class="item" href="#/briefing/'+i+'"><span class="txt">'+esc(b.titulo)+'</span><span class="seta">›</span></a></li>'}).join("");
+  tela('<a class="voltar" href="#/">‹ Início</a><h1>Briefing da missão</h1><ul class="lista">'+idx+'</ul>',{aba:"inicio"});
+}
+function telaBriefingParte(i){
+  var b=K.briefing[i];if(!b)return telaBriefing();
+  var prox=K.briefing[i+1];
+  tela('<a class="voltar" href="#/briefing">‹ Briefing da missão</a><h1>'+esc(b.titulo)+'</h1><div class="texto">'+b.html+'</div>'+
+    '<div class="btns">'+(prox?'<a class="btn" href="#/briefing/'+(i+1)+'">'+esc(prox.titulo)+' ›</a>':'<a class="btn" href="#/roteiros">Ir para os roteiros</a>')+'</div>',{aba:"inicio"});
+}
+
+/* ---------- roteiros: grupo -> problema -> roteiro ---------- */
+function telaGrupos(destino){
+  destino=destino||"r";
+  var t=destino==="agora"?"Qual conversa você vai ter?":"Os 29 roteiros";
+  var lis=K.grupos.map(function(g,gi){return item("#/g/"+gi+(destino==="agora"?"/agora":""),"",esc(g.nome),"",g.roteiros.length+" roteiro"+(g.roteiros.length>1?"s":""))}).join("");
+  tela('<a class="voltar" href="#/">‹ Início</a><h1>'+t+'</h1>'+(destino==="agora"?"":'<details class="ex"><summary>Como cada roteiro funciona</summary><div class="texto" style="margin-top:10px">'+K.roteirosIntro+'</div></details>')+
+    '<p class="mu">Escolha o grupo.</p><ul class="lista">'+lis+'</ul>',{aba:destino==="agora"?"inicio":"roteiros"});
+}
+function telaGrupo(gi,destino){
+  var g=K.grupos[gi];if(!g)return telaGrupos();
+  var pre=destino==="agora"?"#/agora/":"#/r/";
+  var lis=g.roteiros.map(function(r){return item(pre+r.n,r.n,esc(r.titulo),seloCarta(r.n))}).join("");
+  tela('<a class="voltar" href="'+(destino==="agora"?"#/agora":"#/roteiros")+'">‹ Grupos</a><div class="rot">'+esc(g.nome)+'</div><h1>Qual é o problema?</h1><ul class="lista">'+lis+'</ul>',{aba:destino==="agora"?"inicio":"roteiros"});
+}
+function seloCarta(n){
+  var c=E.cartas[n];
+  if(c&&c.dominada)return '<span class="selo ouro">Dominada</span>';
+  return '<span class="seta">›</span>';
+}
+function campoHtml(c){
+  return '<div class="campo '+c.tipo+(c.pula?" pula":"")+'"><div class="rot">'+esc(c.rotulo)+(c.extra?' <em>('+esc(c.extra)+')</em>':"")+'</div><div>'+c.html+'</div></div>';
+}
+function bolsoHtml(n){
+  var c=K.cartoes[n];if(!c)return "";
+  return '<div class="bolso">'+c.linhas.map(function(l){return '<div class="linha"><b>'+esc(l.rotulo)+'</b>'+l.html+'</div>'}).join("")+'</div>';
+}
+var DICA='<p class="dica">O que está em <mark class="pre">amarelo</mark> é seu: troque pelo seu caso. O roteiro é flexível.</p>';
+function temAmarelo(r){return r.campos.some(function(c){return c.html.indexOf('class="pre"')>=0})}
+function telaRoteiro(n){
+  var r=ROT[n];if(!r)return telaGrupos();
+  E.lidos=E.lidos||{};E.lidos[n]=1;salvar();
+  var gi=GRUPO_DE[n];
+  tela('<a class="voltar" href="#/g/'+gi+'">‹ '+esc(K.grupos[gi].nome)+'</a>'+
+    '<div class="rot">Roteiro '+n+' de 29</div><h1>'+esc(r.titulo)+'</h1>'+(temAmarelo(r)?DICA:"")+
+    (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
+    '<div class="cartao texto">'+r.campos.map(campoHtml).join("")+'</div>'+
+    '<div class="cartao"><div class="rot">Cartão de bolso</div>'+bolsoHtml(n)+'</div>'+
+    '<div class="btns"><a class="btn" href="#/carta/'+n+'">Treinar esta carta</a><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a></div>'+
+    '<div class="navr">'+(ROT[n-1]?'<a class="btn sec" href="#/r/'+(n-1)+'">‹ '+(n-1)+'</a>':'<span></span>')+(ROT[n+1]?'<a class="btn sec" href="#/r/'+(n+1)+'">'+(n+1)+' ›</a>':'<span></span>')+'</div>',
+    {aba:"roteiros"});
+}
+/* antes da conversa real: a carta já virada */
+function telaAgora(n){
+  var r=ROT[n];if(!r)return telaGrupos("agora");
+  tela('<a class="voltar" href="#/g/'+GRUPO_DE[n]+'/agora">‹ Voltar</a><div class="rot">Leia em 1 minuto</div><h1>'+n+' · '+esc(r.titulo)+'</h1>'+DICA+
+    (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
+    '<div class="cartao destaque">'+bolsoHtml(n)+'</div>'+
+    '<details class="ex"><summary>O roteiro inteiro</summary><div class="texto" style="margin-top:8px">'+r.campos.map(campoHtml).join("")+'</div></details>',
+    {aba:"inicio"});
+}
+
+/* ---------- Teste de 2 minutos ---------- */
+var T={};
+function testeNovo(){T={passo:1,marcados:[],notas:{},horas:null,semanas:null,n:null,dia:null,hora:null}}
+function corDe(soma){
+  var c=K.teste.cores.filter(function(c){return soma>=c.de&&soma<=c.ate})[0];
+  return c||K.teste.cores[K.teste.cores.length-1];
+}
+function resultados(){
+  return T.marcados.map(function(i){var s=(T.notas[i]||[]).reduce(function(a,b){return a+(b||0)},0);return {i:i,soma:s}})
+    .sort(function(a,b){return b.soma-a.soma});
+}
+function telaTeste(){
+  if(!T.passo){
+    if(E.teste&&E.teste.missao){return telaTesteFeito()}
+    testeNovo();
+  }
+  var P=K.teste.passos, p=P[T.passo-1], h="", barra="", ok=true;
+  var topo='<a class="voltar" href="#/">‹ Início</a><div class="rot">'+esc(K.teste.titulo)+'</div><div class="progresso"><b style="width:'+(T.passo*20)+'%"></b></div><h2>Passo '+p.n+' · '+esc(p.titulo)+'</h2>';
+  if(T.passo===1){
+    h='<p class="mu">'+esc(K.teste.subtitulo)+'</p><div class="lista">'+K.teste.itens.map(function(t,i){
+      var on=T.marcados.indexOf(i)>=0;
+      return '<button class="chk" data-i="'+i+'" aria-pressed="'+on+'"><span class="cx"></span><span>'+esc(t)+'</span></button>'}).join("")+'</div>'+
+      '<details class="ex"><summary>Ver o exemplo preenchido</summary><div class="texto" style="margin-top:10px">'+K.teste.exemplo+'</div></details>';
+    ok=T.marcados.length>0;
+  }else if(T.passo===2){
+    h=T.marcados.map(function(i){
+      T.notas[i]=T.notas[i]||[0,0,0,0];
+      return '<div class="cartao"><div class="rot">'+esc(K.teste.itens[i])+'</div>'+K.teste.perguntas.map(function(q,qi){
+        return '<div class="pergunta-t">'+esc(q.p)+'</div><div class="ops">'+q.op.map(function(o,oi){
+          return '<button data-i="'+i+'" data-q="'+qi+'" data-v="'+(oi+1)+'" aria-pressed="'+(T.notas[i][qi]===oi+1)+'">'+esc(o)+'<small>'+(oi+1)+' ponto'+(oi?"s":"")+'</small></button>'}).join("")+'</div>'}).join("")+'</div>'}).join("");
+    ok=T.marcados.every(function(i){return T.notas[i]&&T.notas[i].every(function(v){return v>0})});
+  }else if(T.passo===3){
+    h='<div class="explica"><p>O número ao lado de cada item é a soma das 4 notas que você deu no passo anterior. Vai de 4 a 12: quanto maior, mais essa conversa pesa.</p><div class="legenda">'+
+      K.teste.cores.map(function(c){var cl=NOMES_CORES[c.cor]||"";return '<div><span class="ponto '+cl+'"></span><b>'+c.de+' a '+c.ate+'</b> · '+esc(c.titulo)+'</div>'}).join("")+'</div></div>'+resultados().map(function(r){var c=corDe(r.soma),cl=NOMES_CORES[c.cor]||"";
+      return '<div class="soma '+cl+'"><span class="n">'+r.soma+'</span><div><div><span class="selo '+cl+'">'+esc(c.cor)+' · '+esc(c.titulo)+'</span></div><div style="margin-top:6px">'+esc(K.teste.itens[r.i])+'</div><div class="peq mu">'+esc(c.texto)+'</div></div></div>'}).join("");
+  }else if(T.passo===4){
+    var top=resultados()[0];
+    var total=(T.horas&&T.semanas)?T.horas*T.semanas:null;
+    h='<p class="mu">'+esc(K.teste.itens[top.i])+'</p>'+
+      '<div class="pergunta-t">Horas perdidas por semana com o problema (retrabalho, cobrir a falta, apagar incêndio)</div><div class="chips" data-campo="horas">'+[1,2,3,4,5,6,8,10].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.horas===v)+'">'+v+'</button>'}).join("")+'</div>'+
+      '<div class="pergunta-t">Semanas que você está adiando</div><div class="chips" data-campo="semanas">'+[1,2,3,4,6,8,12,16,24,52].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.semanas===v)+'">'+v+'</button>'}).join("")+'</div>'+
+      (total!==null?'<div class="horas">'+total+'</div><p style="text-align:center"><strong>horas que você já pagou</strong></p>':"");
+    ok=total!==null;
+  }else{
+    var top5=resultados()[0], opcoes=K.teste.liga[top5.i];
+    if(T.n===null&&opcoes.length===1)T.n=opcoes[0];
+    var dias=[],d=new Date();var nomes=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+    for(var k=0;k<7;k++){var dd=new Date(d);dd.setDate(d.getDate()+k);
+      dias.push((k===0?"hoje":k===1?"amanhã":nomes[dd.getDay()])+" "+("0"+dd.getDate()).slice(-2)+"/"+("0"+(dd.getMonth()+1)).slice(-2))}
+    h='<p class="mu">A de nota mais alta: '+esc(K.teste.itens[top5.i])+'</p>'+
+      '<div class="pergunta-t">A conversa: roteiro nº</div><div class="lista">'+opcoes.map(function(n){
+        return '<button class="chk" data-n="'+n+'" aria-pressed="'+(T.n===n)+'"><span class="cx"></span><span>'+n+' · '+esc(ROT[n].titulo)+'</span></button>'}).join("")+'</div>'+
+      '<div class="pergunta-t">O dia</div><div class="chips" data-campo="dia">'+dias.map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.dia===v)+'">'+v+'</button>'}).join("")+'</div>'+
+      '<div class="pergunta-t">O horário</div><div class="chips" data-campo="hora">'+["8h","9h","10h","11h","14h","15h","16h","17h"].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.hora===v)+'">'+v+'</button>'}).join("")+'</div>'+
+      '<div class="pergunta-t">O lugar</div><p class="mu">em particular, sentado, sem plateia</p>';
+    ok=!!(T.n&&T.dia&&T.hora);
+  }
+  barra=(T.passo>1?'<button class="btn sec" id="tv" style="flex:0 0 30%">Voltar</button>':"")+
+    '<button class="btn" id="ta"'+(ok?"":" disabled")+'>'+(T.passo===5?"Abrir o roteiro":"Continuar")+'</button>';
+  tela(topo+h,{aba:"teste",semAbas:true,barra:barra,manterRolagem:true});
+  ligarTeste();
+}
+function ligarTeste(){
+  app.querySelectorAll(".chk[data-i]").forEach(function(b){b.onclick=function(){
+    var i=+b.dataset.i,k=T.marcados.indexOf(i);if(k>=0)T.marcados.splice(k,1);else T.marcados.push(i);telaTeste()}});
+  app.querySelectorAll(".ops button").forEach(function(b){b.onclick=function(){
+    T.notas[+b.dataset.i][+b.dataset.q]=+b.dataset.v;telaTeste()}});
+  app.querySelectorAll(".chips button").forEach(function(b){b.onclick=function(){
+    var c=b.parentNode.dataset.campo,v=b.dataset.v;T[c]=(c==="horas"||c==="semanas")?+v:v;telaTeste()}});
+  app.querySelectorAll(".chk[data-n]").forEach(function(b){b.onclick=function(){T.n=+b.dataset.n;telaTeste()}});
+  var a=$("#ta"),v=$("#tv");
+  if(v)v.onclick=function(){T.passo--;window.scrollTo(0,0);telaTeste()};
+  if(a)a.onclick=function(){
+    if(a.disabled)return;
+    if(T.passo<5){T.passo++;window.scrollTo(0,0);telaTeste();return}
+    var res=resultados();
+    E.teste={feitoEm:hoje(),marcados:T.marcados.slice(),notas:T.notas,resultados:res,
+      horas:T.horas,semanas:T.semanas,missao:{n:T.n,dia:T.dia,hora:T.hora},
+      roteiros:res.map(function(r){return K.teste.liga[r.i]}).reduce(function(a,b){return a.concat(b)},[])};
+    salvar();T={};aviso("Missão marcada");location.hash="#/r/"+E.teste.missao.n;
+  };
+}
+function telaTesteFeito(){
+  var t=E.teste;
+  var lis=t.resultados.map(function(r){var c=corDe(r.soma),cl=NOMES_CORES[c.cor]||"";
+    return '<div class="soma '+cl+'"><span class="n">'+r.soma+'</span><div><span class="selo '+cl+'">'+esc(c.cor)+'</span><div style="margin-top:6px">'+esc(K.teste.itens[r.i])+'</div></div></div>'}).join("");
+  tela('<div class="rot">'+esc(K.teste.titulo)+'</div><h1>O seu resultado</h1><p class="mu">Feito em '+t.feitoEm.split("-").reverse().join("/")+'</p>'+lis+
+    (t.horas?'<div class="cartao"><div class="horas">'+(t.horas*t.semanas)+'</div><p style="text-align:center;margin:0"><strong>horas que você já pagou</strong></p></div>':"")+
+    '<div class="btns"><a class="btn" href="#/r/'+t.missao.n+'">Abrir o roteiro '+t.missao.n+'</a><button class="btn sec" id="refaz">Refazer o teste</button></div>',{aba:"teste"});
+  $("#refaz").onclick=function(){testeNovo();telaTeste()};
+}
+
+/* ---------- Treino dos cartões ---------- */
+var INTERVALO=[1,2,4,7,14];
+function filaHoje(){
+  var h=hoje(), marcadas=(E.teste&&E.teste.roteiros)||[];
+  var todas=Object.keys(ROT).map(Number);
+  var vencidas=todas.filter(function(n){var c=E.cartas[n];return c&&c.volta<=h});
+  var novas=todas.filter(function(n){return !E.cartas[n]});
+  function ordem(a,b){
+    var ma=marcadas.indexOf(a),mb=marcadas.indexOf(b);ma=ma<0?99:ma;mb=mb<0?99:mb;
+    if(ma!==mb)return ma-mb;
+    var ca=(E.cartas[a]||{}).caixa||0,cb=(E.cartas[b]||{}).caixa||0;return ca-cb||a-b;
+  }
+  vencidas.sort(ordem);novas.sort(ordem);
+  if(E.treinoDia===h)return (E.filaDia||[]).filter(function(n){return !(E.cartas[n]&&E.cartas[n].ultimo===h)});
+  return vencidas.concat(novas).slice(0,3);
+}
+function telaTreino(){
+  var fila=filaHoje(), dom=Object.keys(E.cartas).filter(function(n){return E.cartas[n].dominada}).length;
+  var marcadas=(E.teste&&E.teste.roteiros)||[];
+  var monte=K.grupos.map(function(g){return '<div class="rot" style="margin-top:18px">'+esc(g.nome)+'</div><ul class="lista">'+
+    g.roteiros.map(function(r){var c=E.cartas[r.n];
+      var sub=c?(c.dominada?"":"Volta "+(c.volta<=hoje()?"hoje":"em "+c.volta.split("-").reverse().slice(0,2).join("/"))):(marcadas.indexOf(r.n)>=0?"Do seu teste":"");
+      return item("#/carta/"+r.n,r.n,esc(r.titulo),seloCarta(r.n),sub)}).join("")+'</ul>'}).join("");
+  tela('<h1>Treino dos cartões</h1>'+
+    '<div class="cartao destaque"><div class="rot">Treino de hoje · 2 minutos</div>'+
+    (fila.length?'<p>'+fila.length+' carta'+(fila.length>1?"s":"")+': '+fila.map(function(n){return n}).join(", ")+'</p><button class="btn" id="comeca">Começar</button>'
+      :'<p>Treino de hoje feito. Amanhã tem mais.</p>')+
+    '<p class="peq mu" style="margin:12px 0 0">Cartas dominadas: '+dom+' de 29 · dias de treino: '+E.diasTreino.length+'</p></div>'+
+    '<p class="mu">Ou escolha uma carta do monte.</p>'+monte,{aba:"treino"});
+  var b=$("#comeca");if(b)b.onclick=function(){E.treinoDia=hoje();E.filaDia=fila;salvar();location.hash="#/carta/"+fila[0]+"/treino"};
+}
+var C={};
+function telaCarta(n,modo){
+  var r=ROT[n];if(!r)return telaTreino();
+  if(C.n!==n){C={n:n,i:-1,notas:[]}}
+  var ps=passosDe(n), antes=r.campos.filter(function(c){return c.tipo==="antes"});
+  var barras='<div class="passos">'+ps.map(function(p,k){var v=C.notas[k];return '<i class="'+(v===2?"ok":v===1?"meio":v===0?"nao":k===C.i?"vez":"")+'"></i>'}).join("")+'</div>';
+  var h='<a class="voltar" href="'+(modo?"#/treino":"#/r/"+n)+'">‹ Sair do treino</a>'+barras+'<div class="carta">'+
+    '<div class="rot">'+esc(K.grupos[GRUPO_DE[n]].nome)+' · carta '+n+'</div><div class="problema">'+esc(r.titulo)+'</div>';
+  var barra="";
+  if(C.i<0){
+    h+=(r.nota?'<div class="nota">'+r.nota+'</div>':"")+antes.map(function(c){return '<p class="mu"><strong>'+esc(c.rotulo)+':</strong> '+c.html+'</p>'}).join("")+
+      '<div class="pergunta">Qual é o primeiro passo?</div><p class="mu peq">Pense ou fale em voz alta. Depois vire.</p></div>';
+    barra='<button class="btn" id="virar">Virar</button>';
+  }else if(C.i<ps.length){
+    for(var k=0;k<=C.i;k++){var p=ps[k];
+      h+='<div class="revelado'+(k===C.i?" virar":"")+'"><div class="rot"><span>'+(k+1)+' · '+esc(p.rotulo)+(p.extra?' ('+esc(p.extra)+')':"")+'</span></div><div>'+p.html+'</div></div>'}
+    var aval=C.notas.length>C.i;
+    if(aval&&C.i+1<ps.length){h+='<div class="escondido">E agora, '+artigo(ps[C.i+1].rotulo)+'?</div>';barra='<button class="btn" id="virar">Virar</button>'}
+    else if(!aval){barra='<div class="aval"><button class="ok" data-v="2">Lembrei</button><button class="meio" data-v="1">Quase</button><button class="nao" data-v="0">Não lembrei</button></div>'}
+    h+='</div>';
+  }
+  if(C.i>=ps.length){return fimCarta(n,modo,ps)}
+  tela(h,{semAbas:true,barra:barra,aba:"treino",manterRolagem:C.i>=0});
+  if(C.i>=0){var ult=app.querySelectorAll(".revelado");var el=ult[ult.length-1];if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
+  var v=$("#virar");if(v)v.onclick=function(){C.i++;telaCarta(n,modo)};
+  document.querySelectorAll(".aval button").forEach(function(b){b.onclick=function(){
+    C.notas[C.i]=+b.dataset.v;
+    if(C.i+1>=ps.length){C.i++}
+    telaCarta(n,modo)}});
+}
+function artigo(rot){
+  var fem=/^(Situação|História|Missão|Execução|Confirmação|Abertura)$/.test(rot);
+  var masc=/^(Retorno)$/.test(rot);
+  return fem?"a "+rot:masc?"o "+rot:rot;
+}
+function fimCarta(n,modo,ps){
+  var r=ROT[n], lembrou=C.notas.filter(function(v){return v===2}).length, tudo=lembrou===ps.length, algumNao=C.notas.indexOf(0)>=0;
+  if(!C.gravado){
+    var c=E.cartas[n]||{caixa:0,seguidos:0,vezes:0,naoLembrei:0};
+    c.vezes++;if(algumNao)c.naoLembrei++;
+    if(tudo){c.caixa=Math.min(c.caixa+1,INTERVALO.length-1);c.seguidos++}
+    else{c.seguidos=0;if(algumNao)c.caixa=0}
+    c.dominada=c.dominada||c.seguidos>=3;
+    c.ultimo=hoje();c.volta=somaDias(hoje(),algumNao?1:INTERVALO[c.caixa]);
+    E.cartas[n]=c;if(E.diasTreino.indexOf(hoje())<0)E.diasTreino.push(hoje());
+    salvar();C.gravado=true;
+  }
+  var resto=modo?filaHoje().filter(function(x){return x!==n}):[];
+  var barra=resto.length?'<a class="btn" href="#/carta/'+resto[0]+'/treino">Próxima carta</a>':'<a class="btn" href="#/treino">'+(modo?"Treino de hoje feito":"Voltar ao monte")+'</a>';
+  tela('<div class="rot">Carta '+n+'</div><h1>Lembrou '+lembrou+' de '+ps.length+' passos</h1>'+
+    (E.cartas[n].dominada?'<p><span class="selo ouro">Carta dominada</span></p>':'<p class="mu">Acertando os '+ps.length+' passos em 3 treinos seguidos, a carta fica dominada.</p>')+
+    '<div class="cartao texto"><div class="problema" style="font:600 22px/1.2 var(--tit);margin-bottom:8px">'+esc(r.titulo)+'</div>'+r.campos.filter(function(c){return c.tipo!=="antes"}).map(campoHtml).join("")+'</div>',
+    {semAbas:true,barra:barra,aba:"treino"});
+  C={};
+}
+
+/* ---------- Os 30 dias ---------- */
+function diaDo30(){return Math.min(30,diasEntre(E.inicio30,hoje())+1)}
+function telaPlano(){
+  var P=K.plano, sem=E.inicio30?Math.min(4,Math.floor((diaDo30()-1)/7)+1):0;
+  var lis=P.semanas.map(function(s){var f=!!E.semanas[s.n];
+    var extra=s.n===1?'<a class="peq" href="#/teste" style="color:var(--gold2)">Fazer o teste</a> · ':"";
+    if(s.n===3&&E.teste&&E.teste.roteiros&&E.teste.roteiros[1])extra='<a class="peq" href="#/r/'+E.teste.roteiros[1]+'" style="color:var(--gold2)">Abrir o roteiro '+E.teste.roteiros[1]+'</a> · ';
+    return '<div class="semana'+(s.n===sem?" atual":"")+(f?" feita":"")+'"><span class="sn">'+s.n+'</span><div><div class="rot">Semana '+s.n+(s.n===sem?" · agora":"")+'</div><div>'+s.html+'</div>'+
+      (E.inicio30?'<div class="acao">'+extra+'<button data-s="'+s.n+'">'+(f?"Cumprida":"Marcar como cumprida")+'</button></div>':"")+'</div></div>'}).join("");
+  tela('<h1>Os 30 dias do respeito</h1><div class="texto">'+P.intro+'</div>'+
+    (E.inicio30?'<div class="cartao"><div class="rot">Você está no</div><div class="dia30">Dia '+diaDo30()+' <span class="mu" style="font-size:20px">de 30</span></div></div>'
+      :'<div class="btns"><button class="btn" id="comeca30">Começar os 30 dias hoje</button></div>')+
+    lis+'<div class="texto">'+P.fecho+'</div>'+blocoFeedback(),{aba:"plano"});
+  ligarFeedback();
+  var b=$("#comeca30");if(b)b.onclick=function(){E.inicio30=hoje();salvar();telaPlano()};
+  app.querySelectorAll(".semana button").forEach(function(x){x.onclick=function(){var s=x.dataset.s;E.semanas[s]=!E.semanas[s];salvar();telaPlano()}});
+}
+
+/* debriefing do líder para o Sargento, só com toques */
+var ZAP="5569981279266", ZAP_TXT="(69) 98127-9266";
+var RESPEITO=["Melhorou muito","Melhorou um pouco","Ainda está igual"];
+function blocoFeedback(){
+  var F=E.feedback=E.feedback||{};
+  var lidos=Object.keys(E.lidos||{}).map(Number).filter(function(n){return ROT[n]}).sort(function(a,b){return a-b});
+  var conv=lidos.length?lidos:Object.keys(ROT).map(Number);
+  var msg="Sargento, aqui vai o meu debriefing do Kit Conversa Difícil."+
+    (F.respeito?" O respeito da equipe: "+F.respeito.toLowerCase()+".":"")+
+    (F.conversa?" A conversa que mais ajudou: "+F.conversa+" · "+ROT[F.conversa].titulo+".":"");
+  return '<div class="cartao" id="fb"><h2>Me conte como foi</h2><p class="mu">Escolha as respostas e envie para o Sargento pelo WhatsApp.</p>'+
+    '<div class="pergunta-t">Como está o respeito da equipe hoje?</div><div class="chips" data-fb="respeito">'+
+    RESPEITO.map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(F.respeito===v)+'">'+v+'</button>'}).join("")+'</div>'+
+    '<div class="pergunta-t">Qual conversa mais ajudou?</div><div class="lista">'+
+    conv.map(function(n){return '<button class="chk" data-fbn="'+n+'" aria-pressed="'+(F.conversa===n)+'"><span class="cx"></span><span>'+n+' · '+esc(ROT[n].titulo)+'</span></button>'}).join("")+'</div>'+
+    '<a class="btn" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>'+
+    '<p class="peq mu" style="margin-top:10px">WhatsApp do Sargento: '+ZAP_TXT+'</p></div>';
+}
+function ligarFeedback(){
+  app.querySelectorAll("[data-fb] button").forEach(function(b){b.onclick=function(){E.feedback.respeito=b.dataset.v;salvar();telaPlano();$("#fb").scrollIntoView()}});
+  app.querySelectorAll("[data-fbn]").forEach(function(b){b.onclick=function(){E.feedback.conversa=+b.dataset.fbn;salvar();telaPlano();$("#fb").scrollIntoView()}});
+}
+
+/* ---------- conta ---------- */
+function telaConta(){
+  tela('<h1>Conta</h1><div class="cartao"><div class="rot">Entrou com</div><p>'+esc(email())+'</p></div>'+
+    '<div class="btns"><button class="btn sec" id="sair">Sair</button>'+
+    (CFG.modoTeste?'<button class="btn sec" id="zera">Apagar o progresso deste teste</button>':"")+'</div>'+
+    '<p class="peq mu">Kit Conversa Difícil · Sargento Bittencourt</p>',{aba:""});
+  $("#sair").onclick=sair;
+  var z=$("#zera");if(z)z.onclick=function(){if(!z.dataset.certo){z.dataset.certo=1;z.textContent="Toque de novo para apagar";return}LS.removeItem(chave());carregar();aviso("Progresso apagado");location.hash="#/"};
+}
+
+/* ---------- rotas ---------- */
+var pronto=false;
+function rota(){
+  if(!pronto)return;
+  $("#faixa-teste").hidden=!CFG.modoTeste;
+  $(".conta").hidden=!(email()&&K);
+  if(!email()||!K)return telaEntrar();
+  if(!E)carregar();
+  var p=(location.hash.replace(/^#\/?/,"")||"").split("/");
+  var a=p[0], b=p[1], c=p[2];
+  if(a!=="teste"&&T.passo&&!(E.teste&&E.teste.missao))T={};
+  if(a!=="carta")C={};
+  switch(a){
+    case "": return telaInicio();
+    case "briefing": return b!==undefined?telaBriefingParte(+b):telaBriefing();
+    case "roteiros": return telaGrupos();
+    case "g": return telaGrupo(+b,c);
+    case "r": return telaRoteiro(+b);
+    case "agora": return b?telaAgora(+b):telaGrupos("agora");
+    case "teste": return telaTeste();
+    case "treino": return telaTreino();
+    case "carta": return telaCarta(+b,c==="treino");
+    case "plano": return telaPlano();
+    case "conta": return telaConta();
+    default: return telaInicio();
+  }
+}
+window.addEventListener("hashchange",rota);
+
+/* ---------- começo ---------- */
+function iniciar(){
+  if(CFG.modoTeste){
+    return carregarScript("conteudo.js").then(function(){usarConteudo(window.KIT);pronto=true;rota()},
+      function(){tela('<div class="entrar"><h1>Não achei o conteudo.js</h1><p class="mu">Rode python gerar_conteudo.py --local.</p></div>',{semAbas:true})});
+  }
+  if(CFG.simular)CFG.funcao="/functions/v1/kit";
+  var t=LS.getItem(TOKEN);
+  if(!t){pronto=true;return rota()}
+  tela('<p class="mu" style="margin-top:20vh;text-align:center">Abrindo o kit...</p>',{semAbas:true});
+  chamar("abrir",{token:t}).then(function(j){
+    pronto=true;
+    if(j.ok){receberKit(j);return rota()}
+    if(j.status===401||j.status===403||j.status===404){
+      LS.removeItem(TOKEN);LS.removeItem(SESSAO);
+      return telaEntrar(j.status===403?"O acesso deste e-mail foi encerrado (compra reembolsada ou cancelada). "+linkAjuda():"Entre de novo com o e-mail da compra.");
+    }
+    tela('<div class="entrar"><h1>Não consegui abrir o kit</h1><p class="mu">Confira a internet e tente de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>',{semAbas:true});
+  },function(){
+    tela('<div class="entrar"><h1>Sem internet</h1><p class="mu">O kit precisa de internet para abrir. Confira a conexão e tente de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>',{semAbas:true});
+  });
+}
+iniciar();
+})();

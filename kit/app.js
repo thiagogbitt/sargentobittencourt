@@ -1,4 +1,5 @@
-/* Kit Conversa Difícil · app de celular.
+/* Kit Conversa Difícil · app de celular. Um app, dois kits com o mesmo visual: Briefing do Líder e Ao Comando.
+   Cada pessoa vê só o kit que comprou (a função "kit" só devolve esses); quem comprou os dois troca na tela inicial.
    Conteúdo: o kit aprovado (gerado por gerar_conteudo.py). Nada de texto do kit é escrito aqui.
    Modo de teste (config.js modoTeste:true): conteúdo de conteudo.js, qualquer e-mail entra, progresso só no aparelho.
    No site (modoTeste:false): entra com o código de 6 números que chega no e-mail da compra (Supabase Auth);
@@ -15,10 +16,60 @@ var $ = function(s){return document.querySelector(s)};
 var app = $("#app");
 var esc = function(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 
+/* ---------- os kits ----------
+   Só textos de tela de cada kit (o texto dos roteiros vem do banco). O visual é o mesmo. */
+var TEXTOS={
+  "lider":{nome:"Briefing do Líder",marca:'<span class="k">Briefing</span> do Líder',plano:"Os 30 dias do respeito",
+    busca:"Qual é o problema? Ex.: atraso, fofoca, celular",lugar:"em particular, sentado, sem plateia",
+    lembreteMissao:"Briefing do Líder. Leia o cartão de bolso antes. Em particular, sentado, sem plateia.",
+    lembreteRetorno:"Briefing do Líder. Volte ao assunto: diga o ponto forte que viu e combine a próxima melhoria.",
+    retornoHoje:"Volte ao assunto: diga o ponto forte que viu e combine a próxima melhoria.",
+    retornoPergunta:"Quando você volta ao assunto com a pessoa?",retornoVence:"Hoje: volte ao assunto com a pessoa",
+    fbAbre:"Sargento, aqui vai o meu debriefing do Briefing do Líder.",fbResp:" O respeito da equipe: ",fbPergunta:"Como está o respeito da equipe hoje?",
+    semWhats:{13:1},planoLinks:{3:"segunda"}},
+  "ao-comando":{nome:"Ao Comando",marca:'<span class="k">Ao</span> Comando',plano:"Os 30 dias para ser visto",
+    busca:"Qual é a conversa? Ex.: aumento, folga, feedback",lugar:"a dois, com hora marcada",horaNota:"nunca no fim do expediente de sexta",
+    lembreteMissao:"Ao Comando. Leia o cartão de bolso antes. A dois, com hora marcada.",
+    lembreteRetorno:"Ao Comando. Volte ao chefe com o que foi combinado, por escrito.",
+    retornoHoje:"Na data combinada, volte ao chefe com o que você prometeu.",
+    retornoPergunta:"Quando você volta ao chefe com o retorno?",retornoVence:"Hoje: volte ao chefe com o retorno",
+    fbAbre:"Sargento, aqui vai o meu debriefing do Ao Comando.",fbResp:" Com o meu chefe: ",fbPergunta:"Como está a relação com o seu chefe hoje?",
+    semWhats:{19:1,20:1},planoLinks:{3:10,4:"segunda"}}
+};
+var ORDEM_KITS=["lider","ao-comando"];
+var KITS={}, ATUAL="lider", KIT_ESCOLHA="kcd:kitAtual";
+function TX(){return TEXTOS[ATUAL]||TEXTOS.lider}
+function kitsDisponiveis(){return ORDEM_KITS.filter(function(k){return KITS[k]})}
+/* o link de acesso da Hotmart do Ao Comando pode trazer ?kit=ao-comando: a tela de entrada já mostra o nome certo */
+var KIT_DO_LINK=(/[?&]kit=([a-z-]+)/.exec(location.search)||[])[1];
+function usarKits(mapa){
+  KITS={};ORDEM_KITS.forEach(function(k){if(mapa&&mapa[k])KITS[k]=mapa[k]});
+  var ks=kitsDisponiveis(), pref=LS.getItem(KIT_ESCOLHA)||KIT_DO_LINK;
+  ATUAL=ks.indexOf(pref)>=0?pref:ks[0];
+  usarConteudo(KITS[ATUAL]);
+  marcaDoKit();
+}
+function trocarKit(k){
+  if(!KITS[k]||k===ATUAL)return;
+  ATUAL=k;LS.setItem(KIT_ESCOLHA,k);usarConteudo(KITS[k]);T={};C={};escolherE();marcaDoKit();
+  location.hash="#/";rota();aviso(TX().nome);
+}
+/* nome no topo, no título da aba e no ícone da tela do celular */
+function marcaDoKit(semKit){
+  var t=semKit?(TEXTOS[KIT_DO_LINK]||TEXTOS.lider):TX();
+  var m=$(".marca");if(m)m.innerHTML=t.marca;
+  document.title=t.nome+" · Sargento Bittencourt";
+  var ap=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(ap)ap.setAttribute("content",t.nome);
+  /* quem só tem o Ao Comando instala com o nome dele; quem tem o Briefing do Líder continua com o de sempre */
+  var so=semKit?(KIT_DO_LINK==="ao-comando"):(!KITS.lider&&!!KITS["ao-comando"]);
+  var mf=document.querySelector('link[rel="manifest"]');if(mf)mf.setAttribute("href",so?"manifest-ao-comando.json":"manifest.json");
+}
+function nRot(){return Object.keys(ROT).length}
+
 /* ---------- dados prontos ---------- */
 var ROT = {}, GRUPO_DE = {};
 function usarConteudo(kit){
-  K=kit;ROT={};GRUPO_DE={};
+  K=kit;ROT={};GRUPO_DE={};INDICE=null;
   K.grupos.forEach(function(g,gi){g.roteiros.forEach(function(r){ROT[r.n]=r;GRUPO_DE[r.n]=gi})});
 }
 function passosDe(n){return ROT[n].campos.filter(function(c){return c.tipo==="passo"&&!c.pula})}
@@ -34,13 +85,22 @@ var MEM={},LS={
 var SESSAO="kcd:email";
 function email(){return LS.getItem(SESSAO)}
 function chave(){return "kcd:dados:"+(email()||"").toLowerCase()}
-var E;
+/* R = todo o progresso da pessoa (um registro por e-mail, como sempre foi).
+   O do Briefing do Líder fica na raiz (igual ao que já está salvo); o dos outros kits fica em R.kits[<kit>].
+   E = o progresso do kit aberto agora: as telas usam só E. */
+var R, E;
 function completar(){E.cartas=E.cartas||{};E.diasTreino=E.diasTreino||[];E.semanas=E.semanas||{};E.teste=E.teste||null}
-function carregar(){
-  try{E=JSON.parse(LS.getItem(chave()))||{}}catch(e){E={}}
+function escolherE(){
+  if(!R)R={};
+  if(ATUAL==="lider")E=R;
+  else{R.kits=R.kits||{};E=R.kits[ATUAL]=R.kits[ATUAL]||{}}
   completar();
 }
-function salvar(){E.atualizado=Date.now();LS.setItem(chave(),JSON.stringify(E));enviarProgresso()}
+function carregar(){
+  try{R=JSON.parse(LS.getItem(chave()))||{}}catch(e){R={}}
+  escolherE();
+}
+function salvar(){R.atualizado=Date.now();LS.setItem(chave(),JSON.stringify(R));enviarProgresso()}
 
 /* ---------- banco (só no site) ----------
    O app fala só com a função "kit" do Supabase (CFG.funcao). Ela confere o e-mail na lista de compradores,
@@ -59,19 +119,27 @@ function enviarProgresso(){
 }
 function enviarJa(){
   if(!envioT)return;clearTimeout(envioT);envioT=null;
-  var t=LS.getItem(TOKEN);if(!t||!E)return;
-  chamar("salvar",{token:t,dados:E},true).then(function(j){if(!j.ok)console.warn("progresso não foi ao banco:",j.erro||j.status)},function(){});
+  var t=LS.getItem(TOKEN);if(!t||!R)return;
+  chamar("salvar",{token:t,dados:R},true).then(function(j){if(!j.ok)console.warn("progresso não foi ao banco:",j.erro||j.status)},function(){});
 }
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")enviarJa()});
 /* resposta de "entrar" ou "abrir": guarda o texto e junta o progresso do banco com o do aparelho */
 var GUARDADO="kcd:kit";
+function kitsDaResposta(j){return j.kits||(j.conteudo?{lider:j.conteudo}:{})}
 function receberKit(j){
-  usarConteudo(j.conteudo);LS.setItem(SESSAO,j.email);if(j.token)LS.setItem(TOKEN,j.token);
-  LS.setItem(GUARDADO,JSON.stringify(j.conteudo));
+  var mapa=kitsDaResposta(j);
+  usarKits(mapa);LS.setItem(SESSAO,j.email);if(j.token)LS.setItem(TOKEN,j.token);
+  LS.setItem(GUARDADO,JSON.stringify({kits:mapa}));
   carregar();
   var doBanco=j.progresso;
-  if(doBanco&&(doBanco.atualizado||0)>(E.atualizado||0)){E=doBanco;completar();LS.setItem(chave(),JSON.stringify(E))}
-  else if(E.atualizado)enviarProgresso();
+  if(doBanco&&(doBanco.atualizado||0)>(R.atualizado||0)){R=doBanco;escolherE();LS.setItem(chave(),JSON.stringify(R))}
+  else if(R.atualizado)enviarProgresso();
+}
+/* o que ficou guardado no aparelho: {kits:{...}} (versão nova) ou o texto do líder sozinho (versão de antes) */
+function guardadoNoAparelho(){
+  var g=null;try{g=JSON.parse(LS.getItem(GUARDADO))}catch(e){}
+  if(!g)return null;
+  return g.kits?g.kits:(g.grupos?{lider:g}:null);
 }
 function hoje(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function somaDias(iso,n){var d=new Date(iso+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)}
@@ -96,17 +164,23 @@ function item(href,num,txt,dir,sub){
 
 /* ---------- entrar ---------- */
 function telaEntrar(msg){
-  $(".conta").hidden=true;
-  tela('<div class="entrar"><div class="rot">Briefing do Líder</div><h1>Entre com o e-mail da compra</h1>'+
+  $(".conta").hidden=true;marcaDoKit(true);
+  var nomeEntrada=(TEXTOS[KIT_DO_LINK]||TEXTOS.lider).nome;
+  tela('<div class="entrar"><div class="rot">'+esc(nomeEntrada)+'</div><h1>Entre com o e-mail da compra</h1>'+
     '<p class="mu">Use o mesmo e-mail que você usou na Hotmart.</p>'+
-    (CFG.modoTeste?'<p class="peq mu">Versão de teste: qualquer e-mail entra, e o progresso fica só neste aparelho.</p>':"")+
+    (CFG.modoTeste?'<p class="peq mu">Versão de teste: qualquer e-mail entra, e o progresso fica só neste aparelho.</p>'+
+      '<div class="pergunta-t">Entrar como quem comprou</div><div class="chips" id="tkits">'+
+      [["os-dois","Os dois"],["lider","Só o Briefing do Líder"],["ao-comando","Só o Ao Comando"]].map(function(o){
+        return '<button type="button" data-v="'+o[0]+'" aria-pressed="'+((LS.getItem("kcd:testeKits")||"os-dois")===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>':"")+
     '<form id="fe"><input type="email" id="em" autocomplete="email" inputmode="email" placeholder="seu@email.com" required>'+
     '<div class="erro" id="er">'+(msg||"")+'</div><button class="btn">Entrar</button></form></div>',{semAbas:true});
+  app.querySelectorAll("#tkits button").forEach(function(b){b.onclick=function(){LS.setItem("kcd:testeKits",b.dataset.v);
+    app.querySelectorAll("#tkits button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
   $("#fe").onsubmit=function(e){
     e.preventDefault();var v=$("#em").value.trim().toLowerCase();
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){$("#er").textContent="Confira o e-mail.";return}
     if(!CFG.modoTeste)return entrarPeloBanco(v);
-    LS.setItem(SESSAO,v);carregar();location.hash="#/";rota();
+    LS.setItem(SESSAO,v);usarKits(kitsDeTeste());carregar();location.hash="#/";rota();
   };
 }
 function entrarPeloBanco(v){
@@ -123,15 +197,22 @@ function mensagemErro(j){
   if(j.status===404)return "Não encontrei uma compra com esse e-mail. Use o mesmo e-mail da compra na Hotmart. "+linkAjuda();
   return "Não consegui conferir agora. Tente de novo em instantes. "+linkAjuda();
 }
-function linkAjuda(){return '<a href="https://wa.me/5569981279266?text='+encodeURIComponent("Sargento, comprei o Briefing do Líder e não consigo entrar.")+'" target="_blank" rel="noopener" style="color:var(--gold2)">Falar no WhatsApp</a>'}
+function linkAjuda(){return '<a href="https://wa.me/5569981279266?text='+encodeURIComponent("Sargento, comprei o "+(K?TX():(TEXTOS[KIT_DO_LINK]||TEXTOS.lider)).nome+" e não consigo entrar.")+'" target="_blank" rel="noopener" style="color:var(--gold2)">Falar no WhatsApp</a>'}
 function sair(){
   enviarJa();
   var t=LS.getItem(TOKEN);if(t&&!CFG.modoTeste)chamar("sair",{token:t},true).catch(function(){});
-  LS.removeItem(SESSAO);LS.removeItem(TOKEN);LS.removeItem(GUARDADO);E=null;if(!CFG.modoTeste)K=null;
+  LS.removeItem(SESSAO);LS.removeItem(TOKEN);LS.removeItem(GUARDADO);LS.removeItem(KIT_ESCOLHA);E=null;R=null;K=null;
   location.hash="#/";rota();
 }
 
 /* ---------- início ---------- */
+/* quem comprou os dois kits troca aqui (mesmos botões de escolha do resto do app) */
+function trocaKitHtml(){
+  var ks=kitsDisponiveis();if(ks.length<2)return "";
+  return '<div class="cartao"><div class="rot">Seus kits</div><div class="chips" id="trocakit">'+ks.map(function(k){
+    return '<button data-k="'+k+'" aria-pressed="'+(k===ATUAL)+'">'+esc(TEXTOS[k].nome)+'</button>'}).join("")+'</div></div>';
+}
+function ligarTrocaKit(){app.querySelectorAll("#trocakit button").forEach(function(b){b.onclick=function(){trocarKit(b.dataset.k)}})}
 function telaInicio(){
   var t=E.teste;
   /* o briefing fica sempre em primeiro lugar (pedido do dono, 2026-12-28) */
@@ -142,7 +223,7 @@ function telaInicio(){
   if(t&&t.missao){
     var r=ROT[t.missao.n];
     missao='<div class="cartao"><div class="rot">Passo 2 · a sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
-      '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
+      '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · '+TX().lugar+'</p>'+
       '<div class="btns"><a class="btn" href="#/agora/'+r.n+'">Vou ter essa conversa agora</a><a class="btn sec" href="#/resultado">Ver o resultado do meu teste</a><a class="btn sec" href="#/refazer">↻ Refazer o teste</a></div>'+lembreteMissao(t)+'</div>';
   }else{
     missao='<div class="cartao"><div class="rot">Passo 2</div><h2>'+esc(K.teste.subtitulo)+'</h2>'+
@@ -150,27 +231,27 @@ function telaInicio(){
       '<a class="btn" href="#/teste">Fazer o teste</a></div>';
   }
   var pend=retornosPendentes();
-  if(pend.length){var d0=pend[0];missao+='<div class="cartao destaque"><div class="rot">Debriefing · retorno de hoje</div><h2>'+d0.n+' · '+esc(ROT[d0.n].titulo)+'</h2><p class="mu">Volte ao assunto: diga o ponto forte que viu e combine a próxima melhoria.</p><a class="btn" href="#/debriefings">Ver o meu debriefing</a></div>'}
-  missao=topo+missao;
+  if(pend.length){var d0=pend[0];missao+='<div class="cartao destaque"><div class="rot">Debriefing · retorno de hoje</div><h2>'+d0.n+' · '+esc(ROT[d0.n].titulo)+'</h2><p class="mu">'+TX().retornoHoje+'</p><a class="btn" href="#/debriefings">Ver o meu debriefing</a></div>'}
+  missao=trocaKitHtml()+topo+missao;
   var lidos=Object.keys(E.lidos||{}).filter(function(n){return ROT[n]}).length;
   var dom=Object.keys(E.cartas).filter(function(n){return E.cartas[n].dominada}).length;
   var regs=(E.debriefs||[]).length;
-  missao+='<div class="prog"><div><b>'+lidos+'</b><span>de 29 roteiros lidos</span></div><div><b>'+dom+'</b><span>de 29 cartões dominados</span></div>'+
+  missao+='<div class="prog"><div><b>'+lidos+'</b><span>de '+nRot()+' roteiros lidos</span></div><div><b>'+dom+'</b><span>de '+nRot()+' cartões dominados</span></div>'+
     '<div><b>'+regs+'</b><span>conversa'+(regs===1?"":"s")+' registrada'+(regs===1?"":"s")+'</span></div><div><b>'+(E.inicio30?diaDo30():0)+'</b><span>de 30 dias</span></div></div>';
-  if(!instalado()&&!E.semInstalar)missao+='<div class="cartao"><div class="rot">Deixe o kit à mão</div><h2>Ponha na tela do celular</h2>'+
+  if(!instalado()&&!R.semInstalar&&!E.semInstalar)missao+='<div class="cartao"><div class="rot">Deixe o kit à mão</div><h2>Ponha na tela do celular</h2>'+
     '<p class="mu">Vira um ícone, como um aplicativo, e abre mesmo sem internet depois da primeira vez.</p>'+comoInstalar()+
     '<button class="btn sec" id="seminst" style="margin-top:8px">Agora não</button></div>';
   var fila=filaHoje();
   tela(missao+
     '<ul class="lista">'+
-    item("#/roteiros","","Os 29 roteiros","","Escolha o grupo e o problema")+
+    item("#/roteiros","","Os "+nRot()+" roteiros","","Escolha o grupo e o problema")+
     item("#/treino","","Treino dos cartões","",fila.length?fila.length+" carta"+(fila.length>1?"s":"")+" para hoje":"Treino de hoje feito")+
-    item("#/plano","","Os 30 dias do respeito","",E.inicio30?"Dia "+diaDo30()+" de 30":"Ainda não começou")+
+    item("#/plano","",esc(K.planoTitulo||TX().plano),"",E.inicio30?"Dia "+diaDo30()+" de 30":"Ainda não começou")+
     item("#/debriefings","","Meus debriefings","",resumoDebriefs())+
     item("#/agora","","Vou ter uma conversa agora","","O cartão para ler em 1 minuto")+
     '</ul>',{aba:"inicio"});
-  ligarInstalar();
-  var si=$("#seminst");if(si)si.onclick=function(){E.semInstalar=1;salvar();telaInicio()};
+  ligarInstalar();ligarTrocaKit();
+  var si=$("#seminst");if(si)si.onclick=function(){R.semInstalar=1;salvar();telaInicio()};
 }
 
 /* ---------- briefing ---------- */
@@ -202,10 +283,10 @@ function buscar(q){
 }
 function telaGrupos(destino){
   destino=destino||"r";
-  var t=destino==="agora"?"Qual conversa você vai ter?":"Os 29 roteiros";
+  var t=destino==="agora"?"Qual conversa você vai ter?":"Os "+nRot()+" roteiros";
   var lis=K.grupos.map(function(g,gi){return item("#/g/"+gi+(destino==="agora"?"/agora":""),"",esc(g.nome),"",g.roteiros.length+" roteiro"+(g.roteiros.length>1?"s":""))}).join("");
   tela('<a class="voltar" href="#/">‹ Início</a><h1>'+t+'</h1>'+(destino==="agora"?"":'<details class="ex"><summary>Como cada roteiro funciona</summary><div class="texto" style="margin-top:10px">'+K.roteirosIntro+'</div></details>')+
-    '<div class="campo-f busca"><input id="busca" type="search" autocomplete="off" placeholder="Qual é o problema? Ex.: atraso, fofoca, celular"></div><div id="resbusca"></div>'+
+    '<div class="campo-f busca"><input id="busca" type="search" autocomplete="off" placeholder="'+esc(TX().busca)+'"></div><div id="resbusca"></div>'+
     '<div id="grupos"><p class="mu">Ou escolha o grupo.</p><ul class="lista">'+lis+'</ul></div>',{aba:destino==="agora"?"inicio":"roteiros"});
   var pre=destino==="agora"?"#/agora/":"#/r/";
   $("#busca").oninput=function(){
@@ -299,14 +380,14 @@ function telaRoteiro(n){
   E.lidos=E.lidos||{};E.lidos[n]=1;salvar();
   var gi=GRUPO_DE[n];
   tela('<a class="voltar" href="#/g/'+gi+'">‹ '+esc(K.grupos[gi].nome)+'</a>'+
-    '<div class="rot">Roteiro '+n+' de 29</div><h1>'+esc(r.titulo)+'</h1>'+audioHtml(String(n),"Ouça o Sargento neste roteiro")+
+    '<div class="rot">Roteiro '+n+' de '+nRot()+'</div><h1>'+esc(r.titulo)+'</h1>'+audioHtml(String(n),"Ouça o Sargento neste roteiro")+
     (temAmarelo(r)?(preparado(n)?'<p class="dica">Esta é a <mark class="pre seu">sua conversa</mark>, já com o seu caso.</p>':DICA)+
       '<a class="btn sec" href="#/preparar/'+n+'" style="margin-bottom:14px">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':"")+
     (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
     seu(n,roteiroHtml(r))+
     '<div class="cartao bolso-bloco"><div class="tempo-t">Cartão de bolso <em>(você pode treinar isso)</em></div>'+seu(n,bolsoHtml(n))+
     '<a class="btn" href="#/carta/'+n+'" style="margin-top:14px">Treinar este cartão</a></div>'+
-    '<div class="btns"><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a>'+(SEM_WHATS[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>'+
+    '<div class="btns"><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a>'+(TX().semWhats[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>'+
     '<div class="navr">'+(ROT[n-1]?'<a class="btn sec" href="#/r/'+(n-1)+'">‹ '+(n-1)+'</a>':'<span></span>')+(ROT[n+1]?'<a class="btn sec" href="#/r/'+(n+1)+'">'+(n+1)+' ›</a>':'<span></span>')+'</div>',
     {aba:"roteiros"});
 }
@@ -318,12 +399,12 @@ function telaAgora(n){
     '<div class="cartao destaque">'+seu(n,bolsoHtml(n))+'</div>'+
     '<details class="ex"><summary>O roteiro inteiro</summary><div class="texto" style="margin-top:8px">'+seu(n,r.campos.map(campoHtml).join(""))+'</div></details>'+
     '<div class="btns">'+(temAmarelo(r)?'<a class="btn sec" href="#/preparar/'+n+'">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':"")+
-    (SEM_WHATS[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>',
+    (TX().semWhats[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>',
     {aba:"inicio"});
 }
 
 /* ---------- Enviar pelo WhatsApp: só as falas, na ordem, com o caso da pessoa ---------- */
-var SEM_WHATS={13:1};
+/* sem "Enviar pelo WhatsApp" (conversa que é só pessoalmente): TEXTOS[kit].semWhats */
 function textoWhats(n){
   var r=ROT[n],P=(E.preparo||{})[n]||{},partes=[];
   r.campos.forEach(function(c){
@@ -368,7 +449,7 @@ function lembrete(titulo,iso,hora,detalhe){
 }
 function lembreteMissao(t){
   var r=ROT[t.missao.n];
-  return lembrete("Missão: conversa "+r.n+" · "+r.titulo,isoDoDia(t.missao.dia),t.missao.hora,"Briefing do Líder. Leia o cartão de bolso antes. Em particular, sentado, sem plateia.");
+  return lembrete("Missão: conversa "+r.n+" · "+r.titulo,isoDoDia(t.missao.dia),t.missao.hora,TX().lembreteMissao);
 }
 
 /* ---------- Debriefing: a volta da missão ---------- */
@@ -384,7 +465,7 @@ function telaDebriefing(n){
     '<div class="campo-f"><label for="fforte">Ponto forte: o que deu certo e precisa se repetir</label><textarea id="fforte" rows="3"></textarea></div>'+
     '<div class="campo-f"><label for="fmelhor">Oportunidade de melhoria: o que ajustar na próxima</label><textarea id="fmelhor" rows="3"></textarea></div>'+
     '<div class="campo-f"><label for="fcomb">O que ficou combinado</label><input id="fcomb" autocomplete="off"></div>'+
-    '<div class="pergunta-t">Quando você volta ao assunto com a pessoa?</div><div class="chips" id="fret">'+RETORNO.map(function(v){return '<button data-v="'+v[1]+'" aria-pressed="'+(v[1]===7)+'">'+v[0]+'</button>'}).join("")+'</div>'+
+    '<div class="pergunta-t">'+TX().retornoPergunta+'</div><div class="chips" id="fret">'+RETORNO.map(function(v){return '<button data-v="'+v[1]+'" aria-pressed="'+(v[1]===7)+'">'+v[0]+'</button>'}).join("")+'</div>'+
     '<div class="btns"><button class="btn" id="fsalva">Salvar o debriefing</button></div>',{aba:"inicio"});
   app.querySelectorAll("#fcomo button").forEach(function(b){b.onclick=function(){F.como=b.dataset.v;app.querySelectorAll("#fcomo button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
   app.querySelectorAll("#fret button").forEach(function(b){b.onclick=function(){F.ret=+b.dataset.v;app.querySelectorAll("#fret button").forEach(function(x){x.setAttribute("aria-pressed",x===b)})}});
@@ -407,8 +488,8 @@ function telaDebriefings(){
       (d.forte?'<div class="campo"><div class="fase">Ponto forte</div><div>'+esc(d.forte)+'</div></div>':"")+
       (d.melhoria?'<div class="campo"><div class="fase">Oportunidade de melhoria</div><div>'+esc(d.melhoria)+'</div></div>':"")+
       (d.combinado?'<div class="campo"><div class="fase">Combinado</div><div>'+esc(d.combinado)+'</div></div>':"")+
-      '<div class="campo"><div class="fase">Retorno</div><div>'+(d.feito?"Feito ✓":(vence?"<strong>Hoje: volte ao assunto com a pessoa</strong> (era "+dataBR(d.retorno)+")":"Marcado para "+dataBR(d.retorno)))+'</div></div>'+
-      (d.feito?"":lembrete("Retorno: conversa "+d.n+" · "+(r?r.titulo:""),d.retorno,"","Briefing do Líder. Volte ao assunto: diga o ponto forte que viu e combine a próxima melhoria.")+
+      '<div class="campo"><div class="fase">Retorno</div><div>'+(d.feito?"Feito ✓":(vence?"<strong>"+TX().retornoVence+"</strong> (era "+dataBR(d.retorno)+")":"Marcado para "+dataBR(d.retorno)))+'</div></div>'+
+      (d.feito?"":lembrete("Retorno: conversa "+d.n+" · "+(r?r.titulo:""),d.retorno,"",TX().lembreteRetorno)+
         '<button class="btn sec" data-feito="'+i+'" style="margin-top:10px">Fiz o retorno</button>')+'</div>'}).join("");
   tela('<a class="voltar" href="#/">‹ Início</a><h1>Meus debriefings</h1>'+
     (ds.length?'<p class="mu">Cada conversa que você teve, com o ponto forte, a melhoria e o dia de voltar ao assunto.</p>'+lis:
@@ -419,39 +500,48 @@ function telaDebriefings(){
 /* ---------- Teste de 2 minutos ---------- */
 var T={};
 function testeNovo(){T={passo:1,marcados:[],notas:{},horas:null,semanas:null,n:null,dia:null,hora:null}}
-function corDe(soma){
+/* as etapas seguem os passos do texto: marcar, notas, cores, [horas], missão */
+function etapas(){var n=K.teste.passos.length;return n>=5?["marcar","notas","cores","horas","missao"]:["marcar","notas","cores","missao"]}
+function etapa(){return etapas()[T.passo-1]}
+function sempreVermelho(i){return (K.teste.sempreVermelho||[]).indexOf(i)>=0}
+function corDe(soma,i){
+  if(i!==undefined&&sempreVermelho(i))return K.teste.cores[0];
   var c=K.teste.cores.filter(function(c){return soma>=c.de&&soma<=c.ate})[0];
   return c||K.teste.cores[K.teste.cores.length-1];
 }
 function resultados(){
   return T.marcados.map(function(i){var s=(T.notas[i]||[]).reduce(function(a,b){return a+(b||0)},0);return {i:i,soma:s}})
-    .sort(function(a,b){return b.soma-a.soma});
+    .sort(function(a,b){return (sempreVermelho(b.i)?99:b.soma)-(sempreVermelho(a.i)?99:a.soma)});
+}
+function legendaCores(){
+  return K.teste.cores.map(function(c){var cl=NOMES_CORES[c.cor]||"";return '<div><span class="ponto '+cl+'"></span><b>'+c.de+' a '+c.ate+'</b> · '+esc(c.titulo)+'</div>'}).join("")+
+    (K.teste.nota?'<div>'+K.teste.nota+'</div>':"");
 }
 function telaTeste(){
   if(!T.passo){
     if(E.teste&&E.teste.missao){location.hash="#/resultado";return}
     testeNovo();
   }
-  var P=K.teste.passos, p=P[T.passo-1], h="", barra="", ok=true;
-  var topo='<a class="voltar" href="#/">‹ Início</a><div class="rot">'+esc(K.teste.titulo)+'</div><div class="progresso"><b style="width:'+(T.passo*20)+'%"></b></div><h2>Passo '+p.n+' · '+esc(p.titulo)+'</h2>';
-  if(T.passo===1){
+  var P=K.teste.passos, p=P[T.passo-1], h="", barra="", ok=true, et=etapa(), ultimo=T.passo===etapas().length;
+  var topo='<a class="voltar" href="#/">‹ Início</a><div class="rot">'+esc(K.teste.titulo)+'</div><div class="progresso"><b style="width:'+(T.passo*100/etapas().length)+'%"></b></div><h2>Passo '+p.n+' · '+esc(p.titulo)+'</h2>';
+  if(et==="marcar"){
     h='<p class="mu">'+esc(K.teste.subtitulo)+'</p><div class="lista">'+K.teste.itens.map(function(t,i){
       var on=T.marcados.indexOf(i)>=0;
       return '<button class="chk" data-i="'+i+'" aria-pressed="'+on+'"><span class="cx"></span><span>'+esc(t)+'</span></button>'}).join("")+'</div>'+
       '<details class="ex"><summary>Ver o exemplo preenchido</summary><div class="texto" style="margin-top:10px">'+K.teste.exemplo+'</div></details>';
     ok=T.marcados.length>0;
-  }else if(T.passo===2){
+  }else if(et==="notas"){
     h=T.marcados.map(function(i){
       T.notas[i]=T.notas[i]||[0,0,0,0];
       return '<div class="cartao"><div class="rot">'+esc(K.teste.itens[i])+'</div>'+K.teste.perguntas.map(function(q,qi){
         return '<div class="pergunta-t">'+esc(q.p)+'</div><div class="ops">'+q.op.map(function(o,oi){
           return '<button data-i="'+i+'" data-q="'+qi+'" data-v="'+(oi+1)+'" aria-pressed="'+(T.notas[i][qi]===oi+1)+'">'+esc(o)+'<small>'+(oi+1)+' ponto'+(oi?"s":"")+'</small></button>'}).join("")+'</div>'}).join("")+'</div>'}).join("");
     ok=T.marcados.every(function(i){return T.notas[i]&&T.notas[i].every(function(v){return v>0})});
-  }else if(T.passo===3){
+  }else if(et==="cores"){
     h='<div class="explica"><p>O número ao lado de cada item é a soma das 4 notas que você deu no passo anterior. Vai de 4 a 12: quanto maior, mais essa conversa pesa.</p><div class="legenda">'+
-      K.teste.cores.map(function(c){var cl=NOMES_CORES[c.cor]||"";return '<div><span class="ponto '+cl+'"></span><b>'+c.de+' a '+c.ate+'</b> · '+esc(c.titulo)+'</div>'}).join("")+'</div></div>'+resultados().map(function(r){var c=corDe(r.soma),cl=NOMES_CORES[c.cor]||"";
-      return '<div class="soma '+cl+'"><span class="n">'+r.soma+'</span><div><div><span class="selo '+cl+'">'+esc(c.cor)+' · '+esc(c.titulo)+'</span></div><div style="margin-top:6px">'+esc(K.teste.itens[r.i])+'</div><div class="peq mu">'+esc(c.texto)+'</div></div></div>'}).join("");
-  }else if(T.passo===4){
+      legendaCores()+'</div></div>'+resultados().map(function(r){var c=corDe(r.soma,r.i),cl=NOMES_CORES[c.cor]||"";
+      return '<div class="soma '+cl+'"><span class="n">'+r.soma+'</span><div><div><span class="selo '+cl+'">'+esc(c.cor)+' · '+esc(c.titulo)+'</span></div><div style="margin-top:6px">'+esc(K.teste.itens[r.i])+'</div>'+(c.texto?'<div class="peq mu">'+esc(c.texto)+'</div>':"")+'</div></div>'}).join("");
+  }else if(et==="horas"){
     var top=resultados()[0];
     var total=(T.horas&&T.semanas)?T.horas*T.semanas:null;
     h='<p class="mu">'+esc(K.teste.itens[top.i])+'</p>'+
@@ -469,12 +559,12 @@ function telaTeste(){
       '<div class="pergunta-t">A conversa: roteiro nº</div><div class="lista">'+opcoes.map(function(n){
         return '<button class="chk" data-n="'+n+'" aria-pressed="'+(T.n===n)+'"><span class="cx"></span><span>'+n+' · '+esc(ROT[n].titulo)+'</span></button>'}).join("")+'</div>'+
       '<div class="pergunta-t">O dia</div><div class="chips" data-campo="dia">'+dias.map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.dia===v)+'">'+v+'</button>'}).join("")+'</div>'+
-      '<div class="pergunta-t">O horário</div><div class="chips" data-campo="hora">'+["8h","9h","10h","11h","14h","15h","16h","17h"].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.hora===v)+'">'+v+'</button>'}).join("")+'</div>'+
-      '<div class="pergunta-t">O lugar</div><p class="mu">em particular, sentado, sem plateia</p>';
+      '<div class="pergunta-t">O horário</div>'+(TX().horaNota?'<p class="mu">'+TX().horaNota+'</p>':"")+'<div class="chips" data-campo="hora">'+["8h","9h","10h","11h","14h","15h","16h","17h"].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.hora===v)+'">'+v+'</button>'}).join("")+'</div>'+
+      '<div class="pergunta-t">O lugar</div><p class="mu">'+TX().lugar+'</p>';
     ok=!!(T.n&&T.dia&&T.hora);
   }
   barra=(T.passo>1?'<button class="btn sec" id="tv" style="flex:0 0 30%">Voltar</button>':"")+
-    '<button class="btn" id="ta"'+(ok?"":" disabled")+'>'+(T.passo===5?"Abrir o roteiro":"Continuar")+'</button>';
+    '<button class="btn" id="ta"'+(ok?"":" disabled")+'>'+(ultimo?"Abrir o roteiro":"Continuar")+'</button>';
   tela(topo+h,{aba:"teste",semAbas:true,barra:barra,manterRolagem:true});
   ligarTeste();
 }
@@ -490,7 +580,7 @@ function ligarTeste(){
   if(v)v.onclick=function(){T.passo--;window.scrollTo(0,0);telaTeste()};
   if(a)a.onclick=function(){
     if(a.disabled)return;
-    if(T.passo<5){T.passo++;window.scrollTo(0,0);telaTeste();return}
+    if(T.passo<etapas().length){T.passo++;window.scrollTo(0,0);telaTeste();return}
     var res=resultados();
     E.teste={feitoEm:hoje(),marcados:T.marcados.slice(),notas:T.notas,resultados:res,
       horas:T.horas,semanas:T.semanas,missao:{n:T.n,dia:T.dia,hora:T.hora},
@@ -501,15 +591,15 @@ function ligarTeste(){
 function telaTesteFeito(){
   var t=E.teste;if(!t||!t.missao){location.hash="#/teste";return}
   var r=ROT[t.missao.n];
-  var lis=t.resultados.map(function(x){var c=corDe(x.soma),cl=NOMES_CORES[c.cor]||"";
+  var lis=t.resultados.map(function(x){var c=corDe(x.soma,x.i),cl=NOMES_CORES[c.cor]||"";
     var rots=(K.teste.liga[x.i]||[]).map(function(n){return '<a class="item" href="#/r/'+n+'" style="min-height:48px;margin-top:8px"><span class="num">'+n+'</span><span class="txt">'+esc(ROT[n].titulo)+'</span><span class="seta">›</span></a>'}).join("");
     return '<div class="soma '+cl+'" style="display:block"><div style="display:flex;gap:12px;align-items:center"><span class="n">'+x.soma+'</span><div><span class="selo '+cl+'">'+esc(c.cor)+' · '+esc(c.titulo)+'</span><div style="margin-top:6px">'+esc(K.teste.itens[x.i])+'</div></div></div>'+rots+'</div>'}).join("");
   var legenda='<div class="explica"><p>O número é a soma das 4 notas: de 4 a 12. Quanto maior, mais a conversa pesa e mais cedo ela precisa acontecer.</p><div class="legenda">'+
-    K.teste.cores.map(function(c){var cl=NOMES_CORES[c.cor]||"";return '<div><span class="ponto '+cl+'"></span><b>'+c.de+' a '+c.ate+'</b> · '+esc(c.titulo)+'</div>'}).join("")+'</div></div>';
+    legendaCores()+'</div></div>';
   tela('<a class="voltar" href="#/">‹ Início</a><div class="rot">'+esc(K.teste.titulo)+' · feito em '+t.feitoEm.split("-").reverse().join("/")+'</div><h1>Resultado do meu teste</h1>'+
     '<a class="btn sec" href="#/refazer" style="margin:0 0 14px">↻ Refazer o teste</a>'+
     '<div class="cartao destaque"><div class="rot">A sua primeira missão</div><h2>'+r.n+' · '+esc(r.titulo)+'</h2>'+
-    '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · em particular, sentado, sem plateia</p>'+
+    '<p class="mu">'+esc(t.missao.dia||"")+(t.missao.hora?" · "+esc(t.missao.hora):"")+' · '+TX().lugar+'</p>'+
     '<div class="btns"><a class="btn" href="#/r/'+r.n+'">Abrir o roteiro '+r.n+'</a><a class="btn sec" href="#/treino">Treinar os meus cartões</a></div>'+lembreteMissao(t)+'</div>'+
     (t.horas?'<div class="cartao"><div class="horas">'+(t.horas*t.semanas)+'</div><p style="text-align:center;margin:0"><strong>'+(t.horas*t.semanas===1?"hora":"horas")+' que você já pagou</strong> adiando a conversa</p></div>':"")+
     '<h2 style="margin-top:22px">Os roteiros para você treinar</h2><p class="mu">Na ordem do que pesa mais. Toque no roteiro para abrir.</p>'+legenda+lis+
@@ -543,7 +633,7 @@ function telaTreino(){
     '<div class="cartao destaque"><div class="rot">Treino de hoje · 2 minutos</div>'+
     (fila.length?'<p>'+fila.length+' carta'+(fila.length>1?"s":"")+': '+fila.map(function(n){return n}).join(", ")+'</p><button class="btn" id="comeca">Começar</button>'
       :'<p>Treino de hoje feito. Amanhã tem mais.</p>')+
-    '<p class="peq mu" style="margin:12px 0 0">Cartas dominadas: '+dom+' de 29 · dias de treino: '+E.diasTreino.length+'</p></div>'+
+    '<p class="peq mu" style="margin:12px 0 0">Cartas dominadas: '+dom+' de '+nRot()+' · dias de treino: '+E.diasTreino.length+'</p></div>'+
     '<p class="mu">Ou escolha uma carta do monte.</p>'+monte,{aba:"treino"});
   var b=$("#comeca");if(b)b.onclick=function(){E.treinoDia=hoje();E.filaDia=fila;salvar();location.hash="#/carta/"+fila[0]+"/treino"};
 }
@@ -609,10 +699,11 @@ function telaPlano(){
   var P=K.plano, sem=E.inicio30?Math.min(4,Math.floor((diaDo30()-1)/7)+1):0;
   var lis=P.semanas.map(function(s){var f=!!E.semanas[s.n];
     var extra=s.n===1?'<a class="peq" href="#/teste" style="color:var(--gold2)">Fazer o teste</a> · ':"";
-    if(s.n===3&&E.teste&&E.teste.roteiros&&E.teste.roteiros[1])extra='<a class="peq" href="#/r/'+E.teste.roteiros[1]+'" style="color:var(--gold2)">Abrir o roteiro '+E.teste.roteiros[1]+'</a> · ';
+    var lk=TX().planoLinks[s.n], rn=lk==="segunda"?(E.teste&&E.teste.roteiros&&E.teste.roteiros[1]):lk;
+    if(rn&&ROT[rn])extra='<a class="peq" href="#/r/'+rn+'" style="color:var(--gold2)">Abrir o roteiro '+rn+'</a> · ';
     return '<div class="semana'+(s.n===sem?" atual":"")+(f?" feita":"")+'"><span class="sn">'+s.n+'</span><div><div class="rot">Semana '+s.n+(s.n===sem?" · agora":"")+'</div><div>'+s.html+'</div>'+
       (E.inicio30?'<div class="acao">'+extra+'<button data-s="'+s.n+'">'+(f?"Cumprida":"Marcar como cumprida")+'</button></div>':"")+'</div></div>'}).join("");
-  tela('<h1>Os 30 dias do respeito</h1><div class="texto">'+P.intro+'</div>'+
+  tela('<h1>'+esc(K.planoTitulo||TX().plano)+'</h1><div class="texto">'+P.intro+'</div>'+
     (E.inicio30?'<div class="cartao"><div class="rot">Você está no</div><div class="dia30">Dia '+diaDo30()+' <span class="mu" style="font-size:20px">de 30</span></div></div>'
       :'<div class="btns"><button class="btn" id="comeca30">Começar os 30 dias hoje</button></div>')+
     lis+'<div class="texto">'+P.fecho+'</div>'+blocoFeedback(),{aba:"plano"});
@@ -628,11 +719,11 @@ function blocoFeedback(){
   var F=E.feedback=E.feedback||{};
   var lidos=Object.keys(E.lidos||{}).map(Number).filter(function(n){return ROT[n]}).sort(function(a,b){return a-b});
   var conv=lidos.length?lidos:Object.keys(ROT).map(Number);
-  var msg="Sargento, aqui vai o meu debriefing do Briefing do Líder."+
-    (F.respeito?" O respeito da equipe: "+F.respeito.toLowerCase()+".":"")+
+  var msg=TX().fbAbre+
+    (F.respeito?TX().fbResp+F.respeito.toLowerCase()+".":"")+
     (F.conversa?" A conversa que mais ajudou: "+F.conversa+" · "+ROT[F.conversa].titulo+".":"");
   return '<div class="cartao" id="fb"><h2>Me conte como foi</h2><p class="mu">Escolha as respostas e envie para o Sargento pelo WhatsApp.</p>'+
-    '<div class="pergunta-t">Como está o respeito da equipe hoje?</div><div class="chips" data-fb="respeito">'+
+    '<div class="pergunta-t">'+TX().fbPergunta+'</div><div class="chips" data-fb="respeito">'+
     RESPEITO.map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(F.respeito===v)+'">'+v+'</button>'}).join("")+'</div>'+
     '<div class="pergunta-t">Qual conversa mais ajudou?</div><div class="lista">'+
     conv.map(function(n){return '<button class="chk" data-fbn="'+n+'" aria-pressed="'+(F.conversa===n)+'"><span class="cx"></span><span>'+n+' · '+esc(ROT[n].titulo)+'</span></button>'}).join("")+'</div>'+
@@ -646,12 +737,12 @@ function ligarFeedback(){
 
 /* ---------- conta ---------- */
 function telaConta(){
-  tela('<h1>Conta</h1><div class="cartao"><div class="rot">Entrou com</div><p>'+esc(email())+'</p></div>'+
+  tela('<h1>Conta</h1><div class="cartao"><div class="rot">Entrou com</div><p>'+esc(email())+'</p></div>'+trocaKitHtml()+
     '<div class="btns"><button class="btn sec" id="sair">Sair</button>'+
     (CFG.modoTeste?'<button class="btn sec" id="zera">Apagar o progresso deste teste</button>':"")+'</div>'+
     '<div class="cartao"><div class="rot">Na tela do celular</div>'+(instalado()?'<p class="mu">O kit já está instalado neste aparelho.</p>':comoInstalar())+'</div>'+
-    '<p class="peq mu">Briefing do Líder · Sargento Bittencourt</p>',{aba:""});
-  ligarInstalar();
+    '<p class="peq mu">'+kitsDisponiveis().map(function(k){return esc(TEXTOS[k].nome)}).join(" · ")+' · Sargento Bittencourt</p>',{aba:""});
+  ligarInstalar();ligarTrocaKit();
   $("#sair").onclick=sair;
   var z=$("#zera");if(z)z.onclick=function(){if(!z.dataset.certo){z.dataset.certo=1;z.textContent="Toque de novo para apagar";return}LS.removeItem(chave());carregar();aviso("Progresso apagado");location.hash="#/"};
 }
@@ -708,9 +799,19 @@ function comoInstalar(){
 }
 function ligarInstalar(){var b=$("#instala");if(b)b.onclick=function(){pedidoInstalar.prompt();pedidoInstalar.userChoice.then(function(){pedidoInstalar=null;rota()})}}
 
+/* modo de teste: os kits vêm de conteudo.js e conteudo-ao-comando.js; o botão da entrada escolhe qual "compra" simular */
+function kitsDeTeste(){
+  var todos=window.KITS||{lider:window.KIT}, q=LS.getItem("kcd:testeKits")||"os-dois", m={};
+  ORDEM_KITS.forEach(function(k){if(todos[k]&&(q==="os-dois"||q===k))m[k]=todos[k]});
+  if(!Object.keys(m).length)m=todos;
+  return m;
+}
 function iniciar(){
   if(CFG.modoTeste){
-    return carregarScript("conteudo.js").then(function(){usarConteudo(window.KIT);pronto=true;rota()},
+    if(window.KITS||window.KIT){usarKits(kitsDeTeste());pronto=true;return rota()} /* versão de uma página só (link de teste) */
+    return carregarScript("conteudo.js").then(function(){
+      return carregarScript("conteudo-ao-comando.js").catch(function(){});
+    }).then(function(){usarKits(kitsDeTeste());pronto=true;rota()},
       function(){tela('<div class="entrar"><h1>Não achei o conteudo.js</h1><p class="mu">Rode python gerar_conteudo.py --local.</p></div>',{semAbas:true})});
   }
   if(CFG.simular)CFG.funcao="/functions/v1/kit";
@@ -727,8 +828,8 @@ function iniciar(){
     tela('<div class="entrar"><h1>Não consegui abrir o kit</h1><p class="mu">Confira a internet e tente de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>',{semAbas:true});
   },function(){
     /* sem internet: abre com a última versão guardada neste aparelho */
-    var g=null;try{g=JSON.parse(LS.getItem(GUARDADO))}catch(e){}
-    if(g&&email()){usarConteudo(g);carregar();pronto=true;rota();aviso("Sem internet: abrindo a versão guardada");return}
+    var g=guardadoNoAparelho();
+    if(g&&email()){usarKits(g);carregar();pronto=true;rota();aviso("Sem internet: abrindo a versão guardada");return}
     tela('<div class="entrar"><h1>Sem internet</h1><p class="mu">O kit precisa de internet para abrir. Confira a conexão e tente de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>',{semAbas:true});
   });
 }

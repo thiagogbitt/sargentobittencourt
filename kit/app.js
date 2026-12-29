@@ -352,7 +352,7 @@ function audioHtml(chave,rotulo){
   var a=(CFG.audios||{})[chave];if(!a)return "";
   return '<div class="cartao audio"><div class="rot">'+esc(rotulo||"Ouça o Sargento")+'</div><audio controls preload="none" src="'+esc(a)+'"></audio></div>';
 }
-var DICA='<p class="dica">O que está em <mark class="pre">amarelo</mark> é seu: troque pelo seu caso. O roteiro é flexível.</p>';
+var DICA='<p class="dica">O que está em <mark class="pre">amarelo</mark> é seu: troque pelo seu caso. Fale do seu jeito e use só o que servir. A história é opcional.</p>';
 function temAmarelo(r){return r.campos.some(function(c){return c.html.indexOf('class="pre"')>=0})}
 var TEMPOS=[
   {nome:"Situação",fases:[["Abertura","1ª fase · pergunta ou abertura"],["Situação","2ª fase · a situação em si"],["História","3ª fase · a história"]]},

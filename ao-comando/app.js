@@ -499,7 +499,7 @@ function telaWhats(n){
     '<div class="campo-f"><label for="wtxt">A mensagem (você pode mudar o que quiser)</label><textarea id="wtxt" rows="14">'+esc(txt)+'</textarea></div>'+
     '<div class="btns"><button class="btn" id="wenvia">Abrir no WhatsApp</button><button class="btn sec" id="wcopia">Copiar o texto</button></div>'+
     '<p class="peq mu">O WhatsApp abre e você escolhe a pessoa. Depois, registre o debriefing.</p>',{aba:"roteiros"});
-  $("#wenvia").onclick=function(){window.open("https://wa.me/?text="+encodeURIComponent($("#wtxt").value),"_blank")};
+  $("#wenvia").onclick=function(){zapEscolher($("#wtxt").value)};
   $("#wcopia").onclick=function(){copiar($("#wtxt").value)};
 }
 
@@ -546,7 +546,22 @@ function abrirLembrete(k){
   else{var a=document.createElement("a");a.href=url;a.download="reuniao.ics";document.body.appendChild(a);a.click();a.remove()}
   setTimeout(function(){URL.revokeObjectURL(url)},60000);
 }
-function ligarLembretes(){app.querySelectorAll("[data-lemb]").forEach(function(b){b.onclick=function(e){e.preventDefault();abrirLembrete(b.dataset.lemb)}})}
+/* Mandar texto pelo WhatsApp escolhendo para quem: no celular, o endereço whatsapp://send abre a tela "Enviar para"
+   (a pessoa escolhe ela mesma, o chefe ou alguém da equipe). O wa.me sem número, no celular, só abria o WhatsApp.
+   Se o WhatsApp não abrir em 2 segundos, cai no wa.me. No computador, vai direto pelo wa.me (WhatsApp Web). */
+function zapEscolher(texto){
+  var t=encodeURIComponent(texto||"");
+  if(ehAndroid()||ehIphone()){
+    var saiu=false, marca=function(){if(document.hidden)saiu=true};
+    document.addEventListener("visibilitychange",marca);
+    location.href="whatsapp://send?text="+t;
+    setTimeout(function(){document.removeEventListener("visibilitychange",marca);if(!saiu&&!document.hidden)location.href="https://api.whatsapp.com/send?text="+t},2000);
+  }else window.open("https://wa.me/?text="+t,"_blank","noopener");
+}
+function ligarLembretes(){
+  app.querySelectorAll("[data-lemb]").forEach(function(b){b.onclick=function(e){e.preventDefault();abrirLembrete(b.dataset.lemb)}});
+  app.querySelectorAll("[data-zap]").forEach(function(b){b.onclick=function(e){e.preventDefault();zapEscolher(b.dataset.zap)}});
+}
 function lembrete(titulo,iso,hora,detalhe){
   var l=lembreteLinks(titulo,iso,hora,detalhe);if(!l)return "";
   return '<div class="lembrete"><span class="peq mu">Lembrete:</span> <a href="#" data-lemb="'+guardaLembrete(l)+'">Agenda do celular</a> · <a href="'+l.google+'" target="_blank" rel="noopener">Google Agenda</a></div>';
@@ -1025,7 +1040,7 @@ function telaReuniao(id,iso){
       :'<p class="mu" style="margin:0">Depois da reunião, volte aqui e responda em dois toques.</p>')+'</div>'+
     (lk?'<div class="cartao"><div class="rot">Lembrete no celular</div><p class="mu peq">Põe a reunião na agenda do celular'+(r.rep!=="nao"?", já com a repetição":"")+', com aviso 30 minutos antes.</p>'+
       '<div class="btns" style="margin-bottom:0"><a class="btn sec" href="#" data-lemb="'+guardaLembrete(lk)+'">Pôr na agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a>'+
-        '<a class="btn sec" href="https://wa.me/?text='+encodeURIComponent(zapLemb)+'" target="_blank" rel="noopener">Lembrete pelo WhatsApp</a></div>'+
+        '<a class="btn sec" href="#" data-zap="'+esc(zapLemb)+'">Lembrete pelo WhatsApp</a></div>'+
       '<p class="peq mu" style="margin:8px 0 0">Pelo WhatsApp, a mensagem vai pronta: mande para você mesmo ou para quem vai estar na reunião.</p>'+
       '<p class="peq mu" style="margin:8px 0 0">No Android, abre o Google Agenda já preenchido: é só tocar em Salvar. No iPhone, toque em "Adicionar ao Calendário". Não precisa cadastrar nada no app.</p></div>':"")+
     '<div class="btns"><a class="btn sec" href="#/editar/'+r.id+'">Editar a reunião</a></div>',{aba:"agenda"});
@@ -1118,7 +1133,7 @@ function telaRelatorio(){
     '<p class="peq mu">O WhatsApp abre e você escolhe o seu chefe. '+(ROT[10]?'Antes, se quiser, leia o <a href="#/agora/10" style="color:var(--gold2)">cartão do roteiro 10</a>.':"")+'</p>',{aba:"hoje"});
   function confere(){var t=texto();$("#rfalta").textContent=/\[[^\]]+\]/.test(t)?"O que está entre [colchetes] é para você completar.":"";return t}
   app.querySelectorAll("textarea").forEach(function(t){t.oninput=confere});confere();
-  $("#renvia").onclick=function(){var t=confere();guarda(hoje());window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");aviso("Relatório anotado como enviado")};
+  $("#renvia").onclick=function(){var t=confere();guarda(hoje());zapEscolher(t);aviso("Relatório anotado como enviado")};
   $("#rcopia").onclick=function(){copiar(confere());guarda()};
   $("#rguarda").onclick=function(){guarda();aviso("Guardado")};
 }

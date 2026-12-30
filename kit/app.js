@@ -755,10 +755,10 @@ function comecarTreino(){var fila=filaHoje();if(!fila.length){location.hash="#/t
 function telaTreino(){
   var fila=filaHoje(), dom=dominadas();
   var marcadas=(E.teste&&E.teste.roteiros)||[];
-  var monte=K.grupos.map(function(g){return '<div class="rot" style="margin-top:18px">'+esc(g.nome)+'</div><ul class="lista">'+
+  var monte=K.grupos.map(function(g){return '<section class="tema-bloco"><h2 class="tema-nome">'+esc(g.nome)+'</h2><ul class="lista">'+
     g.roteiros.map(function(r){var c=E.cartas[r.n];
       var sub=c?(c.dominada?"":"Volta "+(c.volta<=hoje()?"hoje":"em "+dataBR(c.volta))):(marcadas.indexOf(r.n)>=0?"Do seu teste":"");
-      return item("#/carta/"+r.n,r.n,esc(r.titulo),seloCarta(r.n),sub)}).join("")+'</ul>'}).join("");
+      return item("#/carta/"+r.n,r.n,esc(r.titulo),seloCarta(r.n),sub)}).join("")+'</ul></section>'}).join("");
   tela('<h1>Treino dos cartões</h1>'+
     '<div class="cartao destaque"><div class="rot">Treino de hoje · 2 minutos</div>'+
     (fila.length?'<p>'+plural(fila.length,"carta")+': '+fila.join(", ")+'</p><button class="btn" id="comeca">Começar</button>'
@@ -1008,6 +1008,10 @@ function telaReuniao(id,iso){
   var m=r.modelo?TX().modelos[r.modelo]:null, a=avaliacao(r,iso), F={como:a?a.como:null};
   var lk=lembreteLinks(r.assunto+(comQuem(r)?" ("+comQuem(r)+")":""),iso,r.hora,(m?"Pauta: "+m.pauta.join(". ")+". ":"")+TX().nome+".",r.rep,r.dur);
   var passou=iso<hoje()||(iso===hoje()&&(r.hora||"00:00")<=horaAgora());
+  /* lembrete pelo WhatsApp: abre o WhatsApp com o texto pronto e a pessoa escolhe para quem manda (ela mesma ou alguém da equipe) */
+  var zapLemb="Lembrete: "+r.assunto+(comQuem(r)?" ("+comQuem(r)+")":"")+"\n"+maiuscula(diaLongo(iso))+(r.hora?" às "+r.hora:"")+
+    (r.rep!=="nao"?" · "+repNome(r.rep).toLowerCase():"")+(r.dur?" · "+r.dur+" minutos":"")+
+    (m?"\n\nPauta:\n"+m.pauta.map(function(p,i){return (i+1)+". "+p}).join("\n"):"");
   tela('<a class="voltar" href="#/agenda">‹ Agenda</a><div class="rot">'+esc(diaLongo(iso))+(r.hora?" · "+esc(r.hora):"")+'</div><h1>'+esc(r.assunto)+'</h1>'+
     '<p class="mu">'+esc([comQuem(r),repNome(r.rep),r.dur?r.dur+" minutos":""].filter(Boolean).join(" · "))+'</p>'+
     (m?'<div class="cartao"><div class="tempo-t">Pauta</div><ol class="pauta">'+m.pauta.map(function(p){return '<li>'+esc(p)+'</li>'}).join("")+'</ol></div>':"")+
@@ -1020,7 +1024,9 @@ function telaReuniao(id,iso){
       '<button class="btn" id="csalva">'+(a?"Salvar de novo":"Salvar")+'</button>'
       :'<p class="mu" style="margin:0">Depois da reunião, volte aqui e responda em dois toques.</p>')+'</div>'+
     (lk?'<div class="cartao"><div class="rot">Lembrete no celular</div><p class="mu peq">Põe a reunião na agenda do celular'+(r.rep!=="nao"?", já com a repetição":"")+', com aviso 30 minutos antes.</p>'+
-      '<div class="btns" style="margin-bottom:0"><a class="btn sec" href="#" data-lemb="'+guardaLembrete(lk)+'">Pôr na agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a></div>'+
+      '<div class="btns" style="margin-bottom:0"><a class="btn sec" href="#" data-lemb="'+guardaLembrete(lk)+'">Pôr na agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a>'+
+        '<a class="btn sec" href="https://wa.me/?text='+encodeURIComponent(zapLemb)+'" target="_blank" rel="noopener">Lembrete pelo WhatsApp</a></div>'+
+      '<p class="peq mu" style="margin:8px 0 0">Pelo WhatsApp, a mensagem vai pronta: mande para você mesmo ou para quem vai estar na reunião.</p>'+
       '<p class="peq mu" style="margin:8px 0 0">No Android, abre o Google Agenda já preenchido: é só tocar em Salvar. No iPhone, toque em "Adicionar ao Calendário". Não precisa cadastrar nada no app.</p></div>':"")+
     '<div class="btns"><a class="btn sec" href="#/editar/'+r.id+'">Editar a reunião</a></div>',{aba:"agenda"});
   escolha("#cfoi",function(v){F.como=v});

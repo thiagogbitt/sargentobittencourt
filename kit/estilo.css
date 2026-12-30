@@ -222,6 +222,9 @@ a.patente>div{flex:1}
 .mes button{position:relative;min-height:46px;border:0;border-radius:8px;background:var(--bg2);font-size:15px}
 .mes button.fora{opacity:.35}
 .mes button.hoje{outline:2px solid var(--gold)}
+.tema-bloco{border:1px solid #4a4536;border-radius:14px;padding:14px 12px 4px;margin:0 0 16px;background:#141512}
+.tema-nome{font:600 17px/1.25 var(--tit,inherit);color:var(--gold2,#d9b45a);margin:0 4px 12px;letter-spacing:.02em}
+.tema-bloco .lista{margin-bottom:10px}
 .mes button.feriado{color:#e5735f;font-weight:700}
 .mes button.facult{color:#e5735f}
 .feriado-t{margin:2px 0 8px;font-size:14px;color:#e5735f}

@@ -202,6 +202,7 @@ function tela(html,opc){
   document.body.classList.toggle("sem-abas",!!opc.semAbas);
   var b=document.querySelector(".barra");if(b)b.remove();
   app.innerHTML=html;
+  if(typeof ligarLembretes==="function")ligarLembretes();
   if(opc.barra){var d=document.createElement("div");d.className="barra";d.innerHTML=opc.barra;document.body.appendChild(d)}
   document.querySelectorAll("#abas a").forEach(function(a){a.classList.toggle("ativa",a.dataset.aba===opc.aba)});
   if(!opc.manterRolagem)window.scrollTo(0,0);
@@ -518,14 +519,37 @@ function lembreteLinks(titulo,iso,hora,detalhe,rep,dur){
   if(h){var hh=+h[1],mm=+(h[2]||0),f=Math.min(hh*60+mm+(dur||30),23*60+59);ini=d+"T"+dois(hh)+dois(mm)+"00";fim=d+"T"+dois(Math.floor(f/60))+dois(f%60)+"00";
     g=ini+"/"+fim;ics="DTSTART:"+ini+"\r\nDTEND:"+fim;}
   else{var am=somaDias(iso,1).replace(/-/g,"");g=d+"/"+am;ics="DTSTART;VALUE=DATE:"+d+"\r\nDTEND;VALUE=DATE:"+am;}
+  if(rr){ /* feriados nacionais dos próximos 2 anos saem da repetição no arquivo do iPhone e do computador */
+    var ex=[], hhmm=h?ini.slice(8):"";
+    for(var a0=+iso.slice(0,4),a1=a0;a1<=a0+2;a1++){var fa=feriadosDoAno(a1);Object.keys(fa).forEach(function(k){if(!fa[k].facultativo&&k>iso)ex.push(k.replace(/-/g,"")+hhmm)})}
+    if(ex.length)ics+="\r\nEXDATE"+(h?"":";VALUE=DATE")+":"+ex.sort().join(",");
+  }
   var google="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(titulo)+"&dates="+g+"&details="+encodeURIComponent(detalhe||"")+(rr?"&recur="+encodeURIComponent("RRULE:"+rr):"");
   var cal="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//"+limpaIcs(TX().nome)+"//PT\r\nBEGIN:VEVENT\r\nUID:"+d+"-"+Math.random().toString(36).slice(2)+"@sargentobittencourt\r\nDTSTAMP:"+hoje().replace(/-/g,"")+"T000000\r\n"+ics+
     (rr?"\r\nRRULE:"+rr:"")+"\r\nSUMMARY:"+limpaIcs(titulo)+"\r\nDESCRIPTION:"+limpaIcs(detalhe)+"\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:"+limpaIcs(titulo)+"\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
-  return {ics:"data:text/calendar;charset=utf-8,"+encodeURIComponent(cal),google:google};
+  cal=cal.split("\r\n").map(function(l){var o=l.slice(0,73);for(l=l.slice(73);l;l=l.slice(72))o+="\r\n "+l.slice(0,72);return o}).join("\r\n");
+  return {ics:"data:text/calendar;charset=utf-8,"+encodeURIComponent(cal),cal:cal,google:google};
 }
+/* "Pôr na agenda do celular": cada celular de um jeito.
+   Android: o Google Agenda não abre arquivo .ics baixado, então vai direto pelo link do Google Agenda (abre o app já preenchido).
+   iPhone: abre o arquivo do convite (sem baixar), e o iPhone mostra "Adicionar ao Calendário".
+   Computador: baixa o arquivo .ics. */
+var LEMBRETES={};
+function ehAndroid(){return /android/i.test(navigator.userAgent||"")}
+function ehIphone(){var u=navigator.userAgent||"";return /iphone|ipad|ipod/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1)}
+function guardaLembrete(l){var k="l"+Math.random().toString(36).slice(2);LEMBRETES[k]=l;return k}
+function abrirLembrete(k){
+  var l=LEMBRETES[k];if(!l)return;
+  if(ehAndroid()){window.open(l.google,"_blank","noopener");return}
+  var arq=new Blob([l.cal],{type:"text/calendar;charset=utf-8"}), url=URL.createObjectURL(arq);
+  if(ehIphone()){location.href=url}
+  else{var a=document.createElement("a");a.href=url;a.download="reuniao.ics";document.body.appendChild(a);a.click();a.remove()}
+  setTimeout(function(){URL.revokeObjectURL(url)},60000);
+}
+function ligarLembretes(){app.querySelectorAll("[data-lemb]").forEach(function(b){b.onclick=function(e){e.preventDefault();abrirLembrete(b.dataset.lemb)}})}
 function lembrete(titulo,iso,hora,detalhe){
   var l=lembreteLinks(titulo,iso,hora,detalhe);if(!l)return "";
-  return '<div class="lembrete"><span class="peq mu">Lembrete:</span> <a href="'+l.ics+'" download="lembrete.ics">Agenda do celular</a> · <a href="'+l.google+'" target="_blank" rel="noopener">Google Agenda</a></div>';
+  return '<div class="lembrete"><span class="peq mu">Lembrete:</span> <a href="#" data-lemb="'+guardaLembrete(l)+'">Agenda do celular</a> · <a href="'+l.google+'" target="_blank" rel="noopener">Google Agenda</a></div>';
 }
 function lembreteMissao(t){
   var r=ROT[t.missao.n];
@@ -847,9 +871,31 @@ var REP=[["nao","Não repete"],["diaria","Diária (seg a sex)"],["semanal","Sema
 function repNome(v){var x=REP.filter(function(r){return r[0]===v})[0];return x?x[1]:""}
 function reuniao(id){return E.agenda.reunioes.filter(function(r){return r.id===id})[0]}
 function comQuem(r){var n=nomePessoa(r.pessoa);return n?"com "+n:(r.com?"com "+r.com:"")}
+/* Feriados nacionais (calculados para qualquer ano: fixos + os que dependem da Páscoa).
+   Feriado: a reunião que se repete não acontece nesse dia. Ponto facultativo (Carnaval, Quarta de Cinzas, Corpus Christi): só aparece o aviso. */
+var FERIADOS_FIXOS={"01-01":"Confraternização Universal","04-21":"Tiradentes","05-01":"Dia do Trabalho","09-07":"Independência do Brasil",
+  "10-12":"Nossa Senhora Aparecida","11-02":"Finados","11-15":"Proclamação da República","11-20":"Dia da Consciência Negra","12-25":"Natal"};
+var FER_CACHE={};
+function pascoa(a){var b=a%19,c=Math.floor(a/100),d=a%100,e=Math.floor(c/4),f=c%4,g=Math.floor((c+8)/25),h=Math.floor((c-g+1)/3),
+  i=(19*b+c-e-h+15)%30,k=Math.floor(d/4),l=d%4,m=(32+2*f+2*k-i-l)%7,n=Math.floor((b+11*i+22*m)/451),mes=Math.floor((i+m-7*n+114)/31),dia=((i+m-7*n+114)%31)+1;
+  return a+"-"+("0"+mes).slice(-2)+"-"+("0"+dia).slice(-2)}
+function feriadosDoAno(a){
+  if(FER_CACHE[a])return FER_CACHE[a];
+  var f={};Object.keys(FERIADOS_FIXOS).forEach(function(k){f[a+"-"+k]={nome:FERIADOS_FIXOS[k],facultativo:false}});
+  var p=pascoa(a);
+  f[somaDias(p,-48)]={nome:"Carnaval (ponto facultativo)",facultativo:true};
+  f[somaDias(p,-47)]={nome:"Carnaval (ponto facultativo)",facultativo:true};
+  f[somaDias(p,-46)]={nome:"Quarta-feira de Cinzas (ponto facultativo até 14h)",facultativo:true};
+  f[somaDias(p,-2)]={nome:"Sexta-feira Santa",facultativo:false};
+  f[somaDias(p,60)]={nome:"Corpus Christi (ponto facultativo)",facultativo:true};
+  return FER_CACHE[a]=f;
+}
+function feriado(iso){return feriadosDoAno(+iso.slice(0,4))[iso]||null}
+function ehFeriado(iso){var f=feriado(iso);return !!(f&&!f.facultativo)}
 function ocorreEm(r,iso){
   if(iso<r.dia)return false;
   if(r.removidaEm&&iso>=r.removidaEm)return false;
+  if(r.rep!=="nao"&&iso!==r.dia&&ehFeriado(iso))return false;
   var d=dataDe(iso), o=dataDe(r.dia);
   if(r.rep==="diaria")return d.getDay()>=1&&d.getDay()<=5;
   if(r.rep==="semanal")return d.getDay()===o.getDay();
@@ -871,13 +917,14 @@ function telaAgenda(){
   var rotulo, corpo="";
   if(v==="dia"){
     rotulo=maiuscula(diaLongo(AG.dia));
-    var os=ocorrencias(AG.dia,AG.dia);
-    corpo=os.length?'<ul class="lista">'+os.map(itemOcorrencia).join("")+'</ul>':'<p class="mu">Nada marcado neste dia.</p>';
+    var os=ocorrencias(AG.dia,AG.dia), fd=feriado(AG.dia);
+    corpo=(fd?'<p class="feriado-t">'+(fd.facultativo?"":"Feriado: ")+esc(fd.nome)+(fd.facultativo?"":". As reuniões que se repetem não acontecem hoje.")+'</p>':"")+(os.length?'<ul class="lista">'+os.map(itemOcorrencia).join("")+'</ul>':'<p class="mu">Nada marcado neste dia.</p>');
   }else if(v==="semana"){
     var s=segundaDe(AG.dia), fim=somaDias(s,6);
     rotulo=dataBR(s)+" a "+dataBR(fim);
-    for(var iso=s;iso<=fim;iso=somaDias(iso,1)){var o=ocorrencias(iso,iso);
+    for(var iso=s;iso<=fim;iso=somaDias(iso,1)){var o=ocorrencias(iso,iso), fs=feriado(iso);
       corpo+='<div class="rot agdia'+(iso===hoje()?" hoje":"")+'">'+maiuscula(DIAS[dataDe(iso).getDay()])+' '+dataBR(iso)+(iso===hoje()?" · hoje":"")+'</div>'+
+        (fs?'<p class="feriado-t">'+(fs.facultativo?"":"Feriado: ")+esc(fs.nome)+'</p>':"")+
         (o.length?'<ul class="lista">'+o.map(itemOcorrencia).join("")+'</ul>':'<p class="peq mu" style="margin:0 0 10px">Livre</p>')}
   }else{
     var d=dataDe(AG.dia), ini=isoDe(new Date(d.getFullYear(),d.getMonth(),1)), ult=isoDe(new Date(d.getFullYear(),d.getMonth()+1,0));
@@ -885,8 +932,11 @@ function telaAgenda(){
     var g0=segundaDe(ini), marcados={};ocorrencias(ini,ult).forEach(function(o){marcados[o.iso]=(marcados[o.iso]||0)+1});
     corpo='<div class="mes">'+["seg","ter","qua","qui","sex","sáb","dom"].map(function(x){return '<span class="cab">'+x+'</span>'}).join("");
     for(var c=g0;c<=ult||dataDe(c).getDay()!==1;c=somaDias(c,1)){
-      corpo+='<button data-dia="'+c+'" class="'+(c<ini||c>ult?"fora":"")+(c===hoje()?" hoje":"")+'" aria-label="'+diaLongo(c)+(marcados[c]?", "+plural(marcados[c],"reunião","reuniões"):"")+'">'+dataDe(c).getDate()+(marcados[c]?'<i></i>':"")+'</button>'}
-    corpo+='</div><p class="peq mu">Toque num dia para ver as reuniões.</p>';
+      var fm=feriado(c);
+      corpo+='<button data-dia="'+c+'" class="'+(c<ini||c>ult?"fora":"")+(c===hoje()?" hoje":"")+(fm?(fm.facultativo?" facult":" feriado"):"")+'" aria-label="'+diaLongo(c)+(fm?", "+esc(fm.nome):"")+(marcados[c]?", "+plural(marcados[c],"reunião","reuniões"):"")+'"'+(fm?' title="'+esc(fm.nome)+'"':"")+'>'+dataDe(c).getDate()+(marcados[c]?'<i></i>':"")+'</button>'}
+    var fl=Object.keys(feriadosDoAno(d.getFullYear())).filter(function(k){return k>=ini&&k<=ult}).sort();
+    corpo+='</div><p class="peq mu">Toque num dia para ver as reuniões.'+(fl.length?' Dia em vermelho é feriado nacional: a reunião que se repete não acontece nele.':"")+'</p>'+
+      (fl.length?'<ul class="feriados-mes">'+fl.map(function(k){return '<li><b>'+dataBR(k)+'</b> '+esc(feriado(k).nome)+'</li>'}).join("")+'</ul>':"");
   }
   h+='<div class="agnav"><button id="agant" aria-label="Anterior">‹</button><b>'+esc(rotulo)+'</b><button id="agprox" aria-label="Próximo">›</button></div>'+
     (AG.dia!==hoje()?'<button class="btn sec" id="aghoje" style="min-height:44px;margin-bottom:12px">Voltar para hoje</button>':"")+corpo+
@@ -916,6 +966,10 @@ function telaMarcar(tipo,val,extra){
       roteiro:m&&m.roteiro?m.roteiro:(tipo==="roteiro"?+val:null),modelo:m?val:null,dur:m?m.dur:30};
     if(m&&m.diaSemana!==undefined){var d=hoje();while(dataDe(d).getDay()!==m.diaSemana)d=somaDias(d,1);r.dia=d}
     if(m&&m.rep==="diaria"){var d2=hoje();while(dataDe(d2).getDay()===0||dataDe(d2).getDay()===6)d2=somaDias(d2,1);r.dia=d2}
+    if(m&&m.rep!=="nao")for(var k=0;k<10&&ehFeriado(r.dia);k++){ /* modelo que se repete não começa num feriado */
+      if(m.rep==="diaria"){r.dia=somaDias(r.dia,1);while(dataDe(r.dia).getDay()===0||dataDe(r.dia).getDay()===6)r.dia=somaDias(r.dia,1)}
+      else if(m.rep==="mensal")r.dia=isoDe(new Date(dataDe(r.dia).getFullYear(),dataDe(r.dia).getMonth()+1,dataDe(r.dia).getDate()));
+      else r.dia=somaDias(r.dia,7)}
     if(tipo==="roteiro"&&ROT[val])r.assunto=ROT[val].titulo;
     if(extra&&pessoa(extra)){r.pessoa=extra;r.com=""}
   }
@@ -966,7 +1020,8 @@ function telaReuniao(id,iso){
       '<button class="btn" id="csalva">'+(a?"Salvar de novo":"Salvar")+'</button>'
       :'<p class="mu" style="margin:0">Depois da reunião, volte aqui e responda em dois toques.</p>')+'</div>'+
     (lk?'<div class="cartao"><div class="rot">Lembrete no celular</div><p class="mu peq">Põe a reunião na agenda do celular'+(r.rep!=="nao"?", já com a repetição":"")+', com aviso 30 minutos antes.</p>'+
-      '<div class="btns" style="margin-bottom:0"><a class="btn sec" href="'+lk.ics+'" download="reuniao.ics">Pôr na agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a></div></div>':"")+
+      '<div class="btns" style="margin-bottom:0"><a class="btn sec" href="#" data-lemb="'+guardaLembrete(lk)+'">Pôr na agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a></div>'+
+      '<p class="peq mu" style="margin:8px 0 0">No Android, abre o Google Agenda já preenchido: é só tocar em Salvar. No iPhone, toque em "Adicionar ao Calendário". Não precisa cadastrar nada no app.</p></div>':"")+
     '<div class="btns"><a class="btn sec" href="#/editar/'+r.id+'">Editar a reunião</a></div>',{aba:"agenda"});
   escolha("#cfoi",function(v){F.como=v});
   var s=$("#csalva");if(s)s.onclick=function(){

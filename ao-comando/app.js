@@ -512,7 +512,7 @@ function isoDoDia(txt){ /* "amanhã 29/12" -> 2026-12-29 */
 }
 var RRULE={diaria:"FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR",semanal:"FREQ=WEEKLY",mensal:"FREQ=MONTHLY"};
 function limpaIcs(t){return String(t||"").replace(/[\\,;]/g," ").replace(/\r?\n/g," ")}
-function lembreteLinks(titulo,iso,hora,detalhe,rep,dur){
+function lembreteLinks(titulo,iso,hora,detalhe,rep,dur,local){
   if(!iso)return null;
   var d=iso.replace(/-/g,""), h=/^(\d{1,2})(?:h|:)(\d{2})?/.exec(hora||""), ini, fim, g, ics, rr=RRULE[rep];
   function dois(x){return ("0"+x).slice(-2)}
@@ -524,9 +524,9 @@ function lembreteLinks(titulo,iso,hora,detalhe,rep,dur){
     for(var a0=+iso.slice(0,4),a1=a0;a1<=a0+2;a1++){var fa=feriadosDoAno(a1);Object.keys(fa).forEach(function(k){if(!fa[k].facultativo&&k>iso)ex.push(k.replace(/-/g,"")+hhmm)})}
     if(ex.length)ics+="\r\nEXDATE"+(h?"":";VALUE=DATE")+":"+ex.sort().join(",");
   }
-  var google="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(titulo)+"&dates="+g+"&details="+encodeURIComponent(detalhe||"")+(rr?"&recur="+encodeURIComponent("RRULE:"+rr):"");
+  var google="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(titulo)+"&dates="+g+"&details="+encodeURIComponent(detalhe||"")+(local?"&location="+encodeURIComponent(local):"")+(rr?"&recur="+encodeURIComponent("RRULE:"+rr):"");
   var cal="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//"+limpaIcs(TX().nome)+"//PT\r\nBEGIN:VEVENT\r\nUID:"+d+"-"+Math.random().toString(36).slice(2)+"@sargentobittencourt\r\nDTSTAMP:"+hoje().replace(/-/g,"")+"T000000\r\n"+ics+
-    (rr?"\r\nRRULE:"+rr:"")+"\r\nSUMMARY:"+limpaIcs(titulo)+"\r\nDESCRIPTION:"+limpaIcs(detalhe)+"\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:"+limpaIcs(titulo)+"\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    (rr?"\r\nRRULE:"+rr:"")+"\r\nSUMMARY:"+limpaIcs(titulo)+"\r\nDESCRIPTION:"+limpaIcs(detalhe)+(local?"\r\nLOCATION:"+limpaIcs(local):"")+"\r\nBEGIN:VALARM\r\nTRIGGER:-PT30M\r\nACTION:DISPLAY\r\nDESCRIPTION:"+limpaIcs(titulo)+"\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
   cal=cal.split("\r\n").map(function(l){var o=l.slice(0,73);for(l=l.slice(73);l;l=l.slice(72))o+="\r\n "+l.slice(0,72);return o}).join("\r\n");
   return {ics:"data:text/calendar;charset=utf-8,"+encodeURIComponent(cal),cal:cal,google:google};
 }
@@ -969,7 +969,7 @@ function telaAgenda(){
 }
 function itemOcorrencia(o){
   var a=avaliacao(o.r,o.iso), sel=a?'<span class="selo '+(a.como==="boa"?"verde":a.como==="ruim"?"vermelho":"amarelo")+'">'+comoFoiNome(a.como)+'</span>':"";
-  return item("#/reuniao/"+o.r.id+"/"+o.iso,o.r.hora||"",esc(o.r.assunto),sel,esc([comQuem(o.r),o.r.rep!=="nao"?repNome(o.r.rep):""].filter(Boolean).join(" · ")));
+  return item("#/reuniao/"+o.r.id+"/"+o.iso,o.r.hora||"",esc(o.r.assunto),sel,esc([comQuem(o.r),o.r.local||"",o.r.rep!=="nao"?repNome(o.r.rep):""].filter(Boolean).join(" · ")));
 }
 /* marcar ou editar: #/marcar, #/marcar/modelo/<k>[/<pessoa>], #/marcar/roteiro/<n>, #/marcar/dia/<iso>, #/editar/<id> */
 function telaMarcar(tipo,val,extra){
@@ -996,6 +996,7 @@ function telaMarcar(tipo,val,extra){
     '<div class="campo-f"><label for="mass">Assunto</label><input id="mass" autocomplete="off" value="'+esc(F.assunto)+'" placeholder="Ex.: alinhar a escala de janeiro"></div>'+
     (temEquipe?'<div class="pergunta-t">Com quem</div>'+chipsPessoas("mpes",F.pessoa,"Outra pessoa ou grupo"):"")+
     '<div class="campo-f" id="mcomf"'+(F.pessoa?" hidden":"")+'><label for="mcom">'+(temEquipe?"Ou escreva com quem":"Com quem")+'</label><input id="mcom" autocomplete="off" value="'+esc(F.com||"")+'"></div>'+
+    '<div class="campo-f"><label for="mlocal">Local (opcional)</label><input id="mlocal" autocomplete="off" maxlength="120" value="'+esc(F.local||"")+'" placeholder="Ex.: sala do gerente, Google Meet ou o link"></div>'+
     '<div class="duas"><div class="campo-f"><label for="mdia">Dia</label><input id="mdia" type="date" value="'+F.dia+'"></div>'+
     '<div class="campo-f"><label for="mhora">Hora</label><input id="mhora" type="time" value="'+esc(F.hora)+'"></div></div>'+
     '<div class="pergunta-t">Repetição</div><div class="chips" id="mrep">'+REP.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(F.rep===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
@@ -1006,7 +1007,7 @@ function telaMarcar(tipo,val,extra){
   escolha("#mpes",function(v){F.pessoa=v||null;$("#mcomf").hidden=!!v});
   escolha("#mrep",function(v){F.rep=v});
   $("#msalva").onclick=function(){
-    F.assunto=$("#mass").value.trim();F.com=F.pessoa?"":$("#mcom").value.trim();F.dia=$("#mdia").value;F.hora=$("#mhora").value;F.roteiro=+$("#mrot").value||null;
+    F.assunto=$("#mass").value.trim();F.com=F.pessoa?"":$("#mcom").value.trim();F.local=$("#mlocal").value.trim().slice(0,120);F.dia=$("#mdia").value;F.hora=$("#mhora").value;F.roteiro=+$("#mrot").value||null;
     if(!F.assunto){$("#merro").textContent="Escreva o assunto.";return}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(F.dia)){$("#merro").textContent="Escolha o dia.";return}
     if(novo){F.criado=hoje();E.agenda.reunioes.push(F)}else Object.assign(r,F);
@@ -1021,14 +1022,16 @@ function telaReuniao(id,iso){
   var r=reuniao(id);if(!r)return telaAgenda();
   iso=iso||proximaOcorrencia(r)||r.dia;
   var m=r.modelo?TX().modelos[r.modelo]:null, a=avaliacao(r,iso), F={como:a?a.como:null};
-  var lk=lembreteLinks(r.assunto+(comQuem(r)?" ("+comQuem(r)+")":""),iso,r.hora,(m?"Pauta: "+m.pauta.join(". ")+". ":"")+TX().nome+".",r.rep,r.dur);
+  var lk=lembreteLinks(r.assunto+(comQuem(r)?" ("+comQuem(r)+")":""),iso,r.hora,(m?"Pauta: "+m.pauta.join(". ")+". ":"")+TX().nome+".",r.rep,r.dur,r.local);
   var passou=iso<hoje()||(iso===hoje()&&(r.hora||"00:00")<=horaAgora());
   /* lembrete pelo WhatsApp: abre o WhatsApp com o texto pronto e a pessoa escolhe para quem manda (ela mesma ou alguém da equipe) */
   var zapLemb="Lembrete: "+r.assunto+(comQuem(r)?" ("+comQuem(r)+")":"")+"\n"+maiuscula(diaLongo(iso))+(r.hora?" às "+r.hora:"")+
     (r.rep!=="nao"?" · "+repNome(r.rep).toLowerCase():"")+(r.dur?" · "+r.dur+" minutos":"")+
+    (r.local?"\nLocal: "+r.local:"")+
     (m?"\n\nPauta:\n"+m.pauta.map(function(p,i){return (i+1)+". "+p}).join("\n"):"");
   tela('<a class="voltar" href="#/agenda">‹ Agenda</a><div class="rot">'+esc(diaLongo(iso))+(r.hora?" · "+esc(r.hora):"")+'</div><h1>'+esc(r.assunto)+'</h1>'+
     '<p class="mu">'+esc([comQuem(r),repNome(r.rep),r.dur?r.dur+" minutos":""].filter(Boolean).join(" · "))+'</p>'+
+    (r.local?'<p class="local-r">Local: '+(/^https?:\/\//i.test(r.local)?'<a href="'+esc(r.local)+'" target="_blank" rel="noopener">'+esc(r.local)+'</a>':esc(r.local))+'</p>':"")+
     (m?'<div class="cartao"><div class="tempo-t">Pauta</div><ol class="pauta">'+m.pauta.map(function(p){return '<li>'+esc(p)+'</li>'}).join("")+'</ol></div>':"")+
     (r.roteiro&&ROT[r.roteiro]?'<div class="cartao"><div class="rot">Roteiro ligado</div><h2>'+r.roteiro+' · '+esc(ROT[r.roteiro].titulo)+'</h2><div class="btns" style="margin-bottom:0"><a class="btn sec" href="#/agora/'+r.roteiro+'">Ler o cartão em 1 minuto</a><a class="btn sec" href="#/r/'+r.roteiro+'">Abrir o roteiro</a></div></div>':"")+
     (r.modelo==="contas"?'<a class="btn sec" href="#/relatorio" style="margin-bottom:14px">Montar o relatório da semana</a>':"")+

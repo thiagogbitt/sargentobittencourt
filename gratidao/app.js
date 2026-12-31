@@ -264,8 +264,11 @@
   function telaEditor(g) {
     var nova = !g;
     var texto = g ? g.texto : PREFIXO;
-    var h = '<a class="voltar" href="#/">‹ Voltar</a><h1>' + (nova ? 'Nova gratidão' : 'Minha gratidão') + '</h1>' +
-      '<p class="explica">Escreva aqui o que você vai conquistar em <b>' + estado.anoAtual + '</b>, como se já tivesse acontecido. Agradeça hoje pelo que ainda vai viver.</p>';
+    var h = '<a class="voltar" href="#/">‹ Voltar</a><h1>Minhas gratidões de ' + estado.anoAtual + '</h1>' +
+      '<div class="explica"><p><b>O segredo da conquista é sentir como se já tivesse acontecido.</b></p>' +
+      '<p>Feche os olhos e crie na sua imaginação: o que você vê, o que você conquistou, o que você ouviu das pessoas. Sinta a alegria de já ter vivido isso.</p>' +
+      '<p>Lembre: o seu inconsciente não diferencia o que é real do que é imaginado. Quando você sente como real, ele passa a trabalhar para isso.</p>' +
+      '<p class="versiculo">"Tudo o que pedirdes em oração, crede que o recebestes, e será assim convosco." <span>Marcos 11:24</span></p></div>';
     if (g && g.conquistada) {
       h += '<div class="cartao conquista"><span class="rot">✅ Conquistada em ' + dataBR(g.conquistada.data) + '</span>' +
         (g.conquistada.como ? '<p>' + esc(g.conquistada.como) + '</p>' : '') + '</div>';
@@ -276,7 +279,8 @@
         return '<button type="button" class="chip" data-a="atalho" data-v="' + esc(a) + '">' + esc(a) + '</button>';
       }).join('') + '</div>' +
       '<textarea id="texto" rows="4" maxlength="600" required>' + esc(texto) + '</textarea>' +
-      '<p class="dica">No passado, com detalhe: o quê, quanto, quando. "...por ter quitado o carro em agosto de ' + estado.anoAtual + '."</p>' +
+      '<p class="dica">Com detalhe: o quê, quanto, quando. "...por ter quitado o carro em agosto de ' + estado.anoAtual + '."</p>' +
+      '<button class="btn" type="submit">' + (nova ? 'Guardar no meu diário' : 'Guardar') + '</button>' +
       '<div class="exemplos"><p class="rot">Precisa de ideia? Toque num exemplo e troque pelo seu caso</p>' +
       EXEMPLOS.map(function (area, i) {
         return '<details' + (i === 0 && nova ? ' open' : '') + '><summary>' + esc(area[0]) + '</summary>' + area[1].map(function (e, j) {
@@ -285,8 +289,7 @@
       }).join('') + '</div>' +
       '<details class="caminho"' + (g && g.missao ? ' open' : '') + '><summary>Se você já sabe o caminho, escreva aqui (opcional)</summary>' +
       '<textarea id="missao" rows="2" maxlength="400" aria-label="O caminho (opcional)" placeholder="Ex.: estudar duas horas por dia">' + esc(g ? g.missao : '') + '</textarea>' +
-      '<p class="dica">Não sabe? Tudo bem. O como é de Deus. Só agradeça, que durante a jornada vai ficar claro.</p></details>' +
-      '<button class="btn" type="submit">' + (nova ? 'Guardar no meu diário' : 'Guardar') + '</button></form>';
+      '<p class="dica">Não sabe? Tudo bem. O como é de Deus. Só agradeça, que durante a jornada vai ficar claro.</p></details></form>';
     if (g) {
       h += '<div class="btns">' +
         (g.conquistada ? '<button class="btn sec" data-a="desmarcar">Desmarcar a conquista</button>'

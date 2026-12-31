@@ -173,6 +173,9 @@ body.sem-abas #aviso{bottom:calc(20px + var(--seguro))}
 
 /* versão 2: explicação no topo, exemplos, WhatsApp */
 .explica{background:var(--bg2);border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:16px;line-height:1.5;margin:0 0 14px}
+.explica p{margin:0 0 8px}.explica p:last-child{margin:0}
+.versiculo{font-style:italic;color:var(--gold)}.versiculo span{display:block;font-style:normal;font-size:13px;color:var(--mut);margin-top:2px}
+#f-gratidao .dica + .btn{margin:14px 0 18px;width:100%}
 .explica.curta{background:none;border:0;padding:0;color:var(--mut);font-size:15px;margin-top:-4px}
 .exemplos{margin:16px 0 0}
 .exemplos .rot{margin:0 0 8px}

@@ -1,19 +1,60 @@
-/* Diário da Gratidão Antecipada · app (versão 1, 2026-12-31)
+/* Diário da Gratidão Antecipada · app (versão 2, 2026-12-31: entrada sem código, pedido do dono)
    As gratidões ficam SÓ neste aparelho (localStorage, chave "dga:dados:<e-mail>"). Nada delas vai para o servidor.
-   O servidor (função "gratidao") só confere quem entra: e-mail + código de 6 números, até 2 aparelhos por conta.
-   Modo de teste (config.js modoTeste:true): sem servidor; o código aparece na tela.
-   No computador, ?simular=1 em localhost usa a função de verdade com o banco de mentira (testes/servidor-local.mjs). */
+   Entrada: nome, e-mail, WhatsApp e o aceite "Uso pessoal e intransferível", guardados no aparelho ("dga:cadastro").
+   Com enviarCadastro:true no config.js, o cadastro também vai para a função "gratidao" (lead). Hoje: desligado.
+   No computador, ?simular=1 em localhost liga o envio para a função de verdade com o banco de mentira. */
 (function () {
   'use strict';
 
-  var CFG = window.DIARIO_CONFIG || { modoTeste: true };
+  var CFG = window.DIARIO_CONFIG || { versaoTeste: true, enviarCadastro: false };
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]simular=1/.test(location.search)) {
-    CFG = { modoTeste: false, simular: true, funcao: location.origin + '/functions/v1/gratidao', whatsappAjuda: CFG.whatsappAjuda };
+    CFG = { versaoTeste: true, simular: true, enviarCadastro: true, funcao: location.origin + '/functions/v1/gratidao', whatsappAjuda: CFG.whatsappAjuda };
   }
   var LS = window.localStorage;
-  var K_SESSAO = 'dga:sessao';
+  var K_SESSAO = 'dga:sessao', K_CADASTRO = 'dga:cadastro', K_PENDENTE = 'dga:cadastro-pendente';
   var PREFIXO = 'Meu Deus, eu te agradeço por ';
-  var ATALHOS = ['ter conquistado', 'estar 100% curado de', 'ter passado em', 'ter quitado'];
+  var ATALHOS = ['ter conquistado', 'estar 100% curado de', 'ter passado em', 'ter quitado', 'ter comprado', 'ter alcançado',
+    'ter restaurado', 'ter vencido', 'ter aprendido', 'ter recebido'];
+  // exemplos por área da vida: o toque põe a frase no campo (e a trava e a missão, se estiverem vazias) para a pessoa editar
+  var EXEMPLOS = [
+    ['Fé', [
+      ['ter lido a Bíblia inteira em {ano}', 'Pular um dia e desanimar', 'Se pular, leio dois capítulos no dia seguinte e sigo'],
+      ['ter orado todos os dias com a minha família', 'A correria da noite', 'Oro antes do jantar, mesmo que sejam 2 minutos']]],
+    ['Saúde e cura', [
+      ['estar 100% curado da ansiedade', 'Ficar remoendo à noite', 'Quando a cabeça acelerar, levanto, oro e escrevo o que me preocupa'],
+      ['estar 100% curado da dor nas costas', 'Faltar ao tratamento', 'Marco as sessões na agenda e vou mesmo sem vontade'],
+      ['ter recebido o resultado limpo dos meus exames', 'Adiar a consulta', 'Marco a consulta ainda em janeiro']]],
+    ['Família e casamento', [
+      ['ter um casamento restaurado e em paz', 'Responder no calor da raiva', 'Quando a raiva subir, saio por 10 minutos e volto para conversar'],
+      ['ter jantado com a minha família toda semana', 'O trabalho invadir a noite', 'Sexta à noite é da família: celular longe da mesa']]],
+    ['Filhos', [
+      ['ver os meus filhos andando com Deus', 'Cobrar sem dar o exemplo', 'Leio a Bíblia na frente deles todas as manhãs'],
+      ['ter passado uma hora por semana a sós com cada filho', 'O cansaço do fim de semana', 'Marco o horário de cada um no sábado de manhã']]],
+    ['Finanças e dívidas', [
+      ['ter quitado o meu carro', 'Gastar no cartão sem pensar', 'Antes de comprar, espero 24 horas'],
+      ['estar livre de todas as dívidas', 'Novas parcelas', 'Não parcelo nada até a última dívida acabar'],
+      ['ter guardado a minha reserva de seis meses', 'Usar a reserva para desejo', 'Separo o valor no dia do pagamento, antes de gastar']]],
+    ['Trabalho e negócio', [
+      ['ter dobrado o faturamento da minha empresa', 'Deixar a venda para depois', 'Faço 10 contatos de venda por dia antes de abrir o e-mail'],
+      ['ter sido promovido no trabalho', 'Fazer só o mínimo', 'Entrego uma melhoria por semana e mostro ao meu chefe']]],
+    ['Estudos e provas', [
+      ['ter passado no concurso da PM', 'Estudar só quando dá vontade', 'Estudo 2 horas por dia, no mesmo horário, mesmo cansado'],
+      ['ter passado no vestibular de Medicina', 'O celular durante o estudo', 'Celular em outro cômodo nas horas de estudo'],
+      ['ter terminado a minha faculdade', 'Trancar no meio do semestre', 'Quando pensar em trancar, converso com alguém que já se formou']]],
+    ['Casa', [
+      ['ter comprado a minha casa própria', 'Desistir no primeiro não do banco', 'Levo a proposta a três bancos diferentes'],
+      ['ter reformado a cozinha da minha casa', 'Começar a obra sem o dinheiro', 'Só começo com o valor guardado']]],
+    ['Hábitos e corpo', [
+      ['ter perdido 10 quilos', 'O doce depois do almoço', 'Troco o doce por uma fruta e um copo de água'],
+      ['ter corrido a minha primeira meia maratona', 'A chuva e a preguiça', 'Com chuva, treino em casa 20 minutos'],
+      ['ter largado o cigarro de vez', 'O café com os amigos', 'Na vontade, bebo água e caminho 5 minutos']]],
+    ['Viagem', [
+      ['ter viajado com a minha família para a praia', 'Gastar o dinheiro da viagem', 'Separo um valor fixo por mês só para a viagem'],
+      ['ter conhecido Israel', 'Achar que é caro demais', 'Guardo um pouco todo mês e pesquiso os grupos de viagem']]],
+    ['Ministério e servir', [
+      ['ter servido no ministério da minha igreja o ano todo', 'Faltar por cansaço', 'Combino com um irmão que me cobra'],
+      ['ter ajudado uma família necessitada todo mês', 'Esquecer no meio do mês', 'Separo a ajuda no dia do pagamento']]]
+  ];
   var RE_PREFIXO = /^\s*meu deus,?\s*eu te agrade[cç]o por\s*/i;
 
   var app = document.getElementById('app');
@@ -21,7 +62,6 @@
   var abas = document.getElementById('abas');
   var sessao = ler(K_SESSAO);
   var estado = null;
-  var ent = { passo: 'email', email: '', primeira: false, codigoTeste: '', nome: '', msg: '' };
   var bolso = null; // {ids: [...], i: 0}
   var pedidoInstalar = null;
 
@@ -29,10 +69,10 @@
   var origemLink = (/[?&]origem=([\w-]{1,40})/.exec(location.search) || [])[1];
   if (origemLink) try { sessionStorage.setItem('dga:origem', origemLink); } catch (e) {}
 
-  if (CFG.modoTeste || CFG.simular) {
+  if (CFG.versaoTeste) {
     var faixa = document.getElementById('faixa-teste');
     faixa.hidden = false;
-    faixa.textContent = CFG.simular ? 'Simulação no computador · o código aparece na tela' : 'Versão de teste · o código aparece na tela';
+    faixa.textContent = CFG.simular ? 'Simulação no computador · cadastro vai para o banco de mentira' : 'Versão de teste';
   }
 
   // ---------------- utilidades ----------------
@@ -107,51 +147,14 @@
     return estado.mudouEm > estado.ultimaCopia && diasDesde(estado.ultimaCopia) >= 14;
   }
 
-  // ---------------- servidor ----------------
-  function chamar(acao, corpo) {
-    corpo = corpo || {}; corpo.acao = acao;
-    return fetch(CFG.funcao, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
-  }
-  function msgErro(j) {
-    var e = j && j.erro;
-    if (e === 'muitas tentativas') return 'Muitas tentativas. Espere uma hora e tente de novo.';
-    if (e === 'código errado') return 'Código errado.' + (j.restam != null ? (j.restam ? ' Restam ' + j.restam + ' tentativas.' : ' Peça outro código.') : '');
-    if (e === 'código vencido') return 'Esse código venceu. Peça outro.';
-    if (e === 'falta o aceite') return 'Marque a linha "Uso pessoal e intransferível" para entrar.';
-    if (e === 'envio de e-mail ainda não ligado') return 'O envio do código ainda não está ligado. Fale com o Sargento no WhatsApp.';
-    if (e === 'acesso encerrado') return 'Este acesso foi encerrado. Fale com o Sargento no WhatsApp.';
-    if (e === 'nome curto demais') return 'Escreva o seu nome.';
-    if (e === 'WhatsApp inválido') return 'Confira o WhatsApp, com DDD.';
-    if (e === 'e-mail inválido') return 'Confira o e-mail.';
-    return 'Não deu certo agora. Tente de novo em instantes.';
-  }
-  var SEM_NET = 'Sem internet. Para entrar, o celular precisa de conexão. Depois o diário abre sem internet.';
-
-  // modo de teste: as "contas" ficam neste aparelho
-  function contasTeste() { return ler('dga:teste:contas') || {}; }
-  function pedirCodigo(dados) {
-    if (CFG.modoTeste) {
-      var c = contasTeste()[dados.email];
-      if (!c && !dados.nome) return Promise.resolve({ ok: true, precisaCadastro: true });
-      if (!c) {
-        if (String(dados.whatsapp || '').replace(/\D/g, '').length < 10) return Promise.resolve({ ok: false, erro: 'WhatsApp inválido' });
-        var todas = contasTeste(); todas[dados.email] = { nome: dados.nome, aceite_em: null }; gravar('dga:teste:contas', todas); c = todas[dados.email];
-      }
-      ent.codigoCerto = String(Math.floor(Math.random() * 1e6)).padStart(6, '0');
-      return Promise.resolve({ ok: true, primeira: !c.aceite_em, nome: c.nome, codigoTeste: ent.codigoCerto });
-    }
-    return chamar('pedir', dados);
-  }
-  function confirmarCodigo(email, codigo, aceite) {
-    if (CFG.modoTeste) {
-      var todas = contasTeste(), c = todas[email];
-      if (!c || codigo !== ent.codigoCerto) return Promise.resolve({ ok: false, erro: 'código errado' });
-      if (!c.aceite_em && !aceite) return Promise.resolve({ ok: false, erro: 'falta o aceite' });
-      if (!c.aceite_em) { c.aceite_em = new Date().toISOString(); gravar('dga:teste:contas', todas); }
-      return Promise.resolve({ ok: true, token: 'teste', email: email, nome: c.nome, aceite_em: c.aceite_em });
-    }
-    return chamar('confirmar', { email: email, codigo: codigo, aceite: aceite });
+  // ---------------- cadastro (lead) ----------------
+  // O cadastro fica neste aparelho. Com enviarCadastro:true no config.js, também vai para a função "gratidao" (lead).
+  // Se não houver internet, fica marcado como pendente e vai na próxima vez que o app abrir com conexão.
+  function enviarCadastroPendente() {
+    if (!CFG.enviarCadastro || !CFG.funcao) return;
+    var c = ler(K_PENDENTE); if (!c) return;
+    fetch(CFG.funcao, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
+      .then(function (r) { if (r.ok || r.status === 400) LS.removeItem(K_PENDENTE); }, function () {});
   }
 
   // ---------------- moldura ----------------
@@ -170,108 +173,51 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------------- entrada ----------------
-  function telaEntrada() {
+  // ---------------- entrada (sem código: só a pessoa, no aparelho) ----------------
+  function telaEntrada(msg) {
     moldura(false);
-    var h = '<div class="entrada"><img class="selo-app" src="icone.svg" alt="" width="72" height="72">' +
-      '<h1>Diário da Gratidão <span class="k">Antecipada</span></h1>';
-    if (ent.msg) h += '<p class="alerta">' + esc(ent.msg) + '</p>';
-    if (ent.passo === 'email') {
-      h += '<p class="mu">Escreva hoje, como se já tivesse acontecido. Releia toda semana. Marque cada vitória.</p>' +
-        '<form id="f-email" novalidate><label class="rot" for="email">Seu e-mail</label>' +
-        '<input id="email" name="email" type="email" inputmode="email" autocomplete="email" required value="' + esc(ent.email) + '" placeholder="voce@email.com">' +
-        '<button class="btn" type="submit">Receber o código</button></form>' +
-        '<p class="peq mu">Vamos mandar um código de 6 números para o seu e-mail. Sem senha para lembrar.</p>';
-    } else if (ent.passo === 'cadastro') {
-      h += '<p class="mu">Primeira vez por aqui. Diga quem você é para o diário ficar com o seu nome.</p>' +
-        '<form id="f-cadastro" novalidate>' +
-        '<label class="rot" for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" maxlength="80" required placeholder="Como quer ser chamado">' +
-        '<label class="rot">E-mail</label><p class="fixo">' + esc(ent.email) + ' <button type="button" class="link" data-a="trocar-email">trocar</button></p>' +
-        '<label class="rot" for="whats">WhatsApp, com DDD</label><input id="whats" name="whats" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(69) 99999-9999">' +
-        '<button class="btn" type="submit">Criar meu diário</button></form>' +
-        '<p class="peq mu">O app guarda só o seu nome, e-mail e WhatsApp. Suas gratidões ficam no seu celular.</p>';
-    } else {
-      h += '<p>Mandamos um código de 6 números para <b>' + esc(ent.email) + '</b>.</p>' +
-        (ent.codigoTeste ? '<p class="caixa-teste">Teste: o código é <b>' + esc(ent.codigoTeste) + '</b></p>' : '<p class="peq mu">Não achou? Olhe também no spam e em Promoções.</p>') +
-        '<form id="f-codigo" novalidate><label class="rot" for="codigo">Código</label>' +
-        '<input id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" required class="codigo" placeholder="000000">' +
-        (ent.primeira ? '<label class="aceite"><input type="checkbox" id="aceite"> <span><b>Uso pessoal e intransferível.</b> Este diário é só meu. Não passo o acesso para ninguém.</span></label>' : '') +
-        '<button class="btn" type="submit">Entrar no meu diário</button></form>' +
-        '<div class="btns"><button class="btn sec" data-a="reenviar">Pedir outro código</button>' +
-        '<button class="btn sec" data-a="trocar-email">Usar outro e-mail</button></div>';
-    }
-    h += '<p class="peq mu centro">Precisa de ajuda? <a href="https://wa.me/' + esc(CFG.whatsappAjuda || '') + '" target="_blank" rel="noopener">Fale com o Sargento no WhatsApp</a></p></div>';
-    app.innerHTML = h;
-    var foco = app.querySelector('input:not([type=checkbox])'); if (foco && ent.passo !== 'email') foco.focus();
+    var ult = ler(K_CADASTRO) || {};
+    app.innerHTML = '<div class="entrada"><img class="selo-app" src="icone.svg" alt="" width="72" height="72">' +
+      '<h1>Diário da Gratidão <span class="k">Antecipada</span></h1>' +
+      (msg ? '<p class="alerta">' + esc(msg) + '</p>' : '') +
+      '<p>Escreva hoje o que você vai conquistar em ' + anoPadrao() + ', como se já tivesse acontecido. Releia toda semana. Marque cada vitória.</p>' +
+      '<form id="f-entrada" novalidate>' +
+      '<label class="rot" for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" maxlength="80" required placeholder="Como quer ser chamado" value="' + esc(ult.nome || '') + '">' +
+      '<label class="rot" for="email">Seu e-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="voce@email.com" value="' + esc(ult.email || '') + '">' +
+      '<label class="rot" for="whats">WhatsApp, com DDD</label><input id="whats" name="whats" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(69) 99999-9999" value="' + esc(ult.whatsapp || '') + '">' +
+      '<label class="aceite"><input type="checkbox" id="aceite"' + (ult.aceite_em ? ' checked' : '') + '> <span><b>Uso pessoal e intransferível.</b> Este diário é só meu. Não passo o acesso para ninguém.</span></label>' +
+      '<button class="btn" type="submit">Abrir o meu diário</button></form>' +
+      '<p class="peq mu">Suas gratidões ficam só neste celular. Nem o Sargento lê.</p>' +
+      '<p class="peq mu centro">Precisa de ajuda? <a href="https://wa.me/' + esc(CFG.whatsappAjuda || '') + '" target="_blank" rel="noopener">Fale com o Sargento no WhatsApp</a></p></div>';
   }
-  function ocupado(form, sim) { var b = form.querySelector('button[type=submit]'); if (b) { b.disabled = sim; b.textContent = sim ? 'Um instante...' : b.getAttribute('data-t') || b.textContent; } }
-
-  function aposPedir(j) {
-    if (j.precisaCadastro) { ent.passo = 'cadastro'; ent.msg = ''; return telaEntrada(); }
-    if (!j.ok) { ent.msg = msgErro(j); return telaEntrada(); }
-    ent.passo = 'codigo'; ent.primeira = !!j.primeira; ent.codigoTeste = j.codigoTeste || ''; ent.nome = j.nome || ''; ent.msg = '';
-    telaEntrada();
+  function entrar(f) {
+    var nome = f.nome.value.replace(/\s+/g, ' ').trim(), email = f.email.value.trim().toLowerCase(), whats = f.whats.value.replace(/\D/g, '');
+    var erro = nome.length < 2 ? 'Escreva o seu nome.' : !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email) ? 'Confira o e-mail.'
+      : whats.length < 10 ? 'Confira o WhatsApp, com DDD.' : !f.querySelector('#aceite').checked ? 'Marque a linha "Uso pessoal e intransferível" para abrir o diário.' : '';
+    if (erro) return avisar(erro);
+    var ant = ler(K_CADASTRO), agora = new Date().toISOString();
+    var aceite = ant && ant.email === email && ant.aceite_em ? ant.aceite_em : agora;
+    var origem = ''; try { origem = sessionStorage.getItem('dga:origem') || ''; } catch (e) {}
+    gravar(K_CADASTRO, { nome: nome, email: email, whatsapp: whats, aceite_em: aceite, origem: origem });
+    gravar(K_PENDENTE, { acao: 'cadastro', nome: nome, email: email, whatsapp: whats, aceite: true, aceite_em: aceite, origem: origem });
+    sessao = { email: email, nome: nome, aceite_em: aceite, entrouEm: agora };
+    gravar(K_SESSAO, sessao);
+    enviarCadastroPendente();
+    carregar();
+    location.hash = estado.gratidoes.length ? '#/' : '#/boas-vindas';
+    rota();
   }
-  function enviarFormEntrada(f) {
-    var b = f.querySelector('button[type=submit]'); b.setAttribute('data-t', b.textContent); ocupado(f, true);
-    var falhou = function () { ent.msg = SEM_NET; telaEntrada(); };
-    if (f.id === 'f-email') {
-      var email = f.email.value.trim().toLowerCase();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) { ent.msg = 'Confira o e-mail.'; ent.email = email; return telaEntrada(); }
-      ent.email = email;
-      return pedirCodigo({ email: email }).then(aposPedir, falhou);
-    }
-    if (f.id === 'f-cadastro') {
-      var nome = f.nome.value.trim(), whats = f.whats.value;
-      if (nome.length < 2) { ent.msg = 'Escreva o seu nome.'; return telaEntrada(); }
-      if (whats.replace(/\D/g, '').length < 10) { ent.msg = 'Confira o WhatsApp, com DDD.'; telaEntrada(); document.getElementById('nome').value = nome; return; }
-      var origem = ''; try { origem = sessionStorage.getItem('dga:origem') || ''; } catch (e) {}
-      return pedirCodigo({ email: ent.email, nome: nome, whatsapp: whats, origem: origem }).then(aposPedir, falhou);
-    }
-    if (f.id === 'f-codigo') {
-      var codigo = f.codigo.value.replace(/\D/g, '');
-      var aceite = f.querySelector('#aceite') ? f.querySelector('#aceite').checked : false;
-      if (codigo.length !== 6) { ocupado(f, false); return avisar('O código tem 6 números.'); }
-      if (ent.primeira && !aceite) { ocupado(f, false); return avisar('Marque a linha "Uso pessoal e intransferível".'); }
-      return confirmarCodigo(ent.email, codigo, aceite).then(function (j) {
-        if (!j.ok) { ent.msg = msgErro(j); return telaEntrada(); }
-        sessao = { email: j.email || ent.email, nome: j.nome, token: j.token, aceite_em: j.aceite_em, entrouEm: new Date().toISOString() };
-        gravar(K_SESSAO, sessao);
-        ent = { passo: 'email', email: '', primeira: false, codigoTeste: '', nome: '', msg: '' };
-        carregar();
-        location.hash = estado.gratidoes.length ? '#/' : '#/boas-vindas';
-        rota();
-      }, falhou);
-    }
-  }
-
-  function sair(motivo) {
-    if (sessao && sessao.token && !CFG.modoTeste) chamar('sair', { token: sessao.token }).catch(function () {});
+  function sair() {
     LS.removeItem(K_SESSAO);
     sessao = null; estado = null;
-    ent = { passo: 'email', email: '', primeira: false, codigoTeste: '', nome: '', msg: motivo || '' };
     location.hash = '#/';
-    telaEntrada();
-  }
-
-  // ao abrir, com internet: confere se o passe deste aparelho ainda vale (o terceiro aparelho derruba o mais antigo)
-  function conferirPasse() {
-    if (!sessao || CFG.modoTeste) return;
-    chamar('abrir', { token: sessao.token }).then(function (j) {
-      if (j.ok) {
-        if (j.nome && j.nome !== sessao.nome) { sessao.nome = j.nome; gravar(K_SESSAO, sessao); moldura(!abas.hidden, null); rota(); }
-        sessao.conferidoEm = new Date().toISOString(); gravar(K_SESSAO, sessao);
-      } else if (j.status === 401) {
-        sair('Seu diário foi aberto em outro aparelho, ou ficou muito tempo sem abrir. Entre de novo com o código. Suas gratidões continuam neste celular.');
-      } else if (j.status === 403) {
-        sair('Este acesso foi encerrado. Fale com o Sargento no WhatsApp.');
-      }
-    }, function () { /* sem internet: segue com o que está no aparelho */ });
+    telaEntrada('Você saiu. Suas gratidões continuam guardadas neste celular e voltam quando você entrar com o mesmo e-mail.');
   }
 
   // ---------------- telas ----------------
   function telaBoasVindas() {
     pintar('<div class="boas-vindas"><h1>Bem-vindo, <span class="k">' + esc(primeiroNome(sessao.nome)) + '</span>.</h1>' +
+      '<p class="explica">Escreva aqui o que você vai conquistar em <b>' + estado.anoAtual + '</b>, como se já tivesse acontecido. Agradeça hoje pelo que ainda vai viver.</p>' +
       '<ol class="passos">' +
       '<li><b>Escreva hoje, como se já tivesse acontecido.</b> "Meu Deus, eu te agradeço por ter conquistado..."</li>' +
       '<li><b>Dê uma missão a cada gratidão.</b> O que pode te travar e o que você faz quando isso acontecer.</li>' +
@@ -284,7 +230,8 @@
 
   function telaDiario() {
     var ano = estado.anoAtual, lista = abertas(ano), feitas = conquistadas(ano);
-    var h = '<h1>Minhas gratidões de <span class="k">' + ano + '</span></h1>';
+    var h = '<h1>Minhas gratidões de <span class="k">' + ano + '</span></h1>' +
+      '<p class="explica curta">O que você vai conquistar em ' + ano + ', escrito como se já tivesse acontecido.</p>';
     if (precisaCopia()) {
       h += '<div class="cartao aviso-copia"><p><b>Faça uma cópia de segurança.</b> Suas gratidões moram só neste celular. Se ele quebrar ou for trocado, a cópia traz tudo de volta.</p>' +
         '<div class="lado"><button class="btn peq-btn" data-a="exportar">Fazer cópia agora</button><button class="btn sec peq-btn" data-a="adiar-copia">Depois</button></div></div>';
@@ -315,6 +262,7 @@
       h += '<div class="vazio"><p>Tudo de ' + ano + ' conquistado. Glória a Deus.</p><p class="mu">Escreva a próxima.</p></div>';
     }
     h += '<div class="btns"><a class="btn" href="#/nova">Escrever uma gratidão</a></div>';
+    if (estado.gratidoes.length) h += blocoWhats();
     if (feitas.length) h += '<a class="link-vitorias" href="#/vitorias">✅ ' + feitas.length + (feitas.length === 1 ? ' conquistada' : ' conquistadas') + ' em ' + ano + ' · ver a parede das vitórias</a>';
     pintar(h, true, 'diario');
   }
@@ -322,7 +270,8 @@
   function telaEditor(g) {
     var nova = !g;
     var texto = g ? g.texto : PREFIXO;
-    var h = '<a class="voltar" href="#/">‹ Voltar</a><h1>' + (nova ? 'Nova gratidão' : 'Minha gratidão') + '</h1>';
+    var h = '<a class="voltar" href="#/">‹ Voltar</a><h1>' + (nova ? 'Nova gratidão' : 'Minha gratidão') + '</h1>' +
+      '<p class="explica">Escreva aqui o que você vai conquistar em <b>' + estado.anoAtual + '</b>, como se já tivesse acontecido. Agradeça hoje pelo que ainda vai viver.</p>';
     if (g && g.conquistada) {
       h += '<div class="cartao conquista"><span class="rot">✅ Conquistada em ' + dataBR(g.conquistada.data) + '</span>' +
         (g.conquistada.como ? '<p>' + esc(g.conquistada.como) + '</p>' : '') + '</div>';
@@ -334,6 +283,12 @@
       }).join('') + '</div>' +
       '<textarea id="texto" rows="4" maxlength="600" required>' + esc(texto) + '</textarea>' +
       '<p class="dica">No passado, com detalhe: o quê, quanto, quando. "...por ter quitado o carro em agosto de ' + estado.anoAtual + '."</p>' +
+      '<div class="exemplos"><p class="rot">Precisa de ideia? Toque num exemplo e troque pelo seu caso</p>' +
+      EXEMPLOS.map(function (area, i) {
+        return '<details' + (i === 0 && nova ? ' open' : '') + '><summary>' + esc(area[0]) + '</summary>' + area[1].map(function (e, j) {
+          return '<button type="button" class="exemplo" data-a="exemplo" data-v="' + i + '.' + j + '"><span class="k">Meu Deus, eu te agradeço por</span> ' + esc(anoEm(e[0])) + '</button>';
+        }).join('') + '</details>';
+      }).join('') + '</div>' +
       '<label class="rot" for="trava">O que pode me travar</label>' +
       '<textarea id="trava" rows="2" maxlength="400" placeholder="Ex.: chegar cansado do trabalho e deixar para amanhã">' + esc(g ? g.trava : '') + '</textarea>' +
       '<label class="rot" for="missao">O que eu faço quando isso acontecer (a missão)</label>' +
@@ -352,6 +307,19 @@
     app.setAttribute('data-gid', g ? g.id : '');
   }
 
+  function anoEm(t) { return t.replace('{ano}', estado.anoAtual); }
+  function usarExemplo(v) {
+    var p = String(v).split('.'), e = EXEMPLOS[+p[0]] && EXEMPLOS[+p[0]][1][+p[1]]; if (!e) return;
+    var t = document.getElementById('texto'), tr = document.getElementById('trava'), mi = document.getElementById('missao');
+    var resto = t.value.replace(RE_PREFIXO, '').trim();
+    if (resto && !confirm('Trocar o que você escreveu por este exemplo?')) return;
+    t.value = PREFIXO + anoEm(e[0]);
+    if (!tr.value.trim()) tr.value = e[1];
+    if (!mi.value.trim()) mi.value = e[2];
+    t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length);
+    avisar('Exemplo no campo. Agora troque pelo seu caso.');
+  }
   function aplicarAtalho(a) {
     var t = document.getElementById('texto');
     var v = t.value, m = RE_PREFIXO.exec(v);
@@ -374,7 +342,7 @@
     }
     g.texto = texto; g.trava = f.trava.value.trim(); g.missao = f.missao.value.trim(); g.editada = agora;
     salvar();
-    avisar(g.missao ? 'Guardada no seu diário.' : 'Guardada. Quando puder, escreva a missão dela.');
+    avisar(g.missao ? 'Guardada. Quando terminar, mande o PDF para você no WhatsApp.' : 'Guardada. Quando puder, escreva a missão dela.');
     location.hash = '#/';
   }
 
@@ -518,14 +486,14 @@
   function telaConta() {
     var h = '<h1>Conta</h1><div class="cartao"><p class="nome-conta">' + esc(sessao.nome) + '</p><p class="mu">' + esc(sessao.email) + '</p>' +
       '<p class="peq"><b>Uso pessoal e intransferível.</b>' + (sessao.aceite_em ? ' Você aceitou em ' + dataBR(sessao.aceite_em) + '.' : '') +
-      ' O diário abre em até 2 aparelhos. Entrar num terceiro fecha o mais antigo.</p></div>' +
+      ' Este diário é só seu.</p></div>' +
       '<h2>Cópia de segurança</h2><p>Suas gratidões moram só neste celular. Nem o Sargento lê. Se trocar de celular ou apagar o app, só a cópia traz tudo de volta.</p>' +
       '<p class="peq mu">' + (estado.ultimaCopia ? 'Última cópia ' + quando(estado.ultimaCopia) + ' (' + dataBR(estado.ultimaCopia) + ').' : 'Você ainda não fez nenhuma cópia.') +
       ' Guarde o arquivo no Google Drive, no e-mail ou no WhatsApp para você mesmo.</p>' +
       '<div class="btns"><button class="btn" data-a="exportar">Fazer cópia agora</button>' +
       '<label class="btn sec arquivo">Trazer uma cópia para este celular<input type="file" accept="application/json,.json" id="importar" hidden></label></div>' +
       '<h2>Meu diário em PDF</h2><p class="mu">A lista de ' + estado.anoAtual + ' com o seu nome, para imprimir ou deixar no celular.</p>' +
-      '<div class="btns"><button class="btn sec" data-a="pdf">Baixar o PDF</button></div>' +
+      '<div class="btns"><button class="btn whats" data-a="whats-pdf">Enviar o PDF pelo WhatsApp</button><button class="btn sec" data-a="pdf">Baixar o PDF</button></div>' +
       '<h2>Pôr na tela do celular</h2>' +
       (pedidoInstalar ? '<div class="btns"><button class="btn sec" data-a="instalar">Instalar o app</button></div>' : '') +
       '<p class="peq">' + (/iphone|ipad/i.test(navigator.userAgent)
@@ -535,7 +503,7 @@
       '<h2>Como funciona</h2><p class="peq">Escreva como se já tivesse acontecido. Releia toda semana na Gratidão do bolso e cumpra a missão da semana. Quando acontecer, marque e conte como foi. No fim do ano, em Meu ano, leve para o ano seguinte o que ficou para trás.</p>' +
       '<div class="btns"><button class="btn sec" data-a="sair">Sair deste aparelho</button></div>' +
       '<p class="peq mu">Ao sair, suas gratidões continuam guardadas neste celular e voltam quando você entrar de novo com o mesmo e-mail.</p>' +
-      (CFG.modoTeste ? '<div class="btns"><button class="btn sec" data-a="zerar">Teste: apagar tudo deste aparelho</button></div>' : '');
+      (CFG.versaoTeste ? '<div class="btns"><button class="btn sec" data-a="zerar">Teste: apagar tudo deste aparelho</button></div>' : '');
     pintar(h, false);
   }
 
@@ -589,6 +557,45 @@
       location.hash = '#/'; rota();
     };
     r.readAsText(f);
+  }
+
+  // ---------------- PDF pelo WhatsApp ----------------
+  // No celular: abre o compartilhamento do aparelho com o arquivo (a pessoa escolhe o WhatsApp e manda para si mesma).
+  // Se o aparelho não aceitar arquivo no compartilhamento: baixa o PDF e mostra como mandar.
+  function blocoWhats() {
+    return '<div class="cartao bolso-pdf"><span class="rot">Leve no bolso</span>' +
+      '<p>Mande o PDF para <b>você mesmo</b> no WhatsApp e tenha a sua gratidão do bolso sempre à mão.</p>' +
+      '<button class="btn whats" data-a="whats-pdf">Enviar o PDF pelo WhatsApp</button></div>';
+  }
+  function meuWhats() {
+    var c = ler(K_CADASTRO), n = c && c.email === sessao.email ? String(c.whatsapp || '') : '';
+    return n.length === 10 || n.length === 11 ? '55' + n : n;
+  }
+  function enviarPdfWhats() {
+    if (!estado.gratidoes.length) return avisar('Escreva uma gratidão antes de enviar o PDF.');
+    var bytes = pdfDiario(), nome = nomeArquivo('pdf'), arq = null;
+    try { arq = new File([bytes], nome, { type: 'application/pdf' }); } catch (e) {}
+    if (arq && navigator.canShare && navigator.share && navigator.canShare({ files: [arq] })) {
+      navigator.share({ files: [arq], title: 'Diário da Gratidão Antecipada', text: 'Minha gratidão do bolso de ' + estado.anoAtual + '.' })
+        .then(function () { avisar('Pronto. Sua gratidão está no bolso.'); },
+          function (e) { if (!e || e.name !== 'AbortError') baixarEAjudar(bytes, nome); });
+      return;
+    }
+    baixarEAjudar(bytes, nome);
+  }
+  function baixarEAjudar(bytes, nome) {
+    baixar(new Blob([bytes], { type: 'application/pdf' }), nome);
+    var velho = document.getElementById('ajuda-whats'); if (velho) velho.remove();
+    var w = meuWhats();
+    var d = document.createElement('div');
+    d.id = 'ajuda-whats'; d.className = 'folha'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Como mandar o PDF pelo WhatsApp');
+    d.innerHTML = '<div class="folha-caixa"><h2>O PDF foi baixado</h2><p>Para mandar para você mesmo no WhatsApp:</p><ol class="passos">' +
+      '<li>Abra a conversa com você mesmo' + (w ? ' (o botão abaixo abre)' : ': no WhatsApp, toque em nova conversa e escolha o seu nome, marcado "Você"') + '.</li>' +
+      '<li>Toque no clipe ou no <b>+</b> e em <b>Documento</b>.</li>' +
+      '<li>Escolha o arquivo <b>' + esc(nome) + '</b>, na pasta Downloads, e envie.</li></ol>' +
+      '<div class="btns">' + (w ? '<a class="btn whats" href="https://wa.me/' + esc(w) + '?text=' + encodeURIComponent('Meu Diário da Gratidão Antecipada de ' + estado.anoAtual) + '" target="_blank" rel="noopener">Abrir a conversa comigo no WhatsApp</a>' : '') +
+      '<button class="btn sec" data-a="fechar-ajuda">Entendi</button></div></div>';
+    app.appendChild(d);
   }
 
   // ---------------- PDF (feito aqui no aparelho, sem internet e sem biblioteca) ----------------
@@ -734,7 +741,7 @@
   app.addEventListener('submit', function (ev) {
     ev.preventDefault();
     var f = ev.target;
-    if (/^f-(email|cadastro|codigo)$/.test(f.id)) return enviarFormEntrada(f);
+    if (f.id === 'f-entrada') return entrar(f);
     if (f.id === 'f-gratidao') return guardarGratidao(f);
     if (f.id === 'f-conquista') {
       var g = achar(app.getAttribute('data-gid')); if (!g) return;
@@ -765,11 +772,6 @@
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a');
-    if (a === 'trocar-email') { ent = { passo: 'email', email: ent.email, primeira: false, codigoTeste: '', nome: '', msg: '' }; return telaEntrada(); }
-    if (a === 'reenviar') {
-      b.disabled = true;
-      return pedirCodigo({ email: ent.email }).then(function (j) { aposPedir(j); if (j.ok) avisar('Mandamos outro código.'); }, function () { ent.msg = SEM_NET; telaEntrada(); });
-    }
     if (a === 'atalho') return aplicarAtalho(b.getAttribute('data-v'));
     if (a === 'exportar') return exportar();
     if (a === 'adiar-copia') { estado.copiaAdiada = new Date().toISOString(); gravar(chaveDados(), estado); return rota(); }
@@ -778,11 +780,15 @@
       baixar(new Blob([pdfDiario()], { type: 'application/pdf' }), nomeArquivo('pdf'));
       return avisar('PDF baixado.');
     }
+    if (a === 'whats-pdf') return enviarPdfWhats();
+    if (a === 'fechar-ajuda') { var aj = document.getElementById('ajuda-whats'); if (aj) aj.remove(); return; }
+    if (a === 'exemplo') return usarExemplo(b.getAttribute('data-v'));
     if (a === 'instalar' && pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar = null; return; }
-    if (a === 'sair') { if (confirm('Sair deste aparelho? Para voltar, você recebe um código novo no e-mail.')) sair(); return; }
+    if (a === 'sair') { if (confirm('Sair deste aparelho? Suas gratidões continuam guardadas aqui.')) sair(); return; }
     if (a === 'zerar') {
-      if (!confirm('Apagar todas as gratidões e as contas de teste deste aparelho?')) return;
-      LS.removeItem(chaveDados()); LS.removeItem('dga:teste:contas'); return sair('Teste zerado.');
+      if (!confirm('Apagar todas as gratidões e o cadastro deste aparelho?')) return;
+      LS.removeItem(chaveDados()); LS.removeItem(K_CADASTRO); LS.removeItem(K_PENDENTE); LS.removeItem('dga:teste:contas');
+      LS.removeItem(K_SESSAO); sessao = null; estado = null; location.hash = '#/'; return telaEntrada('Teste zerado.');
     }
     if (a === 'apagar') {
       var g = achar(app.getAttribute('data-gid'));
@@ -803,7 +809,6 @@
     if (a === 'desfazer-passagem') return desfazerPassagem();
   });
   app.addEventListener('change', function (ev) { if (ev.target.id === 'importar') importar(ev.target); });
-  app.addEventListener('input', function (ev) { if (ev.target.id === 'codigo') ev.target.value = ev.target.value.replace(/\D/g, '').slice(0, 6); });
 
   // no bolso: deslizar o dedo e as setas do teclado
   var toque = null;
@@ -828,5 +833,5 @@
   }
 
   rota();
-  conferirPasse();
+  enviarCadastroPendente();
 })();

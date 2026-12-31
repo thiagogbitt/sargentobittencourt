@@ -170,3 +170,25 @@ body.sem-abas #aviso{bottom:calc(20px + var(--seguro))}
 
 @media (max-width:360px){h1{font-size:26px}.frase-grande{font-size:24px}.abas a{font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#aviso{transition:none}}
+
+/* versão 2: explicação no topo, exemplos, WhatsApp */
+.explica{background:var(--bg2);border-left:3px solid var(--gold);border-radius:10px;padding:12px 14px;font-size:16px;line-height:1.5;margin:0 0 14px}
+.explica.curta{background:none;border:0;padding:0;color:var(--mut);font-size:15px;margin-top:-4px}
+.exemplos{margin:16px 0 0}
+.exemplos .rot{margin:0 0 8px}
+.exemplos details{background:var(--bg2);border-radius:12px;margin-bottom:6px}
+.exemplos summary{list-style:none;cursor:pointer;padding:13px 16px;font:500 16px/1.2 var(--txt);display:flex;justify-content:space-between}
+.exemplos summary::-webkit-details-marker{display:none}
+.exemplos summary::after{content:'+';color:var(--gold);font-size:20px;line-height:1}
+.exemplos details[open] summary::after{content:'\2212'}
+.exemplos details[open]{padding-bottom:8px}
+.exemplo{display:block;width:calc(100% - 16px);margin:0 8px 6px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);text-align:left;font-size:15.5px;line-height:1.4}
+.exemplo:active{border-color:var(--gold)}
+.exemplo .k{font-size:13px;display:block;margin-bottom:2px}
+.btn.whats{background:#25d366;color:#0b1a10}
+.btn.whats:active{background:#3be37a}
+.bolso-pdf p{font-size:15.5px}
+.folha{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.folha-caixa{background:var(--bg2);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + var(--seguro))}
+.folha-caixa h2{margin-top:0}

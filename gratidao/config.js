@@ -7,7 +7,7 @@
                 Quem se cadastrou até lá segue usando. Para abrir de novo, troque a data (ou ponha "" para nunca fechar).
    Aqui não há chave, senha nem token. Nunca coloque aqui a chave "secret" ou "service_role". */
 window.DIARIO_CONFIG = {
-  versaoTeste: true,
+  versaoTeste: false,
   cadastroAte: "2027-01-01T03:00:00Z",
   enviarCadastro: false,
   funcao: "https://oxukweitatdujktdkhwt.supabase.co/functions/v1/gratidao",

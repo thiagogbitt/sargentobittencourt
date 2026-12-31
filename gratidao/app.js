@@ -173,14 +173,98 @@
     window.scrollTo(0, 0);
   }
 
+  // ---------------- prazo das inscrições (config.js cadastroAte) ----------------
+  // Conferido pelo relógio do aparelho (não há servidor). Quem já tem cadastro neste aparelho segue usando para sempre.
+  // No computador, ?agora=AAAA-MM-DDTHH:MM:SSZ em localhost simula a data, para testar.
+  var simAgora = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && (/[?&]agora=([0-9TZ:.\-]+)/.exec(location.search) || [])[1];
+  function agoraMs() { var s = simAgora && Date.parse(simAgora); return s || Date.now(); }
+  function prazoMs() { var p = CFG.cadastroAte && Date.parse(CFG.cadastroAte); return p || null; }
+  function inscricoesAbertas() { var p = prazoMs(); return !p || agoraMs() < p; }
+  function diaDoPrazo() { // último minuto do prazo, no horário de Brasília (UTC-3, sem horário de verão)
+    var d = new Date(prazoMs() - 60e3 - 3 * 3600e3);
+    return { dia: pad(d.getUTCDate()) + '/' + pad(d.getUTCMonth() + 1), ano: d.getUTCFullYear(), hora: pad(d.getUTCHours()) + 'h' + pad(d.getUTCMinutes()) };
+  }
+  function linhaPrazo() {
+    if (!prazoMs()) return '';
+    var p = diaDoPrazo(), h = new Date(agoraMs() - 3 * 3600e3);
+    var hoje = pad(h.getUTCDate()) + '/' + pad(h.getUTCMonth() + 1) === p.dia && h.getUTCFullYear() === p.ano;
+    return '<p class="prazo">Inscrições abertas só até ' + (hoje ? 'hoje, ' : '') + p.dia + ', às ' + p.hora + '.</p>';
+  }
+  // quem usava a versão 1 tem a sessão e não tem o cadastro: o cadastro nasce da sessão, para não perder o acesso
+  if (sessao && !ler(K_CADASTRO)) gravar(K_CADASTRO, { nome: sessao.nome, email: sessao.email, whatsapp: '', aceite_em: sessao.aceite_em || new Date().toISOString(), origem: 'versao-1' });
+
+  function telaFechada(msg) {
+    moldura(false);
+    var p = diaDoPrazo();
+    app.innerHTML = '<div class="entrada"><img class="selo-app" src="icone.svg" alt="" width="72" height="72">' +
+      '<h1>Diário da Gratidão <span class="k">Antecipada</span></h1>' +
+      (msg ? '<p class="alerta">' + esc(msg) + '</p>' : '') +
+      '<p class="fechado">As inscrições do Diário da Gratidão Antecipada encerraram em ' + p.dia + '/' + p.ano + '. Ele foi um presente para quem participou do Desafio ' + p.ano + '.</p>' +
+      '<div class="btns"><a class="btn whats" href="https://wa.me/' + esc(CFG.whatsappAjuda || '') + '" target="_blank" rel="noopener">Falar com o Sargento no WhatsApp</a></div>' +
+      '<h2>Já tenho o diário</h2><p class="peq mu">Trocou de celular? Traga a sua cópia de segurança (o arquivo .json que você salvou) e o seu diário volta, com o seu nome e as suas gratidões.</p>' +
+      '<div class="btns"><label class="btn sec arquivo">Trazer a minha cópia de segurança<input type="file" accept="application/json,.json" id="restaurar" hidden></label></div></div>';
+  }
+  // depois do prazo, quem já se cadastrou neste aparelho e saiu: volta com um toque, sem formulário
+  function telaVoltar(c) {
+    moldura(false);
+    app.innerHTML = '<div class="entrada"><img class="selo-app" src="icone.svg" alt="" width="72" height="72">' +
+      '<h1>Diário da Gratidão <span class="k">Antecipada</span></h1>' +
+      '<p>Este celular guarda o diário de <b>' + esc(c.nome) + '</b> (' + esc(c.email) + ').</p>' +
+      '<div class="btns"><button class="btn" data-a="voltar-diario">Abrir o meu diário</button></div></div>';
+  }
+  function lerCopia(texto) {
+    var c; try { c = JSON.parse(texto); } catch (e) { return null; }
+    if (!c || c.app !== 'diario-da-gratidao-antecipada' || !c.dados || !Array.isArray(c.dados.gratidoes)) return null;
+    var cad = c.cadastro || { nome: c.nome, email: c.email, whatsapp: '', aceite_em: null };
+    cad.email = String(cad.email || '').trim().toLowerCase(); cad.nome = String(cad.nome || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(cad.email) || cad.nome.length < 2) return null; // cópia sem cadastro não abre
+    c.cad = cad; return c;
+  }
+  function juntarCopia(c) { // junta as gratidões da cópia com as deste aparelho; nada daqui se perde
+    var novas = 0, trocadas = 0;
+    c.dados.gratidoes.forEach(function (x) {
+      if (!x || !x.id || typeof x.texto !== 'string') return;
+      delete x.trava;
+      var g = achar(x.id);
+      if (!g) { estado.gratidoes.push(x); novas++; }
+      else if ((x.editada || '') > (g.editada || '')) { estado.gratidoes[estado.gratidoes.indexOf(g)] = x; trocadas++; }
+    });
+    var rel = {}; estado.releituras.concat(c.dados.releituras || []).forEach(function (d) { rel[d] = 1; });
+    estado.releituras = Object.keys(rel).sort();
+    if (c.dados.anoAtual > estado.anoAtual) estado.anoAtual = c.dados.anoAtual;
+    if (c.dados.ultimaCopia && (!estado.ultimaCopia || c.dados.ultimaCopia > estado.ultimaCopia)) estado.ultimaCopia = c.dados.ultimaCopia;
+    salvar();
+    return { novas: novas, trocadas: trocadas };
+  }
+  function restaurar(input) {
+    var f = input.files && input.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var c = lerCopia(r.result); input.value = '';
+      if (!c) return telaFechada('Esse arquivo não é uma cópia de segurança do Diário da Gratidão com o seu cadastro.');
+      if (!confirm('Abrir o diário de ' + c.cad.nome + ' (' + c.cad.email + ') neste celular?')) return;
+      var cad = { nome: c.cad.nome, email: c.cad.email, whatsapp: String(c.cad.whatsapp || '').replace(/\D/g, ''), aceite_em: c.cad.aceite_em || c.exportado || new Date().toISOString(), origem: 'copia' };
+      gravar(K_CADASTRO, cad);
+      sessao = { email: cad.email, nome: cad.nome, aceite_em: cad.aceite_em, entrouEm: new Date().toISOString() };
+      gravar(K_SESSAO, sessao);
+      carregar();
+      var n = juntarCopia(c);
+      avisar('Seu diário voltou: ' + estado.gratidoes.length + (estado.gratidoes.length === 1 ? ' gratidão.' : ' gratidões.'));
+      location.hash = '#/'; rota();
+    };
+    r.readAsText(f);
+  }
+
   // ---------------- entrada (sem código: só a pessoa, no aparelho) ----------------
   function telaEntrada(msg) {
-    moldura(false);
     var ult = ler(K_CADASTRO) || {};
+    if (!inscricoesAbertas()) return ult.email && ult.nome ? telaVoltar(ult) : telaFechada();
+    moldura(false);
     app.innerHTML = '<div class="entrada"><img class="selo-app" src="icone.svg" alt="" width="72" height="72">' +
       '<h1>Diário da Gratidão <span class="k">Antecipada</span></h1>' +
       (msg ? '<p class="alerta">' + esc(msg) + '</p>' : '') +
       '<p>Escreva hoje o que você vai conquistar em ' + anoPadrao() + ', como se já tivesse acontecido. Releia toda semana. Marque cada vitória.</p>' +
+      linhaPrazo() +
       '<form id="f-entrada" novalidate>' +
       '<label class="rot" for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" maxlength="80" required placeholder="Como quer ser chamado" value="' + esc(ult.nome || '') + '">' +
       '<label class="rot" for="email">Seu e-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="voce@email.com" value="' + esc(ult.email || '') + '">' +
@@ -196,6 +280,7 @@
       : whats.length < 10 ? 'Confira o WhatsApp, com DDD.' : !f.querySelector('#aceite').checked ? 'Marque a linha "Uso pessoal e intransferível" para abrir o diário.' : '';
     if (erro) return avisar(erro);
     var ant = ler(K_CADASTRO), agora = new Date().toISOString();
+    if (!inscricoesAbertas() && !(ant && ant.email === email)) return telaFechada();
     var aceite = ant && ant.email === email && ant.aceite_em ? ant.aceite_em : agora;
     var origem = ''; try { origem = sessionStorage.getItem('dga:origem') || ''; } catch (e) {}
     gravar(K_CADASTRO, { nome: nome, email: email, whatsapp: whats, aceite_em: aceite, origem: origem });
@@ -214,6 +299,38 @@
     telaEntrada('Você saiu. Suas gratidões continuam guardadas neste celular e voltam quando você entrar com o mesmo e-mail.');
   }
 
+  // ---------------- pôr o app na tela do celular ----------------
+  function instalado() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function aparelho() {
+    var ua = navigator.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) return /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|Instagram|FBAN|FBAV|WhatsApp/i.test(ua) ? 'iphone-fora' : 'iphone';
+    return 'android';
+  }
+  function blocoInstalar(naConta) {
+    if (instalado()) return naConta ? '<h2>Na tela do celular</h2><p class="peq">O diário já está na tela do seu celular. Depois de aberto uma vez, ele funciona sem internet.</p>' : '';
+    var ap = aparelho(), ios = ap !== 'android';
+    var passoAndroid = '<div class="so" data-so="android"' + (ios ? ' hidden' : '') + '>' +
+      '<button class="btn" data-a="instalar" id="btn-instalar"' + (pedidoInstalar ? '' : ' hidden') + '>Instalar agora</button>' +
+      '<p class="peq mu so-tit">No Android, pelo Chrome:</p><ol class="passos">' +
+      '<li>Toque nos <b>três pontinhos</b>, no canto de cima.</li>' +
+      '<li>Toque em <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</li>' +
+      '<li>Confirme. O ícone do Diário aparece na tela do celular.</li></ol>' +
+      '<button class="link" data-a="ver-so" data-v="iphone">Ver o passo do iPhone</button></div>';
+    var passoIphone = '<div class="so" data-so="iphone"' + (ios ? '' : ' hidden') + '>' +
+      (ap === 'iphone-fora' ? '<p class="alerta">Abra este link no <b>Safari</b>. No iPhone, só o Safari põe o app na tela de início. Copie o endereço e cole no Safari.</p>' : '') +
+      '<p class="peq mu so-tit">No iPhone, pelo Safari:</p><ol class="passos">' +
+      '<li>Toque em <b>Compartilhar</b>, o quadrado com a seta para cima, embaixo da tela.</li>' +
+      '<li>Role e toque em <b>"Adicionar à Tela de Início"</b>.</li>' +
+      '<li>Toque em <b>Adicionar</b>. O ícone do Diário aparece na tela do celular.</li></ol>' +
+      '<button class="link" data-a="ver-so" data-v="android">Ver o passo do Android</button></div>';
+    return '<div class="cartao instalar" id="bloco-instalar"><h2>Coloque o Diário na tela do seu celular</h2>' +
+      '<p class="peq">Assim ele abre com um toque, como um aplicativo, e funciona sem internet.</p>' +
+      passoAndroid + passoIphone + '</div>';
+  }
+
   // ---------------- telas ----------------
   function telaBoasVindas() {
     pintar('<div class="boas-vindas"><h1>Bem-vindo, <span class="k">' + esc(primeiroNome(sessao.nome)) + '</span>.</h1>' +
@@ -225,7 +342,7 @@
       '<li><b>Marque cada vitória.</b> No fim do ano, o que ficou para trás vai com você para o ano seguinte.</li>' +
       '</ol>' +
       '<p class="cartao peq">Suas gratidões ficam só neste celular. Nem o Sargento lê. Faça uma cópia de segurança de vez em quando (em Conta).</p>' +
-      '<div class="btns"><a class="btn" href="#/nova">Escrever minha primeira gratidão</a></div></div>', false);
+      '<div class="btns"><a class="btn" href="#/nova">Escrever minha primeira gratidão</a></div>' + blocoInstalar(false) + '</div>', false);
   }
 
   function telaDiario() {
@@ -476,12 +593,7 @@
       '<label class="btn sec arquivo">Trazer uma cópia para este celular<input type="file" accept="application/json,.json" id="importar" hidden></label></div>' +
       '<h2>Meu diário em PDF</h2><p class="mu">A lista de ' + estado.anoAtual + ' com o seu nome, para imprimir ou deixar no celular.</p>' +
       '<div class="btns"><button class="btn whats" data-a="whats-pdf">Enviar o PDF pelo WhatsApp</button><button class="btn sec" data-a="pdf">Baixar o PDF</button></div>' +
-      '<h2>Pôr na tela do celular</h2>' +
-      (pedidoInstalar ? '<div class="btns"><button class="btn sec" data-a="instalar">Instalar o app</button></div>' : '') +
-      '<p class="peq">' + (/iphone|ipad/i.test(navigator.userAgent)
-        ? 'No iPhone: abra no Safari, toque em Compartilhar (o quadrado com a seta) e em "Adicionar à Tela de Início".'
-        : 'No Android: no Chrome, toque nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".') +
-      ' Depois de aberto uma vez, o diário funciona sem internet.</p>' +
+      blocoInstalar(true) +
       '<h2>Como funciona</h2><p class="peq">Escreva como se já tivesse acontecido. Releia toda semana na Gratidão do bolso, devagar, sentindo como se já tivesse acontecido. Quando acontecer, marque e conte como foi. No fim do ano, em Meu ano, leve para o ano seguinte o que ficou para trás.</p>' +
       '<div class="btns"><button class="btn sec" data-a="sair">Sair deste aparelho</button></div>' +
       '<p class="peq mu">Ao sair, suas gratidões continuam guardadas neste celular e voltam quando você entrar de novo com o mesmo e-mail.</p>' +
@@ -504,7 +616,10 @@
     var dados = JSON.parse(JSON.stringify(estado));
     dados.gratidoes.forEach(function (g) { delete g.trava; });
     delete dados.missaoSemana;
-    var copia = { app: 'diario-da-gratidao-antecipada', versao: 2, email: sessao.email, nome: sessao.nome, exportado: new Date().toISOString(), dados: dados };
+    var cad = ler(K_CADASTRO) || {};
+    var copia = { app: 'diario-da-gratidao-antecipada', versao: 3, email: sessao.email, nome: sessao.nome, exportado: new Date().toISOString(),
+      cadastro: { nome: sessao.nome, email: sessao.email, whatsapp: cad.email === sessao.email ? cad.whatsapp || '' : '', aceite_em: sessao.aceite_em || cad.aceite_em || null },
+      dados: dados };
     baixar(new Blob([JSON.stringify(copia, null, 1)], { type: 'application/json' }), nomeArquivo('json'));
     estado.ultimaCopia = new Date().toISOString(); estado.copiaAdiada = null;
     gravar(chaveDados(), estado);
@@ -515,30 +630,12 @@
     var f = input.files && input.files[0]; if (!f) return;
     var r = new FileReader();
     r.onload = function () {
-      var c;
-      try { c = JSON.parse(r.result); } catch (e) { c = null; }
-      if (!c || c.app !== 'diario-da-gratidao-antecipada' || !c.dados || !Array.isArray(c.dados.gratidoes)) {
-        input.value = ''; return avisar('Esse arquivo não é uma cópia do Diário da Gratidão.');
-      }
-      if (String(c.email).toLowerCase() !== sessao.email) {
-        input.value = ''; return alert('Esta cópia é de outra conta (' + c.email + '). O diário é pessoal: entre com o e-mail dono da cópia.');
-      }
-      var novas = 0, trocadas = 0;
-      c.dados.gratidoes.forEach(function (x) {
-        if (!x || !x.id || typeof x.texto !== 'string') return;
-        delete x.trava;
-        var g = achar(x.id);
-        if (!g) { estado.gratidoes.push(x); novas++; }
-        else if ((x.editada || '') > (g.editada || '')) { estado.gratidoes[estado.gratidoes.indexOf(g)] = x; trocadas++; }
-      });
-      if (!confirm('Trazer a cópia de ' + dataBR(c.exportado) + '? ' + novas + ' gratidão(ões) nova(s) e ' + trocadas + ' mais recente(s) que as deste celular. Nada daqui se perde.')) {
-        carregar(); input.value = ''; return;
-      }
-      var rel = {}; estado.releituras.concat(c.dados.releituras || []).forEach(function (d) { rel[d] = 1; });
-      estado.releituras = Object.keys(rel).sort();
-      if (c.dados.anoAtual > estado.anoAtual) estado.anoAtual = c.dados.anoAtual;
-      salvar(); input.value = '';
-      avisar('Cópia trazida para este celular.');
+      var c = lerCopia(r.result); input.value = '';
+      if (!c) return avisar('Esse arquivo não é uma cópia do Diário da Gratidão.');
+      if (c.cad.email !== sessao.email) return alert('Esta cópia é de outra conta (' + c.cad.email + '). O diário é pessoal: entre com o e-mail dono da cópia.');
+      if (!confirm('Trazer a cópia de ' + dataBR(c.exportado) + ' para este celular? Nada daqui se perde.')) return;
+      var n = juntarCopia(c);
+      avisar('Cópia trazida: ' + n.novas + ' nova(s) e ' + n.trocadas + ' atualizada(s).');
       location.hash = '#/'; rota();
     };
     r.readAsText(f);
@@ -749,6 +846,11 @@
     var b = ev.target.closest('[data-a]'); if (!b) return;
     var a = b.getAttribute('data-a');
     if (a === 'atalho') return aplicarAtalho(b.getAttribute('data-v'));
+    if (a === 'voltar-diario') {
+      var c = ler(K_CADASTRO); if (!c) return telaEntrada();
+      sessao = { email: c.email, nome: c.nome, aceite_em: c.aceite_em, entrouEm: new Date().toISOString() };
+      gravar(K_SESSAO, sessao); carregar(); location.hash = '#/'; return rota();
+    }
     if (a === 'exportar') return exportar();
     if (a === 'adiar-copia') { estado.copiaAdiada = new Date().toISOString(); gravar(chaveDados(), estado); return rota(); }
     if (a === 'pdf') {
@@ -759,7 +861,15 @@
     if (a === 'whats-pdf') return enviarPdfWhats();
     if (a === 'fechar-ajuda') { var aj = document.getElementById('ajuda-whats'); if (aj) aj.remove(); return; }
     if (a === 'exemplo') return usarExemplo(b.getAttribute('data-v'));
-    if (a === 'instalar' && pedidoInstalar) { pedidoInstalar.prompt(); pedidoInstalar = null; return; }
+    if (a === 'instalar' && pedidoInstalar) {
+      pedidoInstalar.prompt();
+      pedidoInstalar.userChoice.then(function (r) { if (r && r.outcome === 'accepted') avisar('Pronto. O Diário está na tela do seu celular.'); }, function () {});
+      pedidoInstalar = null; b.hidden = true; return;
+    }
+    if (a === 'ver-so') {
+      Array.prototype.forEach.call(app.querySelectorAll('.so'), function (x) { x.hidden = x.getAttribute('data-so') !== b.getAttribute('data-v'); });
+      return;
+    }
     if (a === 'sair') { if (confirm('Sair deste aparelho? Suas gratidões continuam guardadas aqui.')) sair(); return; }
     if (a === 'zerar') {
       if (!confirm('Apagar todas as gratidões e o cadastro deste aparelho?')) return;
@@ -784,7 +894,7 @@
     if (a === 'levar-nada') { if (confirm('Começar o diário de ' + (estado.anoAtual + 1) + '?')) levar([]); return; }
     if (a === 'desfazer-passagem') return desfazerPassagem();
   });
-  app.addEventListener('change', function (ev) { if (ev.target.id === 'importar') importar(ev.target); });
+  app.addEventListener('change', function (ev) { if (ev.target.id === 'importar') importar(ev.target); if (ev.target.id === 'restaurar') restaurar(ev.target); });
 
   // no bolso: deslizar o dedo e as setas do teclado
   var toque = null;
@@ -801,7 +911,11 @@
   });
 
   window.addEventListener('hashchange', rota);
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); pedidoInstalar = e; });
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); pedidoInstalar = e;
+    var bt = document.getElementById('btn-instalar'); if (bt) bt.hidden = false;
+  });
+  window.addEventListener('appinstalled', function () { var bl = document.getElementById('bloco-instalar'); if (bl) bl.remove(); pedidoInstalar = null; });
   window.addEventListener('storage', function (e) { if (e.key === K_SESSAO && !e.newValue && sessao) sair(); });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {

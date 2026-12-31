@@ -205,3 +205,12 @@ body.sem-abas #aviso{bottom:calc(20px + var(--seguro))}
 .caminho textarea{font-size:16px;min-height:48px}
 .bolso-caminho{margin:0;font-size:15px;color:var(--mut);line-height:1.45}
 body.modo-bolso #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
+/* versão 4: prazo das inscrições */
+.prazo{background:#2d2416;border:1px solid #5a4620;color:#f0d9a0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:600}
+.fechado{font-size:18px;line-height:1.5}
+/* passo a passo de instalar */
+.instalar{margin-top:18px;border:1px solid var(--line)}
+.instalar h2{margin-top:0;font-size:20px}
+.instalar .btn{margin:6px 0 4px}
+.so-tit{margin:12px 0 4px}
+.instalar .passos{margin-bottom:8px}

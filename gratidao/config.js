@@ -9,7 +9,7 @@
 window.DIARIO_CONFIG = {
   versaoTeste: false,
   cadastroAte: "2027-01-01T03:00:00Z",
-  enviarCadastro: false,
+  enviarCadastro: true,
   funcao: "https://oxukweitatdujktdkhwt.supabase.co/functions/v1/gratidao",
   whatsappAjuda: "5569981279266"
 };

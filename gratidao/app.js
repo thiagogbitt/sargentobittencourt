@@ -8,10 +8,10 @@
 
   var CFG = window.DIARIO_CONFIG || { versaoTeste: true, enviarCadastro: false };
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]simular=1/.test(location.search)) {
-    CFG = { versaoTeste: true, simular: true, enviarCadastro: true, funcao: location.origin + '/functions/v1/gratidao', whatsappAjuda: CFG.whatsappAjuda };
+    CFG = { versaoTeste: true, simular: true, enviarCadastro: true, funcao: location.origin + '/functions/v1/gratidao', whatsappAjuda: CFG.whatsappAjuda, cadastroAte: CFG.cadastroAte };
   }
   var LS = window.localStorage;
-  var K_SESSAO = 'dga:sessao', K_CADASTRO = 'dga:cadastro', K_PENDENTE = 'dga:cadastro-pendente';
+  var K_SESSAO = 'dga:sessao', K_CADASTRO = 'dga:cadastro', K_PENDENTE = 'dga:cadastro-pendente', K_ENVIADO = 'dga:cadastro-enviado';
   var PREFIXO = 'Meu Deus, eu te agradeço por ';
   var ATALHOS = ['ter conquistado', 'estar 100% curado de', 'ter passado em', 'ter quitado', 'ter comprado', 'ter alcançado',
     'ter restaurado', 'ter vencido', 'ter aprendido', 'ter recebido', 'estar recebendo', 'ter realizado', 'estar fazendo', 'ter sido reconhecido'];
@@ -182,11 +182,25 @@
   // ---------------- cadastro (lead) ----------------
   // O cadastro fica neste aparelho. Com enviarCadastro:true no config.js, também vai para a função "gratidao" (lead).
   // Se não houver internet, fica marcado como pendente e vai na próxima vez que o app abrir com conexão.
+  // Quem se cadastrou com o envio desligado (ou numa versão antiga, ou trouxe a cópia) manda o cadastro uma vez só:
+  // "dga:cadastro-enviado" guarda o e-mail que já foi. Se falhar (sem internet, servidor fora), tenta de novo depois.
+  var enviando = false;
+  function garantirPendente() {
+    var c = ler(K_CADASTRO);
+    if (!c || !c.email || !c.nome || ler(K_ENVIADO) === c.email || ler(K_PENDENTE)) return;
+    gravar(K_PENDENTE, { acao: 'cadastro', nome: c.nome, email: c.email, whatsapp: c.whatsapp || '', aceite: true, aceite_em: c.aceite_em || null, origem: c.origem || 'reenvio' });
+  }
   function enviarCadastroPendente() {
-    if (!CFG.enviarCadastro || !CFG.funcao) return;
+    if (!CFG.enviarCadastro || !CFG.funcao || enviando) return;
+    garantirPendente();
     var c = ler(K_PENDENTE); if (!c) return;
+    if (ler(K_ENVIADO) === c.email) { LS.removeItem(K_PENDENTE); return; }
+    enviando = true;
     fetch(CFG.funcao, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) })
-      .then(function (r) { if (r.ok || r.status === 400) LS.removeItem(K_PENDENTE); }, function () {});
+      .then(function (r) {
+        if (r.ok || r.status === 400) { LS.removeItem(K_PENDENTE); gravar(K_ENVIADO, c.email); } // 400: dado que o servidor não aceita; não insiste
+      }, function () {})
+      .then(function () { enviando = false; });
   }
 
   // ---------------- moldura ----------------
@@ -277,6 +291,7 @@
       if (!confirm('Abrir o diário de ' + c.cad.nome + ' (' + c.cad.email + ') neste celular?')) return;
       var cad = { nome: c.cad.nome, email: c.cad.email, whatsapp: String(c.cad.whatsapp || '').replace(/\D/g, ''), aceite_em: c.cad.aceite_em || c.exportado || new Date().toISOString(), origem: 'copia' };
       gravar(K_CADASTRO, cad);
+      enviarCadastroPendente();
       sessao = { email: cad.email, nome: cad.nome, aceite_em: cad.aceite_em, entrouEm: new Date().toISOString() };
       gravar(K_SESSAO, sessao);
       carregar();
@@ -301,6 +316,7 @@
       '<label class="rot" for="nome">Seu nome</label><input id="nome" name="nome" autocomplete="name" maxlength="80" required placeholder="Como quer ser chamado" value="' + esc(ult.nome || '') + '">' +
       '<label class="rot" for="email">Seu e-mail</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="voce@email.com" value="' + esc(ult.email || '') + '">' +
       '<label class="rot" for="whats">WhatsApp, com DDD</label><input id="whats" name="whats" type="tel" inputmode="tel" autocomplete="tel" required placeholder="(69) 99999-9999" value="' + esc(ult.whatsapp || '') + '">' +
+      '<p class="peq mu contato">Seu nome, e-mail e WhatsApp ficam com o Sargento Bittencourt para contato. Suas gratidões ficam só no seu celular.</p>' +
       '<label class="aceite"><input type="checkbox" id="aceite"' + (ult.aceite_em ? ' checked' : '') + '> <span><b>Uso pessoal e intransferível.</b> Este diário é só meu. Não passo o acesso para ninguém.</span></label>' +
       '<button class="btn" type="submit">Abrir o meu diário</button></form>' +
       '<p class="peq mu">Suas gratidões ficam só neste celular. Nem o Sargento lê.</p>' +
@@ -1072,7 +1088,7 @@
     if (a === 'sair') { if (confirm('Sair deste aparelho? Suas gratidões continuam guardadas aqui.')) sair(); return; }
     if (a === 'zerar') {
       if (!confirm('Apagar todas as gratidões e o cadastro deste aparelho?')) return;
-      LS.removeItem(chaveDados()); LS.removeItem(K_CADASTRO); LS.removeItem(K_PENDENTE); LS.removeItem('dga:teste:contas');
+      LS.removeItem(chaveDados()); LS.removeItem(K_CADASTRO); LS.removeItem(K_PENDENTE); LS.removeItem(K_ENVIADO); LS.removeItem('dga:teste:contas');
       LS.removeItem(K_SESSAO); sessao = null; estado = null; location.hash = '#/'; return telaEntrada('Teste zerado.');
     }
     if (a === 'apagar') {
@@ -1130,4 +1146,6 @@
 
   rota();
   enviarCadastroPendente();
+  window.addEventListener('online', enviarCadastroPendente);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') enviarCadastroPendente(); });
 })();

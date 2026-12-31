@@ -19,7 +19,14 @@
   var EXEMPLOS = [
     ['Fé', [
       'ter lido a Bíblia inteira em {ano}',
-      'ter orado todos os dias com a minha família']],
+      'ter orado todos os dias com a minha família',
+      'ter feito o meu devocional todas as manhãs',
+      'ter sido batizado nas águas',
+      'ter jejuado uma vez por semana',
+      'ter levado uma pessoa a conhecer Jesus',
+      'ter decorado um versículo por semana',
+      'ter ido à igreja com toda a minha família',
+      'ter vivido o ano em paz, confiando em Deus em tudo']],
     ['Saúde e cura', [
       'estar 100% curado da ansiedade',
       'estar 100% curado da dor nas costas',
@@ -37,6 +44,14 @@
     ['Trabalho e negócio', [
       'ter dobrado o faturamento da minha empresa',
       'ter sido promovido no trabalho']],
+    ['Oportunidades', [
+      'ter recebido uma proposta de emprego melhor do que eu imaginava',
+      'ter conhecido as pessoas certas que abriram portas para mim',
+      'ter fechado o maior contrato da minha vida',
+      'ter recebido um convite que mudou a minha carreira',
+      'ter sido chamado para falar num palco',
+      'ter aproveitado cada porta que Deus abriu',
+      'ter conquistado o meu primeiro cliente fora do país']],
     ['Estudos e provas', [
       'ter passado no concurso da PM',
       'ter passado no vestibular de Medicina',
@@ -47,7 +62,16 @@
     ['Hábitos e corpo', [
       'ter perdido 10 quilos',
       'ter corrido a minha primeira meia maratona',
-      'ter largado o cigarro de vez']],
+      'ter largado o cigarro de vez',
+      'ter acordado às 5h todos os dias',
+      'ter treinado 4 vezes por semana o ano inteiro',
+      'ter caminhado 30 minutos todos os dias',
+      'ter bebido 2 litros de água todos os dias',
+      'ter dormido 7 horas por noite',
+      'ter lido 12 livros em {ano}',
+      'ter largado o refrigerante',
+      'ter largado a bebida alcoólica',
+      'ter ficado menos de 1 hora por dia nas redes sociais']],
     ['Viagem', [
       'ter viajado com a minha família para a praia',
       'ter conhecido Israel']],
@@ -87,12 +111,13 @@
     });
   }
   function pad(n) { return String(n).padStart(2, '0'); }
-  function hojeISO() { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function agora() { return new Date(agoraMs()); }
+  function hojeISO() { var d = agora(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function soData(iso) { var p = String(iso).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
   function diasDesde(iso) {
     if (!iso) return null;
     var d = iso.length > 10 ? new Date(iso) : soData(iso);
-    var a = new Date(); a.setHours(0, 0, 0, 0); d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var a = agora(); a.setHours(0, 0, 0, 0); d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
     return Math.round((a - d) / 864e5);
   }
   function quando(iso) {
@@ -121,7 +146,7 @@
 
   // ---------------- estado (no aparelho) ----------------
   function chaveDados() { return 'dga:dados:' + sessao.email; }
-  function anoPadrao() { var d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }
+  function anoPadrao() { var d = agora(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); }
   function carregar() {
     estado = ler(chaveDados());
     if (!estado || !Array.isArray(estado.gratidoes)) {
@@ -132,9 +157,16 @@
   function achar(id) { for (var i = 0; i < estado.gratidoes.length; i++) if (estado.gratidoes[i].id === id) return estado.gratidoes[i]; return null; }
   function doAno(ano) { return estado.gratidoes.filter(function (g) { return g.ano === ano; }); }
   function abertas(ano) { return doAno(ano || estado.anoAtual).filter(function (g) { return !g.conquistada && !g.levadaPara; }); }
+  // mês da conquista: "AAAA-MM". As conquistas antigas só têm a data: o mês sai dela, e a data fica guardada.
+  var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  var MESES_C = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+  function mesDe(c) { return c && (c.mes || String(c.data || '').slice(0, 7)) || ''; }
+  function nomeMes(ym) { var p = String(ym).split('-'); return MESES[+p[1] - 1] ? MESES[+p[1] - 1] + ' de ' + p[0] : ''; }
+  function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function ordemConquista(g) { return mesDe(g.conquistada) + '|' + (g.conquistada.data || ''); }
   function conquistadas(ano) {
     return estado.gratidoes.filter(function (g) { return g.conquistada && (!ano || g.ano === ano); })
-      .sort(function (a, b) { return a.conquistada.data < b.conquistada.data ? -1 : 1; });
+      .sort(function (a, b) { return ordemConquista(a) < ordemConquista(b) ? -1 : 1; });
   }
   function ultimaReleitura() { return estado.releituras.length ? estado.releituras[estado.releituras.length - 1] : null; }
   function precisaCopia() {
@@ -331,6 +363,117 @@
       passoAndroid + passoIphone + '</div>';
   }
 
+  // ---------------- lembrete semanal pelo calendário do celular ----------------
+  // Sem servidor não há notificação do próprio app. O lembrete vira um evento semanal no calendário do celular,
+  // que toca mesmo com o app fechado. Hora "flutuante" (sem fuso): toca às 20h onde a pessoa estiver (Rondônia, Brasília...).
+  var K_LEMBRETE = 'dga:lembrete', trocandoLembrete = false;
+  var DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+  var BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  var LINK_APP = 'https://sargentobittencourt.com.br/gratidao/';
+  var TITULO_LEM = 'Gratidão do bolso 🙏', TEXTO_LEM = 'Abra o seu Diário e leia devagar, sentindo como se já tivesse acontecido.';
+  function textoLembrete(l) {
+    var hh = l.hora.split(':');
+    return (l.dia === 0 || l.dia === 6 ? 'todo ' : 'toda ') + DIAS[l.dia] + ' às ' + (+hh[0]) + 'h' + (hh[1] !== '00' ? hh[1] : '');
+  }
+  function lembreteDoForm() {
+    var d = document.getElementById('lem-dia'), t = document.getElementById('lem-hora');
+    var hora = t && /^\d{2}:\d{2}$/.test(t.value) ? t.value : '20:00';
+    return { dia: d ? +d.value : 0, hora: hora, criado: new Date().toISOString() };
+  }
+  function primeiroDia(l) { // a próxima data com aquele dia da semana (hoje, se a hora ainda não passou)
+    var d = agora(), hh = l.hora.split(':');
+    var alvo = new Date(d.getFullYear(), d.getMonth(), d.getDate(), +hh[0], +hh[1]);
+    var soma = (l.dia - alvo.getDay() + 7) % 7;
+    if (soma === 0 && alvo < d) soma = 7;
+    alvo.setDate(alvo.getDate() + soma);
+    return alvo;
+  }
+  function carimbo(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; }
+  function textoIcs(t) { return t.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n'); }
+  function dobrar(linha) { // RFC 5545: no máximo 75 bytes por linha; a continuação começa com um espaço
+    var out = [], atual = '', bytes = 0, enc = new TextEncoder();
+    Array.from(linha).forEach(function (ch) {
+      var n = enc.encode(ch).length;
+      if (bytes + n > 75) { out.push(atual); atual = ' '; bytes = 1; }
+      atual += ch; bytes += n;
+    });
+    out.push(atual);
+    return out.join('\r\n');
+  }
+  function montarIcs(l) {
+    var ini = primeiroDia(l), fim = new Date(ini.getTime() + 10 * 60e3), z = new Date();
+    var stamp = z.getUTCFullYear() + pad(z.getUTCMonth() + 1) + pad(z.getUTCDate()) + 'T' + pad(z.getUTCHours()) + pad(z.getUTCMinutes()) + pad(z.getUTCSeconds()) + 'Z';
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sargento Bittencourt//Diario da Gratidao Antecipada//PT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      'UID:lembrete-' + novoId() + '@sargentobittencourt.com.br',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + carimbo(ini),
+      'DTEND:' + carimbo(fim),
+      'RRULE:FREQ=WEEKLY;BYDAY=' + BYDAY[l.dia],
+      'SUMMARY:' + textoIcs(TITULO_LEM),
+      'DESCRIPTION:' + textoIcs(TEXTO_LEM + '\n' + LINK_APP),
+      'URL:' + LINK_APP,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + textoIcs(TITULO_LEM), 'TRIGGER:PT0M', 'END:VALARM',
+      'END:VEVENT', 'END:VCALENDAR'].map(dobrar).join('\r\n') + '\r\n';
+  }
+  function guardarLembrete(l) {
+    var antes = ler(K_LEMBRETE);
+    gravar(K_LEMBRETE, l); trocandoLembrete = false;
+    return antes;
+  }
+  function depoisDoLembrete(antes) {
+    rota();
+    if (antes) setTimeout(function () { alert('Lembrete novo criado. Apague o lembrete antigo ("' + TITULO_LEM + '", ' + textoLembrete(antes) + ') no calendário do celular, para não tocar duas vezes.'); }, 600);
+  }
+  function lembreteIcs() {
+    var l = lembreteDoForm(), blob = new Blob([montarIcs(l)], { type: 'text/calendar;charset=utf-8' });
+    var antes = guardarLembrete(l);
+    if (aparelho() === 'iphone') location.href = URL.createObjectURL(blob); // no Safari abre "Adicionar ao Calendário"
+    else baixar(blob, 'lembrete-gratidao-do-bolso.ics');
+    depoisDoLembrete(antes);
+  }
+  function lembreteGoogle() { // no Android, o Google Agenda abre com o evento pronto, repetindo toda semana
+    var l = lembreteDoForm(), ini = primeiroDia(l), fim = new Date(ini.getTime() + 10 * 60e3);
+    var url = 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(TITULO_LEM) +
+      '&details=' + encodeURIComponent(TEXTO_LEM + '\n' + LINK_APP) +
+      '&dates=' + carimbo(ini) + '/' + carimbo(fim) +
+      '&recur=' + encodeURIComponent('RRULE:FREQ=WEEKLY;BYDAY=' + BYDAY[l.dia]);
+    var antes = guardarLembrete(l);
+    window.open(url, '_blank', 'noopener');
+    depoisDoLembrete(antes);
+  }
+  function blocoLembrete() {
+    var l = ler(K_LEMBRETE), ap = aparelho(), ios = ap !== 'android';
+    var h = '<div class="cartao lembrete" id="bloco-lembrete"><h2>Meu lembrete da gratidão do bolso</h2>';
+    if (l && !trocandoLembrete) {
+      return h + '<p class="lem-ok">⏰ Lembrete: ' + esc(textoLembrete(l)) + '</p>' +
+        '<p class="peq mu">Está no calendário do seu celular. Ele avisa mesmo com o app fechado.</p>' +
+        '<button class="link" data-a="lembrete-trocar">Trocar o dia ou a hora</button></div>';
+    }
+    var dia = l ? l.dia : 0, hora = l ? l.hora : '20:00';
+    h += '<p class="peq">Escolha um dia da semana para reler. O calendário do seu celular avisa, mesmo com o app fechado.</p>' +
+      '<div class="lem-campos"><label><span class="rot">Dia</span><select id="lem-dia">' +
+      DIAS.map(function (d, i) { return '<option value="' + i + '"' + (i === dia ? ' selected' : '') + '>' + maiuscula(d) + '</option>'; }).join('') + '</select></label>' +
+      '<label><span class="rot">Hora</span><input id="lem-hora" type="time" value="' + esc(hora) + '"></label></div>';
+    if (l) h += '<p class="alerta peq">Depois de criar o novo, apague o antigo no calendário, para não tocar duas vezes.</p>';
+    h += '<div class="so" data-so="android"' + (ios ? ' hidden' : '') + '>' +
+      '<button class="btn" data-a="lembrete-google">Pôr o lembrete no meu celular</button>' +
+      '<ol class="passos"><li>Toque no botão. O Google Agenda abre com o lembrete pronto.</li>' +
+      '<li>Confira o dia e a hora e toque em <b>Salvar</b>.</li>' +
+      '<li>Pronto. Toda semana o celular avisa.</li></ol>' +
+      '<button class="link" data-a="lembrete-ics">Não usa o Google Agenda? Baixe o arquivo do calendário</button>' +
+      '<button class="link" data-a="ver-so" data-v="iphone">Ver o passo do iPhone</button></div>' +
+      '<div class="so" data-so="iphone"' + (ios ? '' : ' hidden') + '>' +
+      (ap === 'iphone-fora' ? '<p class="alerta">Abra este link no <b>Safari</b> para o lembrete ir direto para o Calendário.</p>' : '') +
+      '<button class="btn" data-a="lembrete-ics">Pôr o lembrete no meu celular</button>' +
+      '<ol class="passos"><li>Toque no botão. O iPhone mostra o lembrete.</li>' +
+      '<li>Toque em <b>Adicionar ao Calendário</b> (ou <b>Adicionar Tudo</b>).</li>' +
+      '<li>Pronto. Toda semana o celular avisa.</li></ol>' +
+      '<button class="link" data-a="ver-so" data-v="android">Ver o passo do Android</button></div>';
+    return h + '</div>';
+  }
+
   // ---------------- telas ----------------
   function telaBoasVindas() {
     pintar('<div class="boas-vindas"><h1>Bem-vindo, <span class="k">' + esc(primeiroNome(sessao.nome)) + '</span>.</h1>' +
@@ -342,13 +485,17 @@
       '<li><b>Marque cada vitória.</b> No fim do ano, o que ficou para trás vai com você para o ano seguinte.</li>' +
       '</ol>' +
       '<p class="cartao peq">Suas gratidões ficam só neste celular. Nem o Sargento lê. Faça uma cópia de segurança de vez em quando (em Conta).</p>' +
-      '<div class="btns"><a class="btn" href="#/nova">Escrever minha primeira gratidão</a></div>' + blocoInstalar(false) + '</div>', false);
+      '<div class="btns"><a class="btn" href="#/nova">Escrever minha primeira gratidão</a></div>' + blocoInstalar(false) + blocoLembrete() + '</div>', false);
   }
 
   function telaDiario() {
     var ano = estado.anoAtual, lista = abertas(ano), feitas = conquistadas(ano);
     var h = '<h1>Minhas gratidões de <span class="k">' + ano + '</span></h1>' +
       '<p class="explica curta">O que você vai conquistar em ' + ano + ', escrito como se já tivesse acontecido.</p>';
+    if (fimDoAno()) {
+      h += '<div class="cartao virada"><p><b>' + ano + ' está terminando.</b> Veja o que Deus fez, leve o que ficou para trás e comece ' + (ano + 1) + '.</p>' +
+        '<a class="btn" href="#/virada">Começar ' + (ano + 1) + '</a></div>';
+    }
     if (precisaCopia()) {
       h += '<div class="cartao aviso-copia"><p><b>Faça uma cópia de segurança.</b> Suas gratidões moram só neste celular. Se ele quebrar ou for trocado, a cópia traz tudo de volta.</p>' +
         '<div class="lado"><button class="btn peq-btn" data-a="exportar">Fazer cópia agora</button><button class="btn sec peq-btn" data-a="adiar-copia">Depois</button></div></div>';
@@ -358,7 +505,8 @@
       h += '<a class="cartao bolso-chamada' + (n === null || n >= 7 ? ' vencida' : '') + '" href="#/bolso">' +
         '<span class="rot">Gratidão do bolso</span>' +
         '<b>' + (ult ? 'Última releitura ' + quando(ult) : 'Você ainda não releu') + '</b>' +
-        '<span class="peq mu">' + (n === null || n >= 7 ? 'Hora de reler, com calma, uma por uma.' : 'Releia toda semana.') + '</span>' +
+        '<span class="peq' + (n !== null && n > 7 ? ' gentil' : ' mu') + '">' + (n !== null && n > 7 ? 'Faz ' + n + ' dias que você não relê. Que tal agora? Leva poucos minutos, com calma, uma por uma.'
+          : n === null || n >= 7 ? 'Hora de reler, com calma, uma por uma.' : 'Releia toda semana.') + '</span>' +
         '<span class="btn">Reler agora</span></a>';
     }
     if (!lista.length && !feitas.length) {
@@ -375,10 +523,11 @@
     h += '<div class="btns"><a class="btn" href="#/nova">Escrever uma gratidão</a></div>';
     if (estado.gratidoes.length) h += blocoWhats();
     if (feitas.length) h += '<a class="link-vitorias" href="#/vitorias">✅ ' + feitas.length + (feitas.length === 1 ? ' conquistada' : ' conquistadas') + ' em ' + ano + ' · ver a parede das vitórias</a>';
+    if (anosDoDiario().length > 1) h += '<a class="link-vitorias" href="#/ano/' + (ano - 1) + '">Ver os meus anos anteriores</a>';
     pintar(h, true, 'diario');
   }
 
-  function telaEditor(g) {
+  function telaEditor(g, virada) {
     var nova = !g;
     var texto = g ? g.texto : PREFIXO;
     var h = '<a class="voltar" href="#/">‹ Voltar</a><h1>Minhas gratidões de ' + estado.anoAtual + '</h1>' +
@@ -386,8 +535,14 @@
       '<p>Feche os olhos e crie na sua imaginação: o que você vê, o que você conquistou, o que você ouviu das pessoas. Sinta a alegria de já ter vivido isso.</p>' +
       '<p>Lembre: o seu inconsciente não diferencia o que é real do que é imaginado. Quando você sente como real, ele passa a trabalhar para isso.</p>' +
       '<p class="versiculo">"Tudo o que pedirdes em oração, crede que o recebestes, e será assim convosco." <span>Marcos 11:24</span></p></div>';
+    if (virada) {
+      var up = estado.ultimaPassagem, n = up ? up.ids.length : 0;
+      h = h.replace('<div class="explica">', '<div class="cartao virada"><p><b>Bem-vindo a ' + estado.anoAtual + '!</b> ' +
+        (n ? (n === 1 ? 'Uma gratidão veio' : n + ' gratidões vieram') + ' com você de ' + (estado.anoAtual - 1) + ' e já ' + (n === 1 ? 'está' : 'estão') + ' na sua lista. ' : '') +
+        'Agora escreva as novas de ' + estado.anoAtual + '.</p></div><div class="explica">');
+    }
     if (g && g.conquistada) {
-      h += '<div class="cartao conquista"><span class="rot">✅ Conquistada em ' + dataBR(g.conquistada.data) + '</span>' +
+      h += '<div class="cartao conquista"><span class="rot">✅ Conquistada em ' + nomeMes(mesDe(g.conquistada)) + '</span>' +
         (g.conquistada.como ? '<p>' + esc(g.conquistada.como) + '</p>' : '') + '</div>';
     }
     h += '<form id="f-gratidao" novalidate>' +
@@ -419,7 +574,7 @@
     app.setAttribute('data-gid', g ? g.id : '');
   }
 
-  function anoEm(t) { return t.replace('{ano}', estado.anoAtual); }
+  function anoEm(t) { return t.replace(/\{ano\}/g, estado.anoAtual); }
   function usarExemplo(v) {
     var p = String(v).split('.'), e = EXEMPLOS[+p[0]] && EXEMPLOS[+p[0]][1][+p[1]]; if (!e) return;
     var t = document.getElementById('texto');
@@ -456,12 +611,27 @@
     location.hash = '#/';
   }
 
+  function gradeMeses(ano) {
+    var hoje = hojeISO(), anoHoje = +hoje.slice(0, 4), mesHoje = +hoje.slice(5, 7);
+    var marcado = ano === anoHoje ? mesHoje : 12;
+    return MESES_C.map(function (m, i) {
+      var n = i + 1, futuro = ano > anoHoje || (ano === anoHoje && n > mesHoje);
+      return '<label class="mes' + (futuro ? ' futuro' : '') + '"><input type="radio" name="mes" value="' + ano + '-' + pad(n) + '"' +
+        (n === marcado && !futuro ? ' checked' : '') + (futuro ? ' disabled' : '') + '><span>' + m + '</span></label>';
+    }).join('');
+  }
   function telaConquistar(g) {
+    var anoHoje = +hojeISO().slice(0, 4), anos = [];
+    for (var a = Math.min(g.ano, anoHoje); a <= anoHoje; a++) anos.push(a);
     pintar('<a class="voltar" href="#/g/' + g.id + '">‹ Voltar</a><h1>✅ Conquistado</h1>' +
       '<blockquote class="citacao">' + frase(g.texto) + '</blockquote>' +
       '<form id="f-conquista" novalidate>' +
-      '<label class="rot" for="data">Quando aconteceu</label><input id="data" type="date" value="' + hojeISO() + '" max="' + hojeISO() + '" required>' +
-      '<label class="rot" for="como">Como aconteceu</label>' +
+      '<p class="rot">Em que mês aconteceu?</p>' +
+      (anos.length > 1 ? '<div class="anos">' + anos.map(function (x) {
+        return '<button type="button" class="chip' + (x === anoHoje ? ' ativa' : '') + '" data-a="ano-conq" data-v="' + x + '">' + x + '</button>';
+      }).join('') + '</div>' : '<p class="peq mu ano-conq">' + anoHoje + '</p>') +
+      '<div class="meses" id="grade-meses">' + gradeMeses(anoHoje) + '</div>' +
+      '<label class="rot" for="como">Como aconteceu (opcional)</label>' +
       '<textarea id="como" rows="4" maxlength="800" placeholder="Conte em poucas linhas. Daqui a um ano você vai querer lembrar."></textarea>' +
       '<button class="btn" type="submit">Pôr na parede das vitórias</button></form>', false);
     app.setAttribute('data-gid', g.id);
@@ -504,16 +674,19 @@
   }
 
   function telaVitorias() {
-    var todas = conquistadas(), anos = {};
-    todas.forEach(function (g) { (anos[g.ano] = anos[g.ano] || []).push(g); });
+    var todas = conquistadas(), meses = {};
+    todas.forEach(function (g) { var m = mesDe(g.conquistada); (meses[m] = meses[m] || []).push(g); });
     var h = '<h1>Parede das <span class="k">vitórias</span></h1>';
     if (!todas.length) {
       h += '<div class="vazio"><p>Sua parede está esperando a primeira vitória.</p><p class="mu">Quando uma gratidão virar realidade, abra ela e toque em "Já conquistei".</p></div>';
+    } else {
+      h += '<p class="mu">' + todas.length + (todas.length === 1 ? ' vitória' : ' vitórias') + '. Glória a Deus.</p>';
     }
-    Object.keys(anos).sort().reverse().forEach(function (a) {
-      h += '<h2 class="ano-tit">' + a + ' · ' + anos[a].length + (anos[a].length === 1 ? ' conquistada' : ' conquistadas') + '</h2><div class="parede">' +
-        anos[a].map(function (g) {
-          return '<a class="vitoria" href="#/g/' + g.id + '"><span class="data">✅ ' + dataBR(g.conquistada.data) + '</span>' +
+    Object.keys(meses).sort().reverse().forEach(function (m) {
+      var lista = meses[m].slice().reverse();
+      h += '<h2 class="ano-tit">' + maiuscula(nomeMes(m)) + ' · ' + lista.length + (lista.length === 1 ? ' conquista' : ' conquistas') + '</h2><div class="parede">' +
+        lista.map(function (g) {
+          return '<a class="vitoria" href="#/g/' + g.id + '"><span class="data">✅ ' + maiuscula(nomeMes(m)) + '</span>' +
             '<span class="vtxt">' + frase(g.texto) + '</span>' +
             (g.conquistada.como ? '<span class="como">' + esc(g.conquistada.como) + '</span>' : '') + '</a>';
         }).join('') + '</div>';
@@ -521,41 +694,66 @@
     pintar(h, true, 'vitorias');
   }
 
+  // a virada aparece a partir de dezembro do ano do diário (na versão de teste, sempre em Meu ano)
+  function fimDoAno() { return hojeISO() >= estado.anoAtual + '-12-01'; }
+  function anosDoDiario() {
+    var anos = {}; estado.gratidoes.forEach(function (g) { anos[g.ano] = 1; }); anos[estado.anoAtual] = 1;
+    return Object.keys(anos).map(Number).sort();
+  }
   function telaAno(anoPedido) {
-    var anoAtual = estado.anoAtual;
-    var anos = {}; estado.gratidoes.forEach(function (g) { anos[g.ano] = 1; }); anos[anoAtual] = 1;
-    var lista = Object.keys(anos).map(Number).sort();
-    var ano = anoPedido && anos[anoPedido] ? anoPedido : anoAtual;
-    var todas = doAno(ano), feitas = conquistadas(ano), pend = abertas(ano), levadas = todas.filter(function (g) { return g.levadaPara; });
+    var anoAtual = estado.anoAtual, lista = anosDoDiario();
+    var ano = anoPedido && lista.indexOf(anoPedido) >= 0 ? anoPedido : anoAtual;
+    var todas = doAno(ano), feitas = conquistadas(ano), levadas = todas.filter(function (g) { return g.levadaPara; });
     var h = '<h1>Meu ano em <span class="k">gratidão</span></h1>';
-    if (lista.length > 1) h += '<div class="anos">' + lista.map(function (a) { return '<a class="chip' + (a === ano ? ' ativa' : '') + '" href="#/ano/' + a + '">' + a + '</a>'; }).join('') + '</div>';
+    if (lista.length > 1) h += '<p class="rot">Meus anos</p><div class="anos">' + lista.map(function (a) { return '<a class="chip' + (a === ano ? ' ativa' : '') + '" href="#/ano/' + a + '">' + a + '</a>'; }).join('') + '</div>';
     h += '<div class="placar"><b>' + feitas.length + '</b><span>de ' + todas.length + (todas.length === 1 ? ' gratidão' : ' gratidões') + ' de ' + ano + ' conquistadas</span></div>';
     if (feitas.length) {
       h += '<h2>O que Deus fez em ' + ano + '</h2><ul class="linha-tempo">' + feitas.map(function (g) {
-        return '<li><span class="data">' + dataBR(g.conquistada.data).slice(0, 5) + '</span><span>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</span></li>';
+        var m = mesDe(g.conquistada), rot = MESES_C[+m.slice(5, 7) - 1] + (m.slice(0, 4) !== String(ano) ? ' ' + m.slice(0, 4) : '');
+        return '<li><span class="data">' + rot + '</span><span>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</span></li>';
       }).join('') + '</ul>';
     }
     if (levadas.length) {
       h += '<h2>Levadas para ' + (ano + 1) + '</h2><ul class="lista-simples">' + levadas.map(function (g) { return '<li>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</li>'; }).join('') + '</ul>';
     }
-    if (ano === anoAtual) {
-      h += '<h2>Levar para ' + (ano + 1) + '</h2>';
-      if (pend.length) {
-        h += '<p class="mu">O que ficou para trás não morreu. Marque o que vai com você para o ano que vem.</p><form id="f-levar">' +
-          pend.map(function (g) {
-            return '<label class="opcao"><input type="checkbox" name="g" value="' + g.id + '" checked><span>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</span></label>';
-          }).join('') +
-          '<button class="btn" type="submit">Levar as marcadas para ' + (ano + 1) + '</button></form>';
+    var ficaram = ano !== anoAtual ? abertas(ano) : [];
+    if (ficaram.length) {
+      h += '<h2>Ficaram em ' + ano + '</h2><ul class="lista-simples">' + ficaram.map(function (g) { return '<li>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</li>'; }).join('') + '</ul>';
+    }
+    if (ano !== anoAtual) {
+      h += '<div class="btns"><button class="btn sec" data-a="pdf" data-v="' + ano + '">Baixar o PDF de ' + ano + '</button></div>';
+    } else {
+      h += '<h2>Começar ' + (ano + 1) + '</h2>';
+      if (fimDoAno() || CFG.versaoTeste) {
+        h += '<p class="mu">Leve para ' + (ano + 1) + ' o que ainda não foi conquistado e escreva as novas. O que é de ' + ano + ' fica guardado aqui, em Meus anos.</p>' +
+          '<div class="btns"><a class="btn" href="#/virada">Começar ' + (ano + 1) + '</a></div>';
       } else {
-        h += '<p class="mu">Nada ficou para trás em ' + ano + '.</p><div class="btns"><button class="btn sec" data-a="levar-nada">Começar ' + (ano + 1) + '</button></div>';
+        h += '<p class="mu">Em dezembro aparece aqui o botão "Começar ' + (ano + 1) + '". Você leva o que ainda não foi conquistado e escreve as novas.</p>';
       }
-      h += '<p class="peq mu">Depois de levar, o diário passa a mostrar ' + (ano + 1) + '. O que é de ' + ano + ' fica guardado aqui.</p>';
     }
     var up = estado.ultimaPassagem;
-    if (up && up.para === anoAtual) {
+    if (up && up.para === anoAtual && ano === anoAtual) {
       h += '<div class="btns"><button class="btn sec" data-a="desfazer-passagem">Desfazer a passagem para ' + up.para + ' (voltar a ' + up.de + ')</button></div>';
     }
     pintar(h, true, 'ano');
+  }
+  function telaVirada() {
+    var de = estado.anoAtual, para = de + 1, pend = abertas(de), feitas = conquistadas(de);
+    var h = '<a class="voltar" href="#/ano">‹ Voltar</a><h1>Começar <span class="k">' + para + '</span></h1>' +
+      '<div class="explica"><p>Em ' + de + ' você marcou <b>' + feitas.length + (feitas.length === 1 ? ' conquista' : ' conquistas') + '</b>. ' +
+      (feitas.length ? 'Elas ficam guardadas em Meu ano, em "Meus anos", e no PDF de ' + de + '.' : 'O que você escreveu em ' + de + ' fica guardado em Meu ano.') + '</p></div>';
+    h += '<form id="f-levar">';
+    if (pend.length) {
+      h += '<h2>Levar para ' + para + '</h2><p class="mu">O que ainda não foi conquistado não morreu. Todas já estão marcadas para ir com você. Desmarque só o que não quer levar.</p>' +
+        pend.map(function (g) {
+          return '<label class="opcao"><input type="checkbox" name="g" value="' + g.id + '" checked><span>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</span></label>';
+        }).join('') +
+        '<button class="btn" type="submit">Levar as marcadas e começar ' + para + '</button>';
+    } else {
+      h += '<p class="mu">Nada ficou para trás em ' + de + '. Glória a Deus.</p><button class="btn" type="submit">Começar ' + para + '</button>';
+    }
+    h += '</form><p class="peq mu">Depois você escreve as novas gratidões de ' + para + '.</p>';
+    pintar(h, false);
   }
 
   function levar(ids) {
@@ -569,8 +767,7 @@
     estado.anoAtual = para;
     estado.ultimaPassagem = { de: de, para: para, ids: novos, quando: agora };
     salvar();
-    avisar(novos.length ? novos.length + (novos.length === 1 ? ' gratidão foi' : ' gratidões foram') + ' com você para ' + para + '.' : 'Bem-vindo a ' + para + '.');
-    location.hash = '#/';
+    location.hash = '#/nova/virada';
   }
   function desfazerPassagem() {
     var up = estado.ultimaPassagem; if (!up) return;
@@ -593,8 +790,8 @@
       '<label class="btn sec arquivo">Trazer uma cópia para este celular<input type="file" accept="application/json,.json" id="importar" hidden></label></div>' +
       '<h2>Meu diário em PDF</h2><p class="mu">A lista de ' + estado.anoAtual + ' com o seu nome, para imprimir ou deixar no celular.</p>' +
       '<div class="btns"><button class="btn whats" data-a="whats-pdf">Enviar o PDF pelo WhatsApp</button><button class="btn sec" data-a="pdf">Baixar o PDF</button></div>' +
-      blocoInstalar(true) +
-      '<h2>Como funciona</h2><p class="peq">Escreva como se já tivesse acontecido. Releia toda semana na Gratidão do bolso, devagar, sentindo como se já tivesse acontecido. Quando acontecer, marque e conte como foi. No fim do ano, em Meu ano, leve para o ano seguinte o que ficou para trás.</p>' +
+      blocoInstalar(true) + blocoLembrete() +
+      '<h2>Como funciona</h2><p class="peq">Escreva como se já tivesse acontecido. Releia toda semana na Gratidão do bolso, devagar, sentindo como se já tivesse acontecido. Quando acontecer, marque e conte como foi. Em dezembro, toque em Começar o ano novo: o que ainda não foi conquistado vai com você, e o ano que passou fica guardado em Meus anos.</p>' +
       '<div class="btns"><button class="btn sec" data-a="sair">Sair deste aparelho</button></div>' +
       '<p class="peq mu">Ao sair, suas gratidões continuam guardadas neste celular e voltam quando você entrar de novo com o mesmo e-mail.</p>' +
       (CFG.versaoTeste ? '<div class="btns"><button class="btn sec" data-a="zerar">Teste: apagar tudo deste aparelho</button></div>' : '');
@@ -602,9 +799,9 @@
   }
 
   // ---------------- cópia de segurança ----------------
-  function nomeArquivo(ext) {
+  function nomeArquivo(ext, sufixo) {
     var n = (sessao.nome || 'diario').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    return 'diario-da-gratidao-' + n + '-' + hojeISO() + '.' + ext;
+    return 'diario-da-gratidao-' + n + (sufixo ? '-' + sufixo : '') + '-' + hojeISO() + '.' + ext;
   }
   function baixar(blob, nome) {
     var a = document.createElement('a');
@@ -714,7 +911,7 @@
     if (atual) linhas.push(atual);
     return linhas;
   }
-  function pdfDiario() {
+  function pdfDiario(anoPdf) {
     var W = 595, H = 842, M = 54, paginas = [], cs = '', y = 0;
     function novaPagina() { if (cs) paginas.push(cs); cs = ''; y = H - M; }
     function str(s) { return '(' + s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)') + ')'; }
@@ -730,7 +927,7 @@
       y -= o.depois || 0;
     }
     function filete() { if (y < M + 40) novaPagina(); y -= 8; cs += '0.78 0.64 0.29 RG 1.2 w ' + M + ' ' + y + ' m ' + (W - M) + ' ' + y + ' l S\n'; y -= 10; }
-    var ano = estado.anoAtual, pend = abertas(ano), feitas = conquistadas(ano);
+    var ano = anoPdf || estado.anoAtual, pend = abertas(ano), feitas = conquistadas(ano);
     var levadas = doAno(ano).filter(function (g) { return g.levadaPara; });
     var CINZA = '0.4 0.4 0.4', OURO = '0.6 0.46 0.12', VERDE = '0.25 0.45 0.15';
     novaPagina();
@@ -750,7 +947,7 @@
       filete();
       escrever('Parede das vitórias', { tam: 14, neg: true, depois: 6 });
       feitas.forEach(function (g) {
-        escrever('Conquistada em ' + dataBR(g.conquistada.data), { tam: 10, neg: true, cor: VERDE });
+        escrever('Conquistada em ' + nomeMes(mesDe(g.conquistada)), { tam: 10, neg: true, cor: VERDE });
         escrever(g.texto, { tam: 12, depois: 2 });
         if (g.conquistada.como) escrever('Como aconteceu: ' + g.conquistada.como, { tam: 10, cor: CINZA, rec: 16 });
         y -= 10;
@@ -802,9 +999,11 @@
     var h = location.hash.replace(/^#\/?/, '');
     var p = h.split('/');
     if (p[0] !== 'bolso') bolso = null;
+    if (p[0] !== 'conta' && p[0] !== 'boas-vindas') trocandoLembrete = false;
     if (h === '' ) return telaDiario();
     if (p[0] === 'boas-vindas') return telaBoasVindas();
-    if (p[0] === 'nova') return telaEditor(null);
+    if (p[0] === 'nova') return telaEditor(null, p[1] === 'virada');
+    if (p[0] === 'virada') return telaVirada();
     if (p[0] === 'g') {
       var g = achar(p[1]);
       if (!g) { location.hash = '#/'; return; }
@@ -826,9 +1025,10 @@
     if (f.id === 'f-gratidao') return guardarGratidao(f);
     if (f.id === 'f-conquista') {
       var g = achar(app.getAttribute('data-gid')); if (!g) return;
-      var data = f.data.value || hojeISO();
-      if (data > hojeISO()) return avisar('A data não pode ser no futuro.');
-      g.conquistada = { data: data, como: f.como.value.trim(), marcada: new Date().toISOString() };
+      var esc1 = f.querySelector('input[name=mes]:checked');
+      if (!esc1) return avisar('Toque no mês em que aconteceu.');
+      if (esc1.value > hojeISO().slice(0, 7)) return avisar('Esse mês ainda não chegou.');
+      g.conquistada = { data: hojeISO(), mes: esc1.value, como: f.como.value.trim(), marcada: new Date().toISOString() };
       g.editada = new Date().toISOString();
       salvar();
       avisar('Glória a Deus! Mais uma na parede das vitórias.');
@@ -836,8 +1036,6 @@
     }
     if (f.id === 'f-levar') {
       var ids = Array.prototype.map.call(f.querySelectorAll('input[name=g]:checked'), function (i) { return i.value; });
-      var para = estado.anoAtual + 1;
-      if (!confirm(ids.length ? 'Levar ' + ids.length + (ids.length === 1 ? ' gratidão' : ' gratidões') + ' para ' + para + ' e começar o diário de ' + para + '?' : 'Começar ' + para + ' sem levar nenhuma?')) return;
       levar(ids);
     }
   });
@@ -855,7 +1053,8 @@
     if (a === 'adiar-copia') { estado.copiaAdiada = new Date().toISOString(); gravar(chaveDados(), estado); return rota(); }
     if (a === 'pdf') {
       if (!estado.gratidoes.length) return avisar('Escreva uma gratidão antes de baixar o PDF.');
-      baixar(new Blob([pdfDiario()], { type: 'application/pdf' }), nomeArquivo('pdf'));
+      var anoP = +b.getAttribute('data-v') || null;
+      baixar(new Blob([pdfDiario(anoP)], { type: 'application/pdf' }), nomeArquivo('pdf', anoP ? 'ano-' + anoP : ''));
       return avisar('PDF baixado.');
     }
     if (a === 'whats-pdf') return enviarPdfWhats();
@@ -891,7 +1090,14 @@
     if (a === 'bolso-segue') { bolso.i++; return telaBolso(); }
     if (a === 'bolso-volta') { if (bolso.i) bolso.i--; return telaBolso(); }
     if (a === 'fechar-bolso') { bolso = null; return; }
-    if (a === 'levar-nada') { if (confirm('Começar o diário de ' + (estado.anoAtual + 1) + '?')) levar([]); return; }
+    if (a === 'ano-conq') {
+      Array.prototype.forEach.call(app.querySelectorAll('[data-a=ano-conq]'), function (x) { x.classList.toggle('ativa', x === b); });
+      document.getElementById('grade-meses').innerHTML = gradeMeses(+b.getAttribute('data-v'));
+      return;
+    }
+    if (a === 'lembrete-google') return lembreteGoogle();
+    if (a === 'lembrete-ics') return lembreteIcs();
+    if (a === 'lembrete-trocar') { trocandoLembrete = true; return rota(); }
     if (a === 'desfazer-passagem') return desfazerPassagem();
   });
   app.addEventListener('change', function (ev) { if (ev.target.id === 'importar') importar(ev.target); if (ev.target.id === 'restaurar') restaurar(ev.target); });

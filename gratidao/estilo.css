@@ -214,3 +214,22 @@ body.modo-bolso #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))
 .instalar .btn{margin:6px 0 4px}
 .so-tit{margin:12px 0 4px}
 .instalar .passos{margin-bottom:8px}
+/* versão 9: mês da conquista, virada do ano, lembrete */
+.meses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 18px}
+.mes{position:relative;display:block}
+.mes input{position:absolute;opacity:0;inset:0;margin:0}
+.mes span{display:block;text-align:center;padding:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-weight:600;font-size:15px}
+.mes input:checked + span{border-color:var(--gold);background:#2d2416;color:var(--gold2)}
+.mes input:focus-visible + span{outline:2px solid var(--gold);outline-offset:2px}
+.mes.futuro span{opacity:.35}
+.cartao.virada{border:1px solid var(--gold);background:#221c10}
+.cartao.virada .btn{margin-top:10px}
+.bolso-chamada .gentil{color:var(--gold2);font-weight:600}
+.lembrete{margin-top:18px;border:1px solid var(--line)}
+.lembrete h2{margin-top:0;font-size:20px}
+.lem-campos{display:grid;grid-template-columns:1.4fr 1fr;gap:10px;margin:8px 0 12px}
+.lem-campos label{display:block}
+.lem-campos select,.lem-campos input{width:100%}
+.lem-ok{font-size:18px;font-weight:600;color:var(--gold2);margin:4px 0}
+.lem-campos select{display:block;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--tx);font:inherit;font-size:16px;min-height:54px}
+input[type=time]{min-height:54px;color-scheme:dark}

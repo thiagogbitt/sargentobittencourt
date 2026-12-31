@@ -15,45 +15,45 @@
   var PREFIXO = 'Meu Deus, eu te agradeço por ';
   var ATALHOS = ['ter conquistado', 'estar 100% curado de', 'ter passado em', 'ter quitado', 'ter comprado', 'ter alcançado',
     'ter restaurado', 'ter vencido', 'ter aprendido', 'ter recebido'];
-  // exemplos por área da vida: o toque põe a frase no campo (e a trava e a missão, se estiverem vazias) para a pessoa editar
+  // exemplos por área da vida: o toque põe só a frase no campo, para a pessoa editar
   var EXEMPLOS = [
     ['Fé', [
-      ['ter lido a Bíblia inteira em {ano}', 'Pular um dia e desanimar', 'Se pular, leio dois capítulos no dia seguinte e sigo'],
-      ['ter orado todos os dias com a minha família', 'A correria da noite', 'Oro antes do jantar, mesmo que sejam 2 minutos']]],
+      'ter lido a Bíblia inteira em {ano}',
+      'ter orado todos os dias com a minha família']],
     ['Saúde e cura', [
-      ['estar 100% curado da ansiedade', 'Ficar remoendo à noite', 'Quando a cabeça acelerar, levanto, oro e escrevo o que me preocupa'],
-      ['estar 100% curado da dor nas costas', 'Faltar ao tratamento', 'Marco as sessões na agenda e vou mesmo sem vontade'],
-      ['ter recebido o resultado limpo dos meus exames', 'Adiar a consulta', 'Marco a consulta ainda em janeiro']]],
+      'estar 100% curado da ansiedade',
+      'estar 100% curado da dor nas costas',
+      'ter recebido o resultado limpo dos meus exames']],
     ['Família e casamento', [
-      ['ter um casamento restaurado e em paz', 'Responder no calor da raiva', 'Quando a raiva subir, saio por 10 minutos e volto para conversar'],
-      ['ter jantado com a minha família toda semana', 'O trabalho invadir a noite', 'Sexta à noite é da família: celular longe da mesa']]],
+      'ter um casamento restaurado e em paz',
+      'ter jantado com a minha família toda semana']],
     ['Filhos', [
-      ['ver os meus filhos andando com Deus', 'Cobrar sem dar o exemplo', 'Leio a Bíblia na frente deles todas as manhãs'],
-      ['ter passado uma hora por semana a sós com cada filho', 'O cansaço do fim de semana', 'Marco o horário de cada um no sábado de manhã']]],
+      'ver os meus filhos andando com Deus',
+      'ter passado uma hora por semana a sós com cada filho']],
     ['Finanças e dívidas', [
-      ['ter quitado o meu carro', 'Gastar no cartão sem pensar', 'Antes de comprar, espero 24 horas'],
-      ['estar livre de todas as dívidas', 'Novas parcelas', 'Não parcelo nada até a última dívida acabar'],
-      ['ter guardado a minha reserva de seis meses', 'Usar a reserva para desejo', 'Separo o valor no dia do pagamento, antes de gastar']]],
+      'ter quitado o meu carro',
+      'estar livre de todas as dívidas',
+      'ter guardado a minha reserva de seis meses']],
     ['Trabalho e negócio', [
-      ['ter dobrado o faturamento da minha empresa', 'Deixar a venda para depois', 'Faço 10 contatos de venda por dia antes de abrir o e-mail'],
-      ['ter sido promovido no trabalho', 'Fazer só o mínimo', 'Entrego uma melhoria por semana e mostro ao meu chefe']]],
+      'ter dobrado o faturamento da minha empresa',
+      'ter sido promovido no trabalho']],
     ['Estudos e provas', [
-      ['ter passado no concurso da PM', 'Estudar só quando dá vontade', 'Estudo 2 horas por dia, no mesmo horário, mesmo cansado'],
-      ['ter passado no vestibular de Medicina', 'O celular durante o estudo', 'Celular em outro cômodo nas horas de estudo'],
-      ['ter terminado a minha faculdade', 'Trancar no meio do semestre', 'Quando pensar em trancar, converso com alguém que já se formou']]],
+      'ter passado no concurso da PM',
+      'ter passado no vestibular de Medicina',
+      'ter terminado a minha faculdade']],
     ['Casa', [
-      ['ter comprado a minha casa própria', 'Desistir no primeiro não do banco', 'Levo a proposta a três bancos diferentes'],
-      ['ter reformado a cozinha da minha casa', 'Começar a obra sem o dinheiro', 'Só começo com o valor guardado']]],
+      'ter comprado a minha casa própria',
+      'ter reformado a cozinha da minha casa']],
     ['Hábitos e corpo', [
-      ['ter perdido 10 quilos', 'O doce depois do almoço', 'Troco o doce por uma fruta e um copo de água'],
-      ['ter corrido a minha primeira meia maratona', 'A chuva e a preguiça', 'Com chuva, treino em casa 20 minutos'],
-      ['ter largado o cigarro de vez', 'O café com os amigos', 'Na vontade, bebo água e caminho 5 minutos']]],
+      'ter perdido 10 quilos',
+      'ter corrido a minha primeira meia maratona',
+      'ter largado o cigarro de vez']],
     ['Viagem', [
-      ['ter viajado com a minha família para a praia', 'Gastar o dinheiro da viagem', 'Separo um valor fixo por mês só para a viagem'],
-      ['ter conhecido Israel', 'Achar que é caro demais', 'Guardo um pouco todo mês e pesquiso os grupos de viagem']]],
+      'ter viajado com a minha família para a praia',
+      'ter conhecido Israel']],
     ['Ministério e servir', [
-      ['ter servido no ministério da minha igreja o ano todo', 'Faltar por cansaço', 'Combino com um irmão que me cobra'],
-      ['ter ajudado uma família necessitada todo mês', 'Esquecer no meio do mês', 'Separo a ajuda no dia do pagamento']]]
+      'ter servido no ministério da minha igreja o ano todo',
+      'ter ajudado uma família necessitada todo mês']]
   ];
   var RE_PREFIXO = /^\s*meu deus,?\s*eu te agrade[cç]o por\s*/i;
 
@@ -125,7 +125,7 @@
   function carregar() {
     estado = ler(chaveDados());
     if (!estado || !Array.isArray(estado.gratidoes)) {
-      estado = { v: 1, anoAtual: anoPadrao(), gratidoes: [], releituras: [], missaoSemana: null, ultimaCopia: null, copiaAdiada: null, mudouEm: null, ultimaPassagem: null };
+      estado = { v: 1, anoAtual: anoPadrao(), gratidoes: [], releituras: [], ultimaCopia: null, copiaAdiada: null, mudouEm: null, ultimaPassagem: null };
     }
   }
   function salvar() { estado.mudouEm = new Date().toISOString(); gravar(chaveDados(), estado); }
@@ -220,8 +220,8 @@
       '<p class="explica">Escreva aqui o que você vai conquistar em <b>' + estado.anoAtual + '</b>, como se já tivesse acontecido. Agradeça hoje pelo que ainda vai viver.</p>' +
       '<ol class="passos">' +
       '<li><b>Escreva hoje, como se já tivesse acontecido.</b> "Meu Deus, eu te agradeço por ter conquistado..."</li>' +
-      '<li><b>Dê uma missão a cada gratidão.</b> O que pode te travar e o que você faz quando isso acontecer.</li>' +
-      '<li><b>Releia toda semana</b> na Gratidão do bolso e escolha a missão da semana.</li>' +
+      '<li><b>Foque na frase, não no como.</b> O como é de Deus. Se você já sabe o caminho, pode escrever; se não sabe, só agradeça.</li>' +
+      '<li><b>Releia toda semana</b> na Gratidão do bolso, devagar, sentindo como se já tivesse acontecido.</li>' +
       '<li><b>Marque cada vitória.</b> No fim do ano, o que ficou para trás vai com você para o ano seguinte.</li>' +
       '</ol>' +
       '<p class="cartao peq">Suas gratidões ficam só neste celular. Nem o Sargento lê. Faça uma cópia de segurança de vez em quando (em Conta).</p>' +
@@ -244,18 +244,12 @@
         '<span class="peq mu">' + (n === null || n >= 7 ? 'Hora de reler, com calma, uma por uma.' : 'Releia toda semana.') + '</span>' +
         '<span class="btn">Reler agora</span></a>';
     }
-    var m = estado.missaoSemana && achar(estado.missaoSemana.gid);
-    if (m && m.missao && !m.conquistada) {
-      h += '<div class="cartao missao"><span class="rot">Missão desta semana · escolhida ' + quando(estado.missaoSemana.escolhida) + '</span>' +
-        '<p class="missao-txt">' + esc(m.missao) + '</p><p class="peq mu">Para: ' + esc(m.texto.replace(RE_PREFIXO, '')) + '</p></div>';
-    }
     if (!lista.length && !feitas.length) {
       h += '<div class="vazio"><p>Seu diário de ' + ano + ' está em branco.</p><p class="mu">Comece por uma. A mais importante.</p></div>';
     }
     if (lista.length) {
       h += '<ul class="lista">' + lista.map(function (g) {
         return '<li><a class="item" href="#/g/' + g.id + '"><span class="txt"><span class="corta">' + frase(g.texto) + '</span>' +
-          (g.missao ? '<small>Missão: ' + esc(g.missao) + '</small>' : '<small class="falta">Falta a missão</small>') +
           (g.veioDe ? '<small>Veio de ' + g.veioDe + '</small>' : '') + '</span><span class="seta">›</span></a></li>';
       }).join('') + '</ul>';
     } else if (feitas.length) {
@@ -286,14 +280,12 @@
       '<div class="exemplos"><p class="rot">Precisa de ideia? Toque num exemplo e troque pelo seu caso</p>' +
       EXEMPLOS.map(function (area, i) {
         return '<details' + (i === 0 && nova ? ' open' : '') + '><summary>' + esc(area[0]) + '</summary>' + area[1].map(function (e, j) {
-          return '<button type="button" class="exemplo" data-a="exemplo" data-v="' + i + '.' + j + '"><span class="k">Meu Deus, eu te agradeço por</span> ' + esc(anoEm(e[0])) + '</button>';
+          return '<button type="button" class="exemplo" data-a="exemplo" data-v="' + i + '.' + j + '"><span class="k">Meu Deus, eu te agradeço por</span> ' + esc(anoEm(e)) + '</button>';
         }).join('') + '</details>';
       }).join('') + '</div>' +
-      '<label class="rot" for="trava">O que pode me travar</label>' +
-      '<textarea id="trava" rows="2" maxlength="400" placeholder="Ex.: chegar cansado do trabalho e deixar para amanhã">' + esc(g ? g.trava : '') + '</textarea>' +
-      '<label class="rot" for="missao">O que eu faço quando isso acontecer (a missão)</label>' +
-      '<textarea id="missao" rows="2" maxlength="400" placeholder="Ex.: mesmo cansado, faço 10 minutos e marco no calendário">' + esc(g ? g.missao : '') + '</textarea>' +
-      '<p class="dica">Gratidão sem missão vira sonho. A missão é o que você faz quando a vontade sumir.</p>' +
+      '<details class="caminho"' + (g && g.missao ? ' open' : '') + '><summary>Se você já sabe o caminho, escreva aqui (opcional)</summary>' +
+      '<textarea id="missao" rows="2" maxlength="400" aria-label="O caminho (opcional)" placeholder="Ex.: estudar duas horas por dia">' + esc(g ? g.missao : '') + '</textarea>' +
+      '<p class="dica">Não sabe? Tudo bem. O como é de Deus. Só agradeça, que durante a jornada vai ficar claro.</p></details>' +
       '<button class="btn" type="submit">' + (nova ? 'Guardar no meu diário' : 'Guardar') + '</button></form>';
     if (g) {
       h += '<div class="btns">' +
@@ -310,12 +302,10 @@
   function anoEm(t) { return t.replace('{ano}', estado.anoAtual); }
   function usarExemplo(v) {
     var p = String(v).split('.'), e = EXEMPLOS[+p[0]] && EXEMPLOS[+p[0]][1][+p[1]]; if (!e) return;
-    var t = document.getElementById('texto'), tr = document.getElementById('trava'), mi = document.getElementById('missao');
+    var t = document.getElementById('texto');
     var resto = t.value.replace(RE_PREFIXO, '').trim();
     if (resto && !confirm('Trocar o que você escreveu por este exemplo?')) return;
-    t.value = PREFIXO + anoEm(e[0]);
-    if (!tr.value.trim()) tr.value = e[1];
-    if (!mi.value.trim()) mi.value = e[2];
+    t.value = PREFIXO + anoEm(e);
     t.scrollIntoView({ block: 'center', behavior: 'smooth' });
     t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length);
     avisar('Exemplo no campo. Agora troque pelo seu caso.');
@@ -337,12 +327,12 @@
     if (resto.length < 3) { avisar('Complete a gratidão: pelo que você agradece?'); return f.texto.focus(); }
     var id = app.getAttribute('data-gid'), g = id && achar(id), agora = new Date().toISOString();
     if (!g) {
-      g = { id: novoId(), ano: estado.anoAtual, texto: texto, trava: '', missao: '', criada: agora, editada: agora, conquistada: null, levadaPara: null, veioDe: null };
+      g = { id: novoId(), ano: estado.anoAtual, texto: texto, missao: '', criada: agora, editada: agora, conquistada: null, levadaPara: null, veioDe: null };
       estado.gratidoes.push(g);
     }
-    g.texto = texto; g.trava = f.trava.value.trim(); g.missao = f.missao.value.trim(); g.editada = agora;
+    g.texto = texto; g.missao = f.missao.value.trim(); g.editada = agora; // a "trava" antiga, se houver, fica guardada e não aparece
     salvar();
-    avisar(g.missao ? 'Guardada. Quando terminar, mande o PDF para você no WhatsApp.' : 'Guardada. Quando puder, escreva a missão dela.');
+    avisar('Guardada. Quando terminar, mande o PDF para você no WhatsApp.');
     location.hash = '#/';
   }
 
@@ -377,8 +367,7 @@
       '<div class="bolso-topo"><a href="#/" class="fechar" data-a="fechar-bolso">Fechar</a><span class="mu">' + (bolso.i + 1) + ' de ' + bolso.ids.length + '</span></div>' +
       '<div class="bolso-barra"><span style="width:' + Math.round((bolso.i + 1) / bolso.ids.length * 100) + '%"></span></div>' +
       '<div class="bolso-meio"><p class="frase-grande">' + frase(g.texto) + '</p>' +
-      (g.trava ? '<p class="rot">O que pode me travar</p><p class="bolso-linha">' + esc(g.trava) + '</p>' : '') +
-      (g.missao ? '<p class="rot">O que eu faço</p><p class="bolso-linha missao-txt">' + esc(g.missao) + '</p>' : '') +
+      (g.missao ? '<p class="bolso-caminho">' + esc(g.missao) + '</p>' : '') +
       '</div><div class="bolso-acoes">' +
       '<button class="btn sec" data-a="bolso-volta"' + (bolso.i ? '' : ' disabled') + '>Voltar</button>' +
       '<button class="btn" data-a="bolso-segue">' + (bolso.i + 1 === bolso.ids.length ? 'Terminar' : 'Próxima') + '</button></div>' +
@@ -387,20 +376,10 @@
   function telaBolsoFim() {
     var hoje = hojeISO();
     if (estado.releituras[estado.releituras.length - 1] !== hoje) { estado.releituras.push(hoje); salvar(); }
-    var com = bolso.ids.map(achar).filter(function (g) { return g && g.missao; });
-    var atual = estado.missaoSemana && estado.missaoSemana.gid;
     var h = '<div class="bolso"><div class="bolso-topo"><a href="#/" class="fechar" data-a="fechar-bolso">Fechar</a></div>' +
-      '<div class="bolso-meio fim"><p class="frase-grande">Você releu ' + (bolso.ids.length === 1 ? 'a sua gratidão' : 'as ' + bolso.ids.length + ' gratidões') + '.</p>';
-    if (com.length) {
-      h += '<h2>Escolha a missão desta semana</h2><p class="mu peq">Uma só. A que mais vai mudar a sua semana.</p><form id="f-missao" class="missoes">' +
-        com.map(function (g) {
-          return '<label class="opcao"><input type="radio" name="m" value="' + g.id + '"' + (g.id === atual ? ' checked' : '') + '>' +
-            '<span><b>' + esc(g.missao) + '</b><small>' + esc(g.texto.replace(RE_PREFIXO, '')) + '</small></span></label>';
-        }).join('') + '<button class="btn" type="submit">Esta é a minha missão da semana</button></form>';
-    } else {
-      h += '<p class="mu">Nenhuma gratidão tem missão ainda. Abra uma e escreva o que você faz quando a vontade sumir.</p>';
-    }
-    h += '</div><div class="bolso-acoes"><a class="btn sec" href="#/" data-a="fechar-bolso">Fechar</a></div></div>';
+      '<div class="bolso-meio fim"><p class="frase-grande"><span class="k">Obrigado, meu Deus,</span> por tudo isso. Já está feito.</p>' +
+      '<p class="mu">Você releu ' + (bolso.ids.length === 1 ? 'a sua gratidão' : 'as ' + bolso.ids.length + ' gratidões') + '. Volte na semana que vem e leia de novo, devagar, sentindo como se já tivesse acontecido.</p>';
+    h += '</div><div class="bolso-acoes"><a class="btn" href="#/" data-a="fechar-bolso">Amém</a></div></div>';
     app.innerHTML = h;
   }
 
@@ -464,7 +443,7 @@
     ids.forEach(function (id) {
       var g = achar(id); if (!g || g.conquistada || g.levadaPara) return;
       g.levadaPara = para;
-      var n = { id: novoId(), ano: para, texto: g.texto, trava: g.trava, missao: g.missao, criada: agora, editada: agora, conquistada: null, levadaPara: null, veioDe: de, origem: g.id };
+      var n = { id: novoId(), ano: para, texto: g.texto, missao: g.missao, criada: agora, editada: agora, conquistada: null, levadaPara: null, veioDe: de, origem: g.id };
       estado.gratidoes.push(n); novos.push(n.id);
     });
     estado.anoAtual = para;
@@ -500,7 +479,7 @@
         ? 'No iPhone: abra no Safari, toque em Compartilhar (o quadrado com a seta) e em "Adicionar à Tela de Início".'
         : 'No Android: no Chrome, toque nos três pontinhos e em "Instalar app" ou "Adicionar à tela inicial".') +
       ' Depois de aberto uma vez, o diário funciona sem internet.</p>' +
-      '<h2>Como funciona</h2><p class="peq">Escreva como se já tivesse acontecido. Releia toda semana na Gratidão do bolso e cumpra a missão da semana. Quando acontecer, marque e conte como foi. No fim do ano, em Meu ano, leve para o ano seguinte o que ficou para trás.</p>' +
+      '<h2>Como funciona</h2><p class="peq">Escreva como se já tivesse acontecido. Releia toda semana na Gratidão do bolso, devagar, sentindo como se já tivesse acontecido. Quando acontecer, marque e conte como foi. No fim do ano, em Meu ano, leve para o ano seguinte o que ficou para trás.</p>' +
       '<div class="btns"><button class="btn sec" data-a="sair">Sair deste aparelho</button></div>' +
       '<p class="peq mu">Ao sair, suas gratidões continuam guardadas neste celular e voltam quando você entrar de novo com o mesmo e-mail.</p>' +
       (CFG.versaoTeste ? '<div class="btns"><button class="btn sec" data-a="zerar">Teste: apagar tudo deste aparelho</button></div>' : '');
@@ -519,7 +498,10 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
   function exportar() {
-    var copia = { app: 'diario-da-gratidao-antecipada', versao: 1, email: sessao.email, nome: sessao.nome, exportado: new Date().toISOString(), dados: estado };
+    var dados = JSON.parse(JSON.stringify(estado));
+    dados.gratidoes.forEach(function (g) { delete g.trava; });
+    delete dados.missaoSemana;
+    var copia = { app: 'diario-da-gratidao-antecipada', versao: 2, email: sessao.email, nome: sessao.nome, exportado: new Date().toISOString(), dados: dados };
     baixar(new Blob([JSON.stringify(copia, null, 1)], { type: 'application/json' }), nomeArquivo('json'));
     estado.ultimaCopia = new Date().toISOString(); estado.copiaAdiada = null;
     gravar(chaveDados(), estado);
@@ -541,6 +523,7 @@
       var novas = 0, trocadas = 0;
       c.dados.gratidoes.forEach(function (x) {
         if (!x || !x.id || typeof x.texto !== 'string') return;
+        delete x.trava;
         var g = achar(x.id);
         if (!g) { estado.gratidoes.push(x); novas++; }
         else if ((x.editada || '') > (g.editada || '')) { estado.gratidoes[estado.gratidoes.indexOf(g)] = x; trocadas++; }
@@ -551,7 +534,6 @@
       var rel = {}; estado.releituras.concat(c.dados.releituras || []).forEach(function (d) { rel[d] = 1; });
       estado.releituras = Object.keys(rel).sort();
       if (c.dados.anoAtual > estado.anoAtual) estado.anoAtual = c.dados.anoAtual;
-      if (c.dados.missaoSemana && (!estado.missaoSemana || c.dados.missaoSemana.escolhida > estado.missaoSemana.escolhida)) estado.missaoSemana = c.dados.missaoSemana;
       salvar(); input.value = '';
       avisar('Cópia trazida para este celular.');
       location.hash = '#/'; rota();
@@ -660,8 +642,7 @@
       escrever('Minhas gratidões de ' + ano, { tam: 14, neg: true, depois: 6 });
       pend.forEach(function (g, i) {
         escrever((i + 1) + '. ' + g.texto, { tam: 12, depois: 2 });
-        if (g.trava) escrever('O que pode me travar: ' + g.trava, { tam: 10, cor: CINZA, rec: 16 });
-        if (g.missao) escrever('O que eu faço: ' + g.missao, { tam: 10, cor: CINZA, rec: 16 });
+        if (g.missao) escrever('O caminho: ' + g.missao, { tam: 10, cor: CINZA, rec: 16 });
         y -= 10;
       });
     }
@@ -681,7 +662,7 @@
       levadas.forEach(function (g) { escrever('- ' + g.texto.replace(RE_PREFIXO, ''), { tam: 11, depois: 4 }); });
     }
     filete();
-    escrever('Leia toda semana. Escreva como se já tivesse acontecido. Cumpra a missão.', { tam: 11, neg: true, cor: OURO });
+    escrever('Leia toda semana, devagar. Agradeça como se já tivesse acontecido.', { tam: 11, neg: true, cor: OURO });
     paginas.push(cs);
 
     // rodapé com o nome em todas as páginas
@@ -752,14 +733,6 @@
       salvar();
       avisar('Glória a Deus! Mais uma na parede das vitórias.');
       location.hash = '#/vitorias';
-    }
-    if (f.id === 'f-missao') {
-      var m = f.querySelector('input[name=m]:checked');
-      if (!m) return avisar('Escolha uma missão.');
-      estado.missaoSemana = { gid: m.value, escolhida: new Date().toISOString() };
-      salvar(); bolso = null;
-      avisar('Missão da semana escolhida. Até o fim.');
-      location.hash = '#/';
     }
     if (f.id === 'f-levar') {
       var ids = Array.prototype.map.call(f.querySelectorAll('input[name=g]:checked'), function (i) { return i.value; });

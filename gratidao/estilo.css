@@ -192,3 +192,13 @@ body.sem-abas #aviso{bottom:calc(20px + var(--seguro))}
 .folha{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .folha-caixa{background:var(--bg2);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:22px 20px calc(18px + var(--seguro))}
 .folha-caixa h2{margin-top:0}
+
+/* versão 3: sem "o que pode me travar"; o caminho é opcional e discreto */
+.caminho{margin:16px 0 0}
+.caminho summary{cursor:pointer;color:var(--mut);font-size:14.5px;padding:8px 0;list-style:none}
+.caminho summary::-webkit-details-marker{display:none}
+.caminho summary::before{content:'+ ';color:var(--gold)}
+.caminho[open] summary::before{content:'\2212  '}
+.caminho textarea{font-size:16px;min-height:48px}
+.bolso-caminho{margin:0;font-size:15px;color:var(--mut);line-height:1.45}
+body.modo-bolso #aviso{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}

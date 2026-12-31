@@ -2,8 +2,8 @@
    Na instalação já guarda tudo o que o app precisa. Depois, sempre tenta a internet primeiro (a versão nova chega na hora)
    e usa a cópia guardada quando não há conexão. As letras (Google Fonts) ficam guardadas na primeira vez.
    A função do banco (outro endereço) nunca passa por aqui. As gratidões não passam por aqui: moram no localStorage. */
-var CAIXA = "diario-gratidao-7";
-var BASE = ["./", "index.html", "estilo.css?v=7", "config.js?v=7", "app.js?v=7", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png"];
+var CAIXA = "diario-gratidao-8";
+var BASE = ["./", "index.html", "estilo.css?v=8", "config.js?v=8", "app.js?v=8", "manifest.json", "icone.svg", "icone-192.png", "icone-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CAIXA).then(function (c) { return c.addAll(BASE); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
 });

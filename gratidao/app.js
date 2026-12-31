@@ -14,7 +14,7 @@
   var K_SESSAO = 'dga:sessao', K_CADASTRO = 'dga:cadastro', K_PENDENTE = 'dga:cadastro-pendente';
   var PREFIXO = 'Meu Deus, eu te agradeço por ';
   var ATALHOS = ['ter conquistado', 'estar 100% curado de', 'ter passado em', 'ter quitado', 'ter comprado', 'ter alcançado',
-    'ter restaurado', 'ter vencido', 'ter aprendido', 'ter recebido', 'estar recebendo', 'ter realizado'];
+    'ter restaurado', 'ter vencido', 'ter aprendido', 'ter recebido', 'estar recebendo', 'ter realizado', 'estar fazendo'];
   // exemplos por área da vida: o toque põe só a frase no campo, para a pessoa editar
   var EXEMPLOS = [
     ['Fé', [

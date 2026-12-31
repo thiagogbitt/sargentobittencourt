@@ -1,0 +1,172 @@
+/* Diário da Gratidão Antecipada · identidade do site sargentobittencourt.com.br (a mesma do kit):
+   fundo escuro, um destaque (o dourado, só no botão, no que está ativo e no "Meu Deus, eu te agradeço por"),
+   Oswald nos títulos e Inter no texto. Firme e sóbrio. */
+:root{
+  --bg:#0f100e;--bg2:#181a16;--bg3:#22251f;--line:#2c3027;--tx:#eceae3;--mut:#9c998e;
+  --gold:#c8a24a;--gold2:#e0bd66;--verde:#6c9a42;--amar:#d6a530;
+  --tit:'Oswald','Arial Narrow',sans-serif;--txt:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --abas:62px;--seguro:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:400 17px/1.6 var(--txt);min-height:100vh;
+  padding-bottom:calc(var(--abas) + var(--seguro) + 16px)}
+body.sem-abas{padding-bottom:calc(24px + var(--seguro))}
+[hidden]{display:none!important}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:var(--tit);font-weight:600;line-height:1.2;margin:0 0 .5em}
+h1{font-size:30px}h2{font-size:22px;margin-top:1.5em}
+p{margin:0 0 .9em}
+b{font-weight:600}
+.k{color:var(--gold)}
+.mu{color:var(--mut)}
+.peq{font-size:14px}
+.centro{text-align:center}
+
+#faixa-teste{background:var(--bg3);color:var(--mut);text-align:center;font:500 13px/1 var(--txt);padding:8px}
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px;padding-top:calc(12px + env(safe-area-inset-top,0px));background:rgba(15,16,14,.95);backdrop-filter:blur(6px)}
+.marca{font:600 18px/1.2 var(--tit);text-decoration:none;text-transform:uppercase;letter-spacing:.03em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.conta{font-size:14px;color:var(--mut);text-decoration:none;padding:8px 4px;flex:none}
+
+main{max-width:640px;margin:0 auto;padding:16px 18px 8px}
+main:focus{outline:none}
+
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--bg2);padding-bottom:var(--seguro);border-top:1px solid var(--line)}
+.abas a{display:flex;align-items:center;justify-content:center;height:var(--abas);text-decoration:none;
+  font:500 15px/1 var(--txt);color:var(--mut)}
+.abas a.ativa{color:var(--gold2)}
+
+/* formulários */
+label.rot,.rot{display:block;font:500 14px/1.3 var(--txt);color:var(--mut);margin:16px 0 6px}
+input:not([type=checkbox]):not([type=radio]),textarea{display:block;width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--bg2);color:var(--tx);font:400 17px/1.5 var(--txt);-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+input::placeholder,textarea::placeholder{color:#6e6b62}
+textarea{resize:vertical;min-height:56px}
+input[type=date]{min-height:54px;color-scheme:dark}
+input.codigo{font:600 30px/1 var(--tit);letter-spacing:.35em;text-align:center}
+.dica{font-size:14px;color:var(--mut);margin:8px 0 0}
+.fixo{margin:0;padding:12px 0 0}
+.link{background:none;border:0;color:var(--gold);text-decoration:underline;padding:0 4px;font-size:14px}
+form .btn{margin-top:22px}
+
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 18px;
+  border:0;border-radius:12px;background:var(--gold);color:#111;font:600 17px/1.2 var(--txt);text-decoration:none;text-align:center}
+.btn:active{background:var(--gold2)}
+.btn.sec{background:var(--bg2);color:var(--tx)}
+.btn.sec:active{background:var(--bg3)}
+.btn.ouro-borda{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.btn[disabled]{opacity:.35}
+.btns{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.lado{display:flex;gap:10px}
+.peq-btn{min-height:44px;font-size:15px}
+.voltar{display:inline-block;color:var(--mut);text-decoration:none;font-size:15px;padding:6px 0;margin-bottom:6px}
+.arquivo{cursor:pointer}
+
+/* entrada */
+.entrada{max-width:420px;margin:0 auto;padding-top:min(8vh,48px)}
+.selo-app{display:block;border-radius:16px;margin:0 0 18px}
+.entrada h1{font-size:32px;text-transform:uppercase;letter-spacing:.01em}
+.alerta{background:#2d2416;border:1px solid #5a4620;color:#f0d9a0;border-radius:12px;padding:12px 14px;font-size:15px}
+.caixa-teste{background:var(--bg3);border-radius:12px;padding:12px 14px;font-size:15px}
+.caixa-teste b{font:600 22px/1 var(--tit);letter-spacing:.2em;color:var(--gold2)}
+.aceite{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border-radius:12px;background:var(--bg2);
+  border:1px solid var(--line);font-size:15px;line-height:1.45;cursor:pointer}
+.aceite input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--gold)}
+
+/* blocos */
+.cartao{display:block;background:var(--bg2);border-radius:14px;padding:18px;margin-bottom:14px;text-decoration:none}
+.cartao .rot{margin-top:0}
+.aviso-copia{border:1px solid #5a4620}
+.aviso-copia p{font-size:15px}
+.bolso-chamada{display:flex;flex-direction:column;gap:4px}
+.bolso-chamada b{font:600 20px/1.25 var(--tit)}
+.bolso-chamada .btn{margin-top:12px}
+.bolso-chamada.vencida{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.missao .missao-txt{font:600 19px/1.35 var(--txt);margin:2px 0 6px}
+.missao p.peq{margin:0}
+.conquista{border:1px solid #3c5a2a}
+.vazio{padding:28px 4px;text-align:center}
+.vazio p:first-child{font:600 20px/1.3 var(--tit)}
+
+.lista{display:flex;flex-direction:column;gap:8px;margin:6px 0 8px;padding:0;list-style:none}
+.item{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:14px 16px;background:var(--bg2);
+  border-radius:12px;text-decoration:none;font-size:17px;line-height:1.4}
+.item:active{background:var(--bg3)}
+.lista>li:nth-child(even)>.item{background:#23261f}
+.item .txt{flex:1;min-width:0}
+.item .corta{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.item small{display:block;color:var(--mut);font-size:13.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item small.falta{color:var(--amar)}
+.item .seta{color:var(--mut);font-size:22px}
+.link-vitorias{display:block;text-align:center;color:var(--mut);font-size:15px;padding:8px 0 4px}
+
+.atalhos{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:9px 14px;font-size:14.5px;line-height:1.1;text-decoration:none;color:var(--tx)}
+.chip:active,.chip.ativa{border-color:var(--gold);color:var(--gold2)}
+.citacao{margin:0 0 8px;padding:16px;background:var(--bg2);border-radius:12px;font-size:18px;line-height:1.5;border-left:3px solid var(--gold)}
+
+/* boas-vindas */
+.passos{padding-left:22px;margin:8px 0 18px}
+.passos li{margin-bottom:12px}
+
+/* gratidão do bolso: tela cheia, uma por vez */
+body.modo-bolso{padding-bottom:0}
+body.modo-bolso .topo,body.modo-bolso #faixa-teste{display:none}
+body.modo-bolso main{padding:0;max-width:none}
+.bolso{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;max-width:640px;margin:0 auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 22px calc(18px + var(--seguro))}
+.bolso-topo{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.fechar{color:var(--mut);text-decoration:none;padding:8px 0}
+.bolso-barra{height:3px;background:var(--bg3);border-radius:3px;margin:10px 0 0;overflow:hidden}
+.bolso-barra span{display:block;height:100%;background:var(--gold)}
+.bolso-meio{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0}
+.bolso-meio.fim{justify-content:flex-start;padding-top:40px}
+.frase-grande{font:500 27px/1.4 var(--txt);margin:0 0 28px;letter-spacing:-.005em}
+.frase-grande .k{display:block;font:600 17px/1.3 var(--tit);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.bolso-meio .rot{margin:14px 0 4px}
+.bolso-linha{margin:0;font-size:17px;color:#cfccc3}
+.bolso-linha.missao-txt{color:var(--tx);font-weight:600}
+.bolso-acoes{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.bolso-acoes .btn:only-child{grid-column:1/-1}
+.bolso-conquistei{display:block;text-align:center;color:var(--mut);font-size:14.5px;padding:14px 0 0;text-decoration:none}
+.missoes{margin-top:10px}
+.opcao{display:flex;gap:12px;align-items:flex-start;padding:14px;margin-bottom:8px;background:var(--bg2);border-radius:12px;cursor:pointer;line-height:1.4}
+.opcao input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--gold)}
+.opcao small{display:block;color:var(--mut);font-size:13.5px;margin-top:3px}
+.opcao:has(input:checked){box-shadow:inset 0 0 0 1.5px var(--gold)}
+
+/* parede das vitórias */
+.ano-tit{font-size:18px;color:var(--mut);margin-top:1.2em}
+.parede{display:grid;gap:10px}
+.vitoria{display:block;text-decoration:none;background:var(--bg2);border-radius:14px;padding:16px;border-left:3px solid var(--verde)}
+.vitoria .data{display:block;font:600 14px/1 var(--tit);letter-spacing:.04em;color:#9cc27a;margin-bottom:8px}
+.vitoria .vtxt{display:block;font-size:17px;line-height:1.45}
+.vitoria .vtxt .k{color:var(--mut)}
+.vitoria .como{display:block;margin-top:8px;font-size:14.5px;color:var(--mut);font-style:italic}
+
+/* meu ano */
+.anos{display:flex;gap:8px;margin:0 0 14px}
+.placar{display:flex;align-items:baseline;gap:12px;background:var(--bg2);border-radius:14px;padding:18px}
+.placar b{font:700 46px/1 var(--tit);color:var(--gold)}
+.placar span{color:var(--mut);line-height:1.35}
+.linha-tempo{list-style:none;margin:0;padding:0}
+.linha-tempo li{display:flex;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.linha-tempo .data{font:600 15px/1.4 var(--tit);color:#9cc27a;flex:none;width:44px}
+.lista-simples{padding-left:20px;color:var(--mut)}
+
+.nome-conta{font:600 22px/1.2 var(--tit);margin:0 0 2px}
+
+#aviso{position:fixed;left:50%;bottom:calc(var(--abas) + var(--seguro) + 14px);transform:translate(-50%,20px);opacity:0;
+  background:#2b2e26;color:var(--tx);padding:12px 18px;border-radius:12px;font-size:15px;z-index:9;transition:.2s;
+  pointer-events:none;max-width:calc(100% - 32px);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+body.sem-abas #aviso{bottom:calc(20px + var(--seguro))}
+
+@media (max-width:360px){h1{font-size:26px}.frase-grande{font-size:24px}.abas a{font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){#aviso{transition:none}}

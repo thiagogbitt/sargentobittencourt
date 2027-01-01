@@ -62,6 +62,9 @@ section.alt{background:var(--bg2)}
 
 /* dobra 1 */
 .dobra{padding:32px 0 48px;border-top:0}
+section.apresenta{padding:20px 0 28px;border-top:0}
+.apresenta .peca{display:block;width:100%;max-width:640px;height:auto;margin:0 auto 22px;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.apresenta .quem{font-size:19px;max-width:560px;margin-left:auto;margin-right:auto}
 .para{display:inline-block;font:600 13px/1.3 var(--txt);color:var(--gold2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
 h1{font-size:clamp(30px,8.4vw,48px);text-transform:uppercase;margin-bottom:.5em}
 h1 .sub{display:block;font:500 clamp(19px,4.8vw,24px)/1.35 var(--txt);text-transform:none;color:var(--tx);margin-top:.6em;letter-spacing:0}
@@ -244,6 +247,16 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
 
 <main>
 
+<!-- APRESENTAÇÃO (topo) -->
+<section class="apresenta">
+  <div class="wrap">
+    <img class="peca" src="equipe-respeita-topo.jpg" width="1080" height="720" fetchpriority="high" alt="A equipe segue quem ela respeita. Sargento Bittencourt, veterano das Forças Especiais, de braços cruzados na frente da tropa.">
+    <p class="quem">Sou o <strong>Sargento Bittencourt, veterano das Forças Especiais e empresário.</strong> Fui instrutor dos principais cursos de elite e lidero pessoas há mais de 20 anos.</p>
+    <p class="quem">Depois da farda, entrei numa empresa como coordenador e, em um ano, virei sócio. Liderei equipe no Exército e na empresa, e aprendi que o respeito se ganha nas conversas que o líder não adia.</p>
+    <p class="quem">E agora vou te mostrar o que dizer em cada uma delas, para cobrar a sua equipe sem perder o respeito já na primeira conversa.</p>
+  </div>
+</section>
+
 <!-- DOBRA 1 -->
 <section class="dobra" id="topo">
   <div class="wrap">
@@ -262,7 +275,7 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
       <div class="cartao"><small>Cartão de bolso</small><strong>O que atrasa</strong><p>"Talvez você nem tenha percebido, mas o time sente quando alguém chega depois..."</p></div>
     </div>
 
-    <a class="btn compra" href="#checkout">Quero os 29 roteiros</a>
+    <a class="btn" href="#oferta">Ver o preço</a>
   </div>
 </section>
 
@@ -350,7 +363,7 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
         <li>O que está esgotado e faz hora extra demais</li>
       </ul></div>
     </div>
-    <div class="cta"><a class="btn compra" href="#checkout">Quero os 29 roteiros</a></div>
+    <div class="cta"><a class="btn" href="#oferta">Ver o preço</a></div>
   </div>
 </section>
 
@@ -406,8 +419,10 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
         <tr><td><strong>Briefing do Líder</strong><span class="d">O briefing de missão, os 29 roteiros e o plano de 30 dias.</span></td><td><s>R$ 167</s></td></tr>
         <tr><td><strong>Teste de 2 minutos</strong><span class="d">Mostra qual conversa ter primeiro e quantas horas o adiamento já custou.</span></td><td><s>R$ 27</s></td></tr>
         <tr><td><strong>29 cartões de bolso</strong><span class="d">Cada roteiro numa tela de celular, para abrir 1 minuto antes de entrar na sala.</span></td><td><s>R$ 33</s></td></tr>
-        <tr><td><strong>Aplicativo no celular</strong><span class="d">Agenda das reuniões com pauta pronta, ficha da equipe e painel de evolução.</span></td><td>incluso</td></tr>
-        <tr class="total"><td>Total</td><td><s>R$ 227</s></td></tr>
+        <tr><td><strong>Aplicativo no celular</strong><span class="d">Tudo num ícone na tela do seu celular, com a ficha de cada pessoa da equipe. Abre até sem internet.</span></td><td><s>R$ 70</s></td></tr>
+        <tr><td><strong>Agenda de reuniões</strong><span class="d">Cada conversa marcada no dia, na semana e no mês, já com a pauta pronta para você não chegar de mãos vazias.</span></td><td><s>R$ 60</s></td></tr>
+        <tr><td><strong>Evolução pessoal</strong><span class="d">O seu nível de líder sobe a cada conversa cumprida, e o painel mostra as conversas feitas e os retornos em dia.</span></td><td><s>R$ 40</s></td></tr>
+        <tr class="total"><td>Total</td><td><s>R$ 397</s></td></tr>
       </tbody>
     </table>
     <div class="hoje">
@@ -462,7 +477,7 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
     <details><summary>Não sou líder, faço parte da equipe. Tem algo para mim?</summary><p>Tem. O Ao Comando é o kit de quem quer se posicionar com o chefe: combinar até onde pode decidir sozinho, chegar sempre com a proposta e ser visto pelo resultado. São 21 roteiros, no seu próprio aplicativo. <a href="https://sargentobittencourt.com.br/ao-comando-roteiros/" style="color:var(--gold2)">Conheça o Ao Comando</a>.</p></details>
     <details><summary>Tem vídeo ou aula ao vivo?</summary><p>Não. É um aplicativo para usar: você escolhe o roteiro, marca a conversa na agenda e tem a conversa no mesmo dia.</p></details>
     <details><summary>Como recebo?</summary><p>Na hora: o link de acesso chega no seu e-mail, e você entra com o e-mail da compra no site sargentobittencourt.com.br.</p></details>
-    <div class="cta"><a class="btn compra" href="#checkout">Quero os roteiros agora</a></div>
+    <div class="cta"><a class="btn" href="#oferta">Ver o preço</a></div>
   </div>
 </section>
 
@@ -472,7 +487,7 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
 
 <!-- barra fixa no celular, aparece depois da primeira dobra -->
 <div class="barra" id="barra" aria-hidden="true">
-  <a class="btn compra" href="#checkout" tabindex="-1">Quero os 29 roteiros</a>
+  <a class="btn" href="#oferta" tabindex="-1">Ver o preço</a>
 </div>
 
 <script>

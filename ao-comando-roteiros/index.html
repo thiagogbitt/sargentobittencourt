@@ -183,6 +183,12 @@ h2::after{content:"";display:block;width:56px;height:3px;background:var(--gold);
 .btn:hover{background:var(--gold2)}
 .checks li,.tempos li,.grupo,details,.opcoes p{border:1px solid var(--line)}
 .checks li::before{border-color:var(--verde)}
+/* itens marcáveis com um toque (2027-01-01) */
+.checks li{cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;transition:border-color .15s,background .15s}
+.checks li::before{display:flex;align-items:center;justify-content:center;font:700 15px/1 var(--txt);color:#111}
+.checks li[aria-checked="true"]{border-color:var(--verde);background:rgba(127,163,90,.12)}
+.checks li[aria-checked="true"]::before{content:"\2713";background:var(--verde)}
+.dica-marcar{font-size:15px;color:var(--mut);margin:-4px 0 14px}
 .opcoes p.boa{border-color:var(--verde);background:rgba(127,163,90,.10)}
 .lider{background:var(--bg3);border-left:4px solid var(--gold);border-radius:12px;padding:6px 20px 8px;margin:22px 0}
 .lider h3{margin-top:14px}
@@ -269,6 +275,7 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
 <section class="alt">
   <div class="wrap">
     <h2>Este kit é para você se:</h2>
+    <p class="dica-marcar">Toque nos itens que são a sua realidade.</p>
     <ul class="checks">
       <li>entrega tudo e, na hora da promoção, o escolhido foi outro</li>
       <li>tem mais tarefa do que cabe na semana, e ninguém vê</li>
@@ -475,6 +482,14 @@ section.destaque{background:radial-gradient(100% 60% at 50% 0%,rgba(216,171,60,.
    Todos os botões de compra da página usam este endereço. */
 var CHECKOUT = 'https://pay.hotmart.com/A109301430E'; // <!-- CHECKOUT HOTMART -->
 /* ========================================== */
+(function(){
+  /* itens de "Este kit é para você se:" marcam e desmarcam com um toque (ou com Espaço/Enter no teclado) */
+  var its=document.querySelectorAll('.checks li');
+  for(var k=0;k<its.length;k++){var li=its[k];
+    li.setAttribute('role','checkbox');li.setAttribute('aria-checked','false');li.setAttribute('tabindex','0');
+    li.addEventListener('click',function(){this.setAttribute('aria-checked',this.getAttribute('aria-checked')==='true'?'false':'true');});
+    li.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();this.click();}});}
+})();
 (function(){
   /* leva as UTMs do anúncio até o checkout, para a Hotmart mostrar de qual anúncio veio a venda */
   var q=location.search.replace(/^\?/,''), destino=CHECKOUT+(q?(CHECKOUT.indexOf('?')<0?'?':'&')+q:'');

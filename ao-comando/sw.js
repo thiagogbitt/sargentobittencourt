@@ -1,7 +1,7 @@
 /* Ao Comando · guarda as telas do app no aparelho (o montar_site.py troca o nome e a CAIXA de cada app) para abrir sem internet.
    Sempre tenta a internet primeiro (assim a versão nova chega na hora) e só usa a cópia guardada quando não há conexão.
    Só guarda arquivos do próprio site; a função do banco (outro endereço) nunca passa por aqui. */
-var CAIXA = "ao-comando-4";
+var CAIXA = "ao-comando-5";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener("fetch", function (e) {

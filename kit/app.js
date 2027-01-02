@@ -47,8 +47,26 @@ var TEXTOS={
       individual:{nome:"Conversa individual",assunto:"Conversa individual",com:"",rep:"semanal",hora:"10:00",dur:30,
         sub:"30 minutos, uma vez por semana, com cada pessoa",pauta:["Como você está?","O que andou bem nesta semana","O que travou e como eu posso ajudar","O que combinamos para a próxima semana"]},
       mensal:{nome:"Reunião mensal de resultado",assunto:"Reunião mensal de resultado",com:"A equipe",rep:"mensal",hora:"09:00",dur:60,
-        sub:"1 hora, uma vez por mês",pauta:["O número do mês contra a meta","O que funcionou e vamos repetir","O que não funcionou e o que muda","A meta e o foco do próximo mês","Quem faz o quê, até quando"]}
-    }},
+        sub:"1 hora, uma vez por mês",pauta:["O número do mês contra a meta","O que funcionou e vamos repetir","O que não funcionou e o que muda","A meta e o foco do próximo mês","Quem faz o quê, até quando"]},
+      /* 2027-01-02 (pedido do dono): mais modelos comuns de reunião, para escolher na hora de marcar */
+      feedback:{nome:"Feedback individual",assunto:"Feedback individual",com:"",rep:"nao",hora:"10:00",dur:30,
+        sub:"30 minutos, a dois",pauta:["Como você está?","O que você fez bem desde a última conversa","Um ponto para a gente ajustar juntos","O que você precisa de mim","O que combinamos e até quando"]},
+      meta:{nome:"Alinhamento de meta",assunto:"Alinhamento da meta",com:"A equipe",rep:"nao",hora:"09:00",dur:30,
+        sub:"30 minutos, com a equipe",pauta:["Onde estamos contra a meta","O que está ajudando","O que está travando","O que cada um faz nesta semana","Quando a gente volta a olhar o número"]},
+      novato:{nome:"Funcionário novo",assunto:"Integração do funcionário novo",com:"",rep:"nao",hora:"09:00",dur:45,
+        sub:"45 minutos, no primeiro dia",pauta:["Boas-vindas e apresentação do time","Como o nosso time trabalha","O que se espera nos primeiros 30 dias","Quem procurar para cada dúvida","Como você está se sentindo até aqui"]},
+      crise:{nome:"Crise ou problema",assunto:"Reunião de crise",com:"A equipe",rep:"nao",hora:"10:00",dur:30,
+        sub:"30 minutos, assim que der",pauta:["O que aconteceu, só os fatos","O que já foi feito","O que fazemos agora e quem faz","Como avisamos quem precisa saber","Quando a gente se fala de novo"]},
+      retro:{nome:"Retrospectiva do mês",assunto:"Retrospectiva do mês",com:"A equipe",rep:"mensal",hora:"16:00",dur:45,
+        sub:"45 minutos, uma vez por mês",pauta:["O que deu certo e vamos repetir","O que não deu certo","O que a gente aprendeu","Uma coisa para mudar no próximo mês","Quem se destacou e merece o reconhecimento"]},
+      plano:{nome:"Planejamento da semana",assunto:"Planejamento da semana",com:"A equipe",rep:"semanal",hora:"08:30",dur:20,diaSemana:1,
+        sub:"20 minutos, toda segunda",pauta:["As 3 prioridades da semana","Quem faz o quê","O que pode atrasar e como a gente evita","Quem precisa de ajuda"]}
+    },
+    curtos:{diaria:"Diária",individual:"Semanal 1:1",mensal:"Mensal",feedback:"Feedback individual",meta:"Alinhamento de meta",novato:"Funcionário novo",crise:"Crise ou problema",retro:"Retrospectiva do mês",plano:"Planejamento da semana"},
+    introPassos:[["Descubra","O Teste de 2 minutos mostra qual conversa está pesando mais na sua equipe."],["Prepare","Abra o roteiro, troque o amarelo pelo seu caso e leia o resumo antes de entrar na sala."],["Volte","Depois da conversa, conte como foi. O app marca o retorno e te lembra no dia."]],
+    introEx:{n:1,ele:"Não é culpa minha, é o ônibus que atrasa.",naoI:0},
+    introTempos:[["Situação","Abra a porta e diga o fato, sem opinião."],["Missão","Um verbo e uma frase que fala do time."],["Execução","Perguntas para vocês acharem a saída juntos."],["Retorno","Dias depois, você volta ao assunto."]]
+    },
   "ao-comando":{nome:"Ao Comando",marca:'<span class="k">Ao</span> Comando',plano:"Os 30 dias de confiança",
     busca:"Qual é a conversa? Ex.: prioridade, erro, limite",
     dica:"Fale do seu jeito e use só o que servir. Chegue sempre com a proposta.",
@@ -65,7 +83,7 @@ var TEXTOS={
     fbAbre:"Sargento, aqui vai o meu debriefing do Ao Comando.",fbResp:" Com o meu chefe: ",fbPergunta:"Como está a relação com o seu chefe hoje?",
     semWhats:{20:1},planoLinks:{2:10,3:2,4:1},
     intro:[
-      ["Bem-vindo ao Ao Comando","Aqui estão os roteiros para as conversas difíceis com o seu chefe: o que dizer, em que ordem e como chegar sempre com a proposta."],
+      ["Bem-vindo ao app Ao Comando","Aqui estão os roteiros para as conversas difíceis com o seu chefe: o que dizer, em que ordem e como chegar sempre com a proposta."],
       ["Comece pela tela Hoje","Ela mostra a sua próxima missão, em um botão só. Faça o que ela pede e volte no dia seguinte."],
       ["Marque e acompanhe","Na Agenda você marca as conversas com o chefe. Na Evolução você vê o que já fez e o seu nível subir, do 1 ao 5."]
     ],
@@ -75,7 +93,12 @@ var TEXTOS={
         sub:"15 minutos, toda semana, antes de ele perguntar",pauta:["O que fiz","O que está em risco","O próximo passo"]},
       limites:{nome:"Revisão mensal dos limites",assunto:"Revisão dos limites combinados",com:"Meu chefe",rep:"mensal",hora:"10:00",dur:30,roteiro:1,
         sub:"30 minutos, uma vez por mês",pauta:["O que decidi sozinho neste mês","O que levei ao chefe e por quê","O que proponho passar para mim"]}
-    }}
+    },
+    curtos:{contas:"Prestação de contas",limites:"Revisão dos limites"},
+    introPassos:[["Descubra","O Teste de 2 minutos mostra qual conversa com o seu chefe está pesando mais."],["Prepare","Abra o roteiro, troque o amarelo pelo seu caso e chegue sempre com a proposta."],["Volte","Depois da conversa, conte como foi. O app marca o retorno e te lembra no dia."]],
+    introEx:{n:1,ele:"Agora não dá, estou sem tempo.",naoI:1},
+    introTempos:[["Fato","Abra a porta e diga o que está acontecendo, sem reclamar."],["Posição","O que você pensa, numa frase."],["Proposta","A solução que você traz, pronta para ele dizer sim."],["Compromisso","O que você entrega e quando volta a falar."]]
+    }
 };
 function TX(){return TEXTOS[KIT]}
 function nRot(){return Object.keys(ROT).length}
@@ -94,7 +117,29 @@ function marcaDoKit(){
   var t=TX(), m=$(".marca");if(m)m.innerHTML=t.marca;
   document.title=t.nome+" · Sargento Bittencourt";
   var ap=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(ap)ap.setAttribute("content",t.nome);
+  /* a 2ª aba: a Equipe no Briefing do Líder; o Chefe (limites e relatório) no Ao Comando */
+  var a2=document.querySelector('#abas [data-aba="equipe"]');
+  if(a2&&KIT!=="lider"){a2.href="#/chefe";var s=a2.querySelector("span");if(s)s.textContent="Chefe"}
 }
+/* como o app chama a pessoa (pedido do dono, 2027-01-02) e as iniciais do círculo da Conta */
+function nomeL(){return (E&&E.nome)||(KIT==="lider"?"líder":"")}
+function iniciais(t){t=String(t||"").trim();if(!t)return "·";var p=t.split(/[\s@._-]+/).filter(Boolean);return ((p[0]||"").charAt(0)+((p[1]||"").charAt(0)||"")).toUpperCase()}
+function saudacao(){var h=new Date().getHours();return h<12?"Bom dia":h<18?"Boa tarde":"Boa noite"}
+function ola(){var n=E&&E.nome;return saudacao()+(n?", "+n:"")+"."}
+var IC={
+  play:'<svg viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  zap:'<svg viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/></svg>',
+  ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  card:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6"/></svg>',
+  pes:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg>',
+  mais:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  lapis:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  lupa:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  info:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+  zapCheio:'<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.3-.5 0-1 .2-3.2-.7-2.7-1.1-4.4-3.9-4.5-4-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 1-2.3.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>'
+};
+function atalho(href,ic,txt){return '<a class="atalho" href="'+href+'">'+IC[ic]+esc(txt)+'</a>'}
 
 /* ---------- guardar ---------- */
 /* se o navegador não deixar guardar (aba anônima, página dentro de outra), o app segue funcionando e guarda só enquanto estiver aberto */
@@ -115,6 +160,7 @@ var E;
 function completar(){
   E.cartas=E.cartas||{};E.diasTreino=E.diasTreino||[];E.semanas=E.semanas||{};E.teste=E.teste||null;
   E.agenda=E.agenda||{reunioes:[],feitas:{}};E.agenda.reunioes=E.agenda.reunioes||[];E.agenda.feitas=E.agenda.feitas||{};
+  E.agenda.atas=E.agenda.atas||{}; /* versão 5: a pauta marcada, as notas e os combinados de cada reunião ("id|dia") */
   E.debriefs=E.debriefs||[];
   /* o histórico dos testes (para o antes e depois) começa com o teste que já estava feito */
   if(!E.testes){E.testes=[];if(E.teste&&E.teste.resultados&&K)E.testes.push(resumoTeste(E.teste))}
@@ -132,6 +178,8 @@ function compactar(){
   if(JSON.stringify(E).length<LIMITE)return;
   var f=E.agenda.feitas, ks=Object.keys(f).sort(function(a,b){return (f[a].em||"")<(f[b].em||"")?-1:1});
   ks.slice(0,Math.max(0,ks.length-400)).forEach(function(k){delete f[k]});
+  var at=Object.keys(E.agenda.atas).sort(function(a,b){return a.split("|")[1]<b.split("|")[1]?-1:1});
+  at.slice(0,Math.max(0,at.length-300)).forEach(function(k){delete E.agenda.atas[k]});
   if(E.debriefs.length>300)E.debriefs=E.debriefs.slice(0,300);
   if(E.testes.length>12)E.testes=[E.testes[0]].concat(E.testes.slice(-11));
   if(E.relatorios){var rs=Object.keys(E.relatorios).sort();rs.slice(0,Math.max(0,rs.length-26)).forEach(function(k){delete E.relatorios[k]})}
@@ -202,6 +250,7 @@ function tela(html,opc){
   document.body.classList.toggle("sem-abas",!!opc.semAbas);
   var b=document.querySelector(".barra");if(b)b.remove();
   app.innerHTML=html;
+  var av=$(".conta");if(av&&E)av.textContent=iniciais(E.nome||email());
   if(typeof ligarLembretes==="function")ligarLembretes();
   if(opc.barra){var d=document.createElement("div");d.className="barra";d.innerHTML=opc.barra;document.body.appendChild(d)}
   document.querySelectorAll("#abas a").forEach(function(a){a.classList.toggle("ativa",a.dataset.aba===opc.aba)});
@@ -251,16 +300,66 @@ function sair(){
   location.hash="#/";rota();
 }
 
-/* ---------- apresentação: 3 telas curtas na primeira vez ---------- */
+/* ---------- primeiro acesso (versão 5, prévia aprovada pelo dono em 2027-01-02) ----------
+   boas-vindas, como você quer ser chamado, os 3 passos, como ler um roteiro, o segredo do kit,
+   a equipe (só no Briefing do Líder) e o Teste de 2 minutos. Depois, o Hoje mostra os Primeiros passos. */
 function irPara(h){if(location.hash===h)rota();else location.hash=h}
-function fimIntro(){E.introVista=1;salvar();irPara("#/")}
+function fimIntro(destino){E.introVista=1;salvar();irPara(destino||"#/")}
+var ESCUDO='<img class="escudo" src="icone.svg" alt="">';
+function INTRO(){return KIT==="lider"?["boas","nome","passos","ler","segredo","equipe","teste"]:["boas","nome","passos","ler","segredo","teste"]}
+function balaoH(t){return '<div class="balao">"'+t+'"</div>'}
+function bisuH(t,rot){return '<div class="bisu">'+IC.info+'<span><b>'+(rot||"Bisu")+':</b> '+t+'</span></div>'}
+function eleH(t){return '<div class="ele">"'+t+'"</div>'}
+/* o exemplo do primeiro acesso vem do próprio kit (roteiro 1), que só chega depois do login: nenhuma fala do kit fica no código público */
+function exemploIntro(){var e=TX().introEx||{}, r=ROT[e.n||1], falas=function(rot){var c=r&&r.campos.filter(function(x){return x.rotulo===rot||x.tipo===rot})[0];return c?separar(c.html).filter(function(p){return p.f!==undefined}).map(function(p){return p.f.replace(/<[^>]+>/g,"")}):[]};
+  var fa=falas("Abertura"), na=falas("evite");
+  return {fala:fa[0]||"Podemos conversar um minuto?",ele:e.ele||"",nao:na[e.naoI||0]||na[0]||""}}
 function telaIntro(i){
-  var I=TX().intro, p=I[i];if(!p)return fimIntro();
-  tela('<div class="intro"><div class="pontos">'+I.map(function(x,k){return '<i class="'+(k===i?"on":"")+'"></i>'}).join("")+'</div>'+
-    '<div class="rot">'+(i+1)+' de '+I.length+'</div><h1>'+esc(p[0])+'</h1><p class="mu">'+esc(p[1])+'</p></div>',
-    {semAbas:true,barra:'<button class="btn sec" id="ipula" style="flex:0 0 34%">Pular</button><button class="btn" id="isegue">'+(i+1<I.length?"Continuar":"Começar")+'</button>'});
-  $("#ipula").onclick=fimIntro;
-  $("#isegue").onclick=function(){if(i+1<I.length)location.hash="#/intro/"+(i+1);else fimIntro()};
+  var I=INTRO(), et=I[i], t=TX(), ex=exemploIntro();if(!et)return fimIntro();
+  var pts='<div class="pontos">'+I.map(function(x,k){return '<i class="'+(k<=i?"on":"")+'"></i>'}).join("")+'</div>', h="", seg="Continuar", pula=false;
+  if(et==="boas"){pula=true;seg="Começar";
+    h=ESCUDO+'<div class="rot" style="margin-top:18px">'+(KIT==="lider"?"Bem-vindo ao ":"Bem-vindo ao app ")+esc(t.nome)+'</div><h1 style="font-size:31px">A sua primeira conversa difícil fica pronta hoje.</h1>'+
+      '<p class="mu">Você não precisa ler tudo. O app te leva passo a passo: qual conversa ter, o que falar e o que fazer depois.</p>'+
+      '<p class="mu peq" style="margin-top:14px">Sargento Bittencourt, veterano das Forças Especiais e empresário</p>'}
+  else if(et==="nome"){
+    h='<div class="rot">Antes de tudo</div><h1>Como você quer ser chamado?</h1><p class="mu">É assim que o app vai falar com você todo dia. Dá para mudar depois, na Conta.</p>'+
+      '<input class="inp" id="nomeIn" maxlength="30" autocomplete="given-name" placeholder="Seu nome ou apelido" value="'+esc(E.nome||"")+'">'+
+      '<div class="chips" id="nomeSug" style="margin-top:10px">'+(KIT==="lider"?["Chefe","Líder","Gerente"]:["Chefe"]).map(function(n){return '<button type="button" data-v="'+n+'" aria-pressed="'+(E.nome===n)+'">'+n+'</button>'}).join("")+'</div>'+
+      '<div class="cartao" style="margin-top:16px"><div class="rot">Vai aparecer assim</div><h2 id="nomeVer" style="margin:0">'+esc(saudacao()+", "+(E.nome||"…")+".")+'</h2></div>'}
+  else if(et==="passos"){
+    h='<div class="rot">Como o app funciona</div><h1>3 passos para cada conversa</h1>'+
+      t.introPassos.map(function(x,k){return '<div class="cartao n3"><b>'+(k+1)+'</b><div><strong>'+x[0]+'</strong><p>'+x[1]+'</p></div></div>'}).join("")+
+      '<p class="dica">Cada passo feito conta uma missão, e o seu nível sobe do 1 ao 5.</p>'}
+  else if(et==="ler"){seg="Entendi";
+    h='<div class="rot">Como ler um roteiro</div><h1>Só o dourado sai da sua boca</h1>'+
+      '<div class="fase">O que você fala</div>'+balaoH(ex.fala)+
+      '<div class="fase" style="margin-top:14px">O que '+(KIT==="lider"?"ele":"o chefe")+' pode dizer</div>'+eleH(ex.ele)+
+      '<div class="fase" style="margin-top:14px">Bisu do Sargento</div>'+bisuH("dica para você. Não se fala em voz alta.")+
+      '<div class="fase" style="margin-top:14px">Não fale</div><div class="nao" style="margin-top:0"><p style="margin:0">"'+ex.nao+'"</p></div>'+
+      '<p class="dica">O que está em <mark class="pre">amarelo</mark> você troca pelo seu caso: o nome, o dia, o número.</p>'}
+  else if(et==="segredo"){
+    h='<div class="rot">O segredo do kit</div><h1>Não é para decorar. É para pegar a sequência.</h1>'+
+      '<p class="mu">Fale do seu jeito. Se você fala "tu", fale "tu". O que importa é a ordem da conversa, não as palavras exatas. Use só o que servir: a história, por exemplo, é opcional.</p>'+
+      '<div class="cartao"><div class="rot">Os 4 tempos de toda conversa</div>'+t.introTempos.map(function(x,k){return '<div class="passo"><div class="rot">'+(k+1)+' · '+x[0]+'</div><p class="mu">'+x[1]+'</p></div>'}).join("")+'</div>'+
+      '<div class="cartao n3"><b style="font-size:0">'+IC.card.replace("<svg",'<svg style="width:20px;height:20px;stroke:#e6c572;fill:none;stroke-width:1.7"')+'</b><div><strong>Os cartões de bolso</strong><p>Cada roteiro vira um cartão. Em 2 minutos por dia, você treina a sequência até ela sair natural, sem papel na mão e sem parecer ensaiado.</p></div></div>'+
+      '<div class="cartao destaque"><p class="fala" style="margin:0">Depois que você pegar a sequência, vai conduzir qualquer conversa difícil, até as que não estão no app.</p></div>'}
+  else if(et==="equipe"){var ps=E.equipe.filter(ativa);seg=ps.length?"Continuar":"Fazer isso depois";
+    h='<div class="rot">A sua equipe</div><h1>Quem você lidera?</h1><p class="mu">Ponha 2 ou 3 pessoas agora. Cada uma ganha uma ficha com as conversas, os combinados e os retornos. Use o nome ou um apelido: fica só na sua conta.</p>'+
+      '<form id="eqf" class="linha-f"><input class="inp" id="eqn" maxlength="40" autocomplete="off" placeholder="Nome ou apelido"><button class="btn mini">Pôr</button></form>'+
+      '<div class="chips" style="margin-top:12px">'+ps.map(function(p){return '<button type="button" aria-pressed="true">'+esc(p.nome)+'</button>'}).join("")+'</div>'}
+  else if(et==="teste"){seg="Fazer o teste agora";pula=true;
+    h='<div class="rot">Tudo pronto</div><h1>Agora, o Teste de 2 minutos</h1><p class="mu">Só com toques. No fim, ele mostra a conversa que pesa mais e já marca a sua primeira missão.</p>'+
+      '<div class="cartao"><strong>O que você ganha</strong><ul class="mu" style="margin:8px 0 0;padding-left:18px;font-size:14.5px"><li>O mapa '+(KIT==="lider"?"da sua liderança":"da relação com o seu chefe")+' em 3 cores</li><li>A primeira conversa escolhida para você</li><li>O antes e depois, quando refizer em 30 dias</li></ul></div>'+
+      (instalado()?"":'<a class="cartao" href="#/instalar" style="display:flex;gap:12px;align-items:center;text-decoration:none"><div style="flex:1"><strong>Dica: ponha o app na tela do celular</strong><div class="peq mu">Vira um ícone e abre até sem internet.</div></div><span class="selo">Como</span></a>')}
+  tela('<div class="intro">'+pts+h+'</div>',{semAbas:true,barra:(pula?'<button class="btn sec" id="ipula" style="flex:0 0 32%">Pular</button>':"")+'<button class="btn" id="isegue">'+seg+'</button>'});
+  function guardaNome(){var n=$("#nomeIn");if(n){E.nome=n.value.trim().slice(0,30);salvar()}}
+  var p=$("#ipula");if(p)p.onclick=function(){guardaNome();fimIntro()};
+  $("#isegue").onclick=function(){guardaNome();if(i+1<I.length)location.hash="#/intro/"+(i+1);else fimIntro(E.teste&&E.teste.missao?"#/":"#/teste")};
+  var ni=$("#nomeIn");if(ni){var ver=function(){$("#nomeVer").textContent=saudacao()+", "+(ni.value.trim()||"…")+"."};
+    ni.oninput=function(){app.querySelectorAll("#nomeSug button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v===ni.value.trim())});ver()};
+    escolha("#nomeSug",function(v){ni.value=v;ver()})}
+  var ef=$("#eqf");if(ef)ef.onsubmit=function(e){e.preventDefault();var v=$("#eqn").value.trim();if(!v)return;
+    E.equipe.push({id:novoId("p"),nome:v.slice(0,40),criado:hoje()});salvar();telaIntro(i);$("#eqn").focus()};
 }
 
 /* ---------- Hoje: a próxima missão, em um botão só ---------- */
@@ -288,52 +387,66 @@ function filaDoDia(){
     l.push({rot:"Reunião de hoje"+(o.r.hora?" · "+o.r.hora:""),tit:o.r.assunto,sub:comQuem(o.r),href:"#/reuniao/"+o.r.id+"/"+o.iso,btn:passou?"Como foi?":"Ver a reunião e a pauta"})});
   return l;
 }
+/* os Primeiros passos (versão 5): aparecem no Hoje até os 4 estarem feitos */
+function primeirosPassos(){
+  var m=E.teste&&E.teste.missao, ps=KIT==="lider"?E.equipe.filter(ativa).length:0;
+  var it=[{t:"Fazer o Teste de 2 minutos",s:"Mostra a conversa que pesa mais",ok:!!m,href:"#/teste"},
+    KIT==="lider"?{t:"Pôr a sua equipe",s:ps?plural(ps,"pessoa")+" na equipe":"2 ou 3 pessoas já bastam",ok:ps>0,href:"#/equipe"}
+      :{t:"Escrever os seus limites",s:"O que você decide sozinho e o que leva ao chefe",ok:!!(E.limites.sozinho||E.limites.levo),href:"#/limites"},
+    {t:"Preparar a primeira conversa",s:m&&ROT[m.n]?m.n+" · "+ROT[m.n].titulo:"O roteiro que o teste escolher",ok:!!(m&&(preparado(m.n)||E.debriefs.length)),href:m?"#/preparar/"+m.n:"#/teste"},
+    {t:"Pôr o app na tela do celular",s:"Abre num toque, até sem internet",ok:instalado()||!!E.instalou,href:"#/instalar"}];
+  return it;
+}
 function telaHoje(){
   var l=filaDoDia(), agora=l.filter(function(x){return !x.depois}), principal=agora[0], resto=l.filter(function(x){return x!==principal});
-  var h='<div class="rot">Hoje · '+esc(diaLongo(hoje()))+'</div>';
-  if(principal){
-    h+='<div class="cartao destaque"><div class="rot">'+principal.rot+'</div><h2>'+esc(principal.tit)+'</h2><p class="mu">'+principal.sub+'</p>'+
+  var pp=primeirosPassos(), ppFeitos=pp.filter(function(x){return x.ok}).length, comPP=ppFeitos<pp.length&&!E.ppFechado;
+  var h='<div class="rot">'+esc(maiuscula(diaLongo(hoje())))+'</div><h1>'+esc(ola())+'</h1>';
+  if(comPP){
+    var prox=pp.filter(function(x){return !x.ok})[0];
+    h+='<div class="cartao destaque pp"><div class="linha-n"><span class="rot" style="color:var(--gold2);margin:0">Primeiros passos</span><span>'+ppFeitos+' de '+pp.length+'</span></div>'+
+      '<div class="progresso" style="margin:10px 0 4px"><b style="width:'+(ppFeitos*100/pp.length)+'%"></b></div>'+
+      pp.map(function(x){return '<a class="item'+(x.ok?" ok":"")+'" href="'+x.href+'"><span class="box">'+(x.ok?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>':"")+'</span><span class="txt">'+esc(x.t)+'<small>'+esc(x.s)+'</small></span>'+(x===prox?'<span class="selo ouro">agora</span>':'<span class="seta">›</span>')+'</a>'}).join("")+
+      '<a class="btn" href="'+prox.href+'">'+esc(prox.t)+'</a></div>';
+    if(principal&&principal.href===prox.href)principal=null;
+    if(principal)resto.unshift(principal);
+  }else if(principal){
+    h+='<div class="cartao destaque"><div class="rot" style="color:var(--gold2)">'+principal.rot+'</div><h2>'+esc(principal.tit)+'</h2><p class="mu">'+principal.sub+'</p>'+
       '<a class="btn" href="'+principal.href+'">'+principal.btn+'</a>'+(principal.extra?'<div class="btns" style="margin-bottom:0">'+principal.extra+'</div>':"")+'</div>';
   }else{
-    h+='<div class="cartao destaque"><div class="rot">Missão do dia</div><h2>Missão do dia cumprida</h2><p class="mu">Nada pendente para hoje. Volte amanhã, ou marque a próxima reunião na Agenda.</p>'+
+    h+='<div class="cartao destaque"><div class="rot" style="color:var(--gold2)">Missão do dia</div><h2>Missão do dia cumprida</h2><p class="mu">Nada pendente para hoje. Volte amanhã, ou marque a próxima reunião na Agenda.</p>'+
       '<a class="btn sec" href="#/agenda">Abrir a agenda</a></div>';
   }
-  var extras=resto.map(function(x){return item(x.href,"",esc(x.tit),"",x.rot)});
-  if(E.teste&&E.teste.missao&&E.testes.length&&!testeVence())extras.push(item("#/refazer","","Refazer o teste","","Já faz 30 dias: veja o que mudou"));
+  h+='<div class="atalhos">'+atalho("#/agora","play","Vou ter uma conversa agora")+atalho("#/marcar","cal","Marcar reunião")+atalho("#/debriefings","ok","Como foi a conversa")+atalho("#/treinar","card","Treinar 2 min")+'</div>';
+  /* a lista do dia: a agenda de hoje e o que mais pede você */
+  var os=ocorrencias(hoje(),hoje()), dia=os.map(itemOcorrencia);
+  resto.forEach(function(x){if(x.href.indexOf("#/reuniao/")!==0)dia.push(item(x.href,"",esc(x.tit),"",x.rot))});
+  if(E.teste&&E.teste.missao&&E.testes.length&&!testeVence())dia.push(item("#/refazer","","Refazer o teste","","Já faz 30 dias: veja o que mudou"));
   if(KIT==="ao-comando"){
     var dw=new Date().getDay(), rel=E.relatorios[segundaDe(hoje())];
-    if((dw===4||dw===5)&&!(rel&&rel.enviado))extras.push(item("#/relatorio","","Relatório da semana","","Preste contas antes de ele perguntar"));
+    if((dw===4||dw===5)&&!(rel&&rel.enviado))dia.push(item("#/relatorio","","Relatório da semana","","Preste contas antes de ele perguntar"));
   }
-  if(extras.length)h+='<div class="rot" style="margin-top:4px">Também para hoje</div><ul class="lista">'+extras.join("")+'</ul>';
+  h+='<div class="sec-t">Para hoje <a href="#/agenda">Ver a semana ›</a></div>'+(dia.length?'<ul class="lista">'+dia.join("")+'</ul>':'<div class="cartao"><p class="mu" style="margin:0">Nada marcado para hoje.</p></div>');
   var p=nivel();
-  h+='<a class="cartao patente" href="#/evolucao" style="display:flex;text-decoration:none">'+insignia(p.i)+'<div><div class="rot" style="margin:0">Seu nível</div><b>'+p.nome+'</b>'+
-    '<div class="progresso" style="margin:6px 0 4px"><b style="width:'+p.pct+'%"></b></div>'+
-    (p.prox?'<div class="peq mu">'+plural(p.falta,"missão","missões")+' para o '+p.prox+'</div>':'<div class="peq mu">O nível mais alto</div>')+'</div><span class="seta">›</span></a>';
-  var lis=[item("#/agora","","Vou ter uma conversa agora","","O cartão para ler em 1 minuto"),
-    item("#/debriefings","","Meus debriefings","",resumoDebriefs())];
-  if(KIT==="lider")lis.push(item("#/equipe","","Minha equipe","",E.equipe.filter(ativa).length?plural(E.equipe.filter(ativa).length,"pessoa"):"A ficha de cada pessoa, com as conversas e os retornos"));
-  else{lis.push(item("#/limites","","Meus limites combinados","",ultimoAlinhamentoTxt()));
-    lis.push(item("#/relatorio","","Relatório da semana","","A prestação de contas em 3 linhas, pronta para o WhatsApp"))}
-  lis.push(item("#/briefing","","Briefing da missão","",E.briefingLido?"Como o kit funciona e o método":"Leia antes da primeira conversa"));
-  h+='<ul class="lista">'+lis.join("")+'</ul>';
-  if(!instalado()&&!E.semInstalar)h+='<div class="cartao"><div class="rot">Deixe o kit à mão</div><h2>Ponha na tela do celular</h2>'+
-    '<p class="mu">Vira um ícone, como um aplicativo, e abre mesmo sem internet depois da primeira vez.</p>'+comoInstalar()+
-    '<button class="btn sec" id="seminst" style="margin-top:8px">Agora não</button></div>';
+  h+='<a class="cartao" href="#/evolucao" style="display:block;text-decoration:none"><div class="linha-n"><b>Seu nível · '+p.nome+'</b><span>'+(p.prox?plural(p.falta,"missão","missões")+" para o "+p.prox:"O nível mais alto")+'</span></div>'+
+    '<div class="progresso" style="margin:10px 0 0"><b style="width:'+p.pct+'%"></b></div></a>';
+  if(!comPP&&!instalado()&&!E.semInstalar&&!E.instalou)h+='<div class="cartao" style="display:flex;gap:12px;align-items:center"><a href="#/instalar" style="flex:1;text-decoration:none"><strong>Ponha o app na tela do celular</strong><div class="peq mu">Abre num toque, até sem internet.</div></a>'+
+    '<a class="selo" href="#/instalar" style="text-decoration:none">Como</a><button class="selo" id="seminst" style="border:0">Agora não</button></div>';
+  if(comPP&&ppFeitos>=2)h+='<p class="dica" style="text-align:center"><button id="ppfecha" style="background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13.5px">Esconder os primeiros passos</button></p>';
   tela(h,{aba:"hoje"});
-  ligarInstalar();
   var si=$("#seminst");if(si)si.onclick=function(){E.semInstalar=1;salvar();telaHoje()};
+  var pf=$("#ppfecha");if(pf)pf.onclick=function(){E.ppFechado=1;salvar();telaHoje()};
 }
 
 /* ---------- briefing ---------- */
 function telaBriefing(){
   var idx=K.briefing.map(function(b,i){return '<li><a class="item" href="#/briefing/'+i+'"><span class="txt">'+esc(b.titulo)+'</span><span class="seta">›</span></a></li>'}).join("");
-  tela('<a class="voltar" href="#/">‹ Hoje</a><h1>Briefing da missão</h1><ul class="lista">'+idx+'</ul>',{aba:"hoje"});
+  tela('<a class="voltar" href="#/conta">‹ Conta</a><h1>Como usar o app<span class="velho">o antigo "Briefing da missão"</span></h1><ul class="lista">'+idx+'</ul>',{aba:"hoje"});
 }
 function telaBriefingParte(i){
   var b=K.briefing[i];if(!b)return telaBriefing();
   if(i===K.briefing.length-1&&!E.briefingLido){E.briefingLido=1;salvar()}
   var prox=K.briefing[i+1];
-  tela('<a class="voltar" href="#/briefing">‹ Briefing da missão</a><h1>'+esc(b.titulo)+'</h1>'+(i===0?audioHtml("briefing","Boas-vindas do Sargento"):"")+'<div class="texto">'+b.html+'</div>'+
+  tela('<a class="voltar" href="#/briefing">‹ Como usar o app</a><h1>'+esc(b.titulo)+'</h1>'+(i===0?audioHtml("briefing","Boas-vindas do Sargento"):"")+'<div class="texto">'+b.html+'</div>'+
     '<div class="btns">'+(prox?'<a class="btn" href="#/briefing/'+(i+1)+'">'+esc(prox.titulo)+' ›</a>':(E.teste&&E.teste.missao?'<a class="btn" href="#/">Voltar para o Hoje</a>':'<a class="btn" href="#/teste">Fazer o Teste de 2 minutos</a>'))+'</div>',{aba:"hoje"});
 }
 
@@ -351,28 +464,31 @@ function buscar(q){
   return indice().map(function(x){var pt=0;ps.forEach(function(p){if(x.tit.indexOf(p)>=0)pt+=10;else if(x.tudo.indexOf(p)>=0)pt+=1;else pt-=100});return {n:x.n,pt:pt}})
     .filter(function(x){return x.pt>0}).sort(function(a,b){return b.pt-a.pt||a.n-b.n}).map(function(x){return x.n});
 }
-function telaGrupos(destino){
-  destino=destino||"r";
-  var t=destino==="agora"?"Qual conversa você vai ter?":(K.roteirosTitulo||"Os "+nRot()+" roteiros");
-  var lis=K.grupos.map(function(g,gi){return item("#/g/"+gi+(destino==="agora"?"/agora":""),"",esc(g.nome),"",plural(g.roteiros.length,"roteiro"))}).join("");
-  tela((destino==="agora"?'<a class="voltar" href="#/">‹ Hoje</a>':"")+'<h1>'+esc(t)+'</h1>'+(destino==="agora"?"":'<details class="ex"><summary>Como cada roteiro funciona</summary><div class="texto" style="margin-top:10px">'+K.roteirosIntro+'</div></details>')+
-    '<div class="campo-f busca"><input id="busca" type="search" autocomplete="off" placeholder="'+esc(TX().busca)+'"></div><div id="resbusca"></div>'+
-    '<div id="grupos"><p class="mu">Ou escolha o grupo.</p><ul class="lista">'+lis+'</ul></div>',{aba:destino==="agora"?"hoje":"roteiros"});
-  var pre=destino==="agora"?"#/agora/":"#/r/";
-  $("#busca").oninput=function(){
-    var q=this.value.trim(),ns=buscar(q);
-    $("#grupos").hidden=!!q;
-    $("#resbusca").innerHTML=!q?"":(ns.length?'<ul class="lista">'+ns.map(function(n){return item(pre+n,n,esc(ROT[n].titulo),"",esc(K.grupos[GRUPO_DE[n]].nome))}).join("")+'</ul>'
-      :'<p class="mu">Nada com essa palavra. Tente outra, ou escolha o grupo abaixo.</p>');
-    if(q&&!ns.length)$("#grupos").hidden=false;
-  };
+/* Roteiros (versão 5): busca no topo, os grupos em botões que filtram na hora e todos os roteiros à vista */
+var RG={grupo:-1,busca:""};
+function segRoteiros(on){var n=filaHoje().length;
+  return '<div class="seg"><a href="#/roteiros" class="'+(on==="ler"?"on":"")+'">Ler</a><a href="#/treino" class="'+(on==="treino"?"on":"")+'">Treinar'+(n?" · "+n+" hoje":"")+'</a></div>'}
+function telaGrupos(destino,gi){
+  destino=destino||"r";var agora=destino==="agora", pre=agora?"#/agora/":"#/r/";
+  if(gi!==undefined&&!isNaN(gi))RG.grupo=K.grupos[gi]?gi:-1;
+  var grupos=[["-1","Todos"]].concat(K.grupos.map(function(g,i){return [String(i),g.nome]}));
+  tela((agora?'<a class="voltar" href="#/">‹ Hoje</a><h1>Qual conversa você vai ter?</h1>':segRoteiros("ler"))+
+    '<label class="busca">'+IC.lupa+'<input id="busca" type="search" autocomplete="off" placeholder="'+esc(TX().busca)+'" value="'+esc(RG.busca)+'"></label>'+
+    '<div class="chips rola" id="rgr">'+grupos.map(function(g){return '<button data-v="'+g[0]+'" aria-pressed="'+(String(RG.grupo)===g[0])+'">'+esc(g[1])+'</button>'}).join("")+'</div>'+
+    '<div id="rl"></div>'+
+    (agora?"":'<details class="ex"><summary>Como cada roteiro funciona</summary><div class="texto" style="margin-top:10px">'+K.roteirosIntro+'</div></details>'),{aba:agora?"hoje":"roteiros"});
+  function lista(){
+    var q=RG.busca.trim(), ns=q?buscar(q):Object.keys(ROT).map(Number).sort(function(a,b){return a-b});
+    if(RG.grupo>=0)ns=ns.filter(function(n){return GRUPO_DE[n]===RG.grupo});
+    $("#rl").innerHTML='<div class="sec-t">'+plural(ns.length,"roteiro")+'</div>'+(ns.length?'<ul class="lista">'+ns.map(function(n){
+      var dir=preparado(n)?'<span class="selo verde">preparado</span>':seloCarta(n);
+      return item(pre+n,n,esc(ROT[n].titulo),dir,esc(K.grupos[GRUPO_DE[n]].nome))}).join("")+'</ul>':'<div class="cartao"><p class="mu" style="margin:0">Nada com essa palavra. Tente outra, ou toque em Todos.</p></div>');
+  }
+  lista();
+  escolha("#rgr",function(v){RG.grupo=+v;lista()});
+  $("#busca").oninput=function(){RG.busca=this.value;lista()};
 }
-function telaGrupo(gi,destino){
-  var g=K.grupos[gi];if(!g)return telaGrupos();
-  var pre=destino==="agora"?"#/agora/":"#/r/";
-  var lis=g.roteiros.map(function(r){return item(pre+r.n,r.n,esc(r.titulo),seloCarta(r.n))}).join("");
-  tela('<a class="voltar" href="'+(destino==="agora"?"#/agora":"#/roteiros")+'">‹ Grupos</a><div class="rot">'+esc(g.nome)+'</div><h1>Qual é o problema?</h1><ul class="lista">'+lis+'</ul>',{aba:destino==="agora"?"hoje":"roteiros"});
-}
+function telaGrupo(gi,destino){return telaGrupos(destino==="agora"?"agora":"r",gi)}
 function seloCarta(n){
   var c=E.cartas[n];
   if(c&&c.dominada)return '<span class="selo ouro">Dominada</span>';
@@ -447,33 +563,85 @@ function roteiroHtml(r){
   if(resto.length)h+='<div class="cartao texto">'+resto.map(function(c){return faseHtml(c)}).join("")+'</div>';
   return h;
 }
+/* versão 5 (pedido do dono: "não ficou claro o que é bisu e o que ele tem que falar"):
+   o que está entre aspas no texto do kit é o que se fala (balão dourado); o resto é o bisu (dica, não se fala).
+   Nada do texto muda: só a forma de mostrar. */
+function separar(html){
+  /* as aspas de dentro das marcas (class="pre") não contam como fala */
+  html=String(html||"").replace(/(\w+)="([^"]*)"/g,function(a,k,v){return k+"=\u0001"+v+"\u0001"});
+  var out=[], re=/"([^"]+)"/g, m, u=0, volta=function(s){return s.replace(/\u0001/g,'"')};
+  function bisu(t){t=volta(t);var x=t.replace(/<[^>]+>/g,"").replace(/^[\s.,;:]+|[\s,;:]+$/g,"");if(x.length>1)out.push({b:t.trim().replace(/^[.,;:]\s*/,"")})}
+  while((m=re.exec(html))){bisu(html.slice(u,m.index));out.push({f:volta(m[1])});u=re.lastIndex}
+  bisu(html.slice(u));
+  return out;
+}
+function maiusc1(t){return t.replace(/^(<[^>]+>)*([a-zà-ú])/,function(a,b,c){return (b||"")+c.toUpperCase()})}
+function falasHtml(html,rotBisu){
+  return separar(html).map(function(p){if(p.f!==undefined)return balaoH(p.f);
+    var m=/^<strong>([^<]+)<\/strong>\.?$/.exec(p.b);
+    if(m)return '<p style="margin:0 0 8px;font:600 16px/1.3 var(--tit);color:var(--gold2)">A missão: '+m[1].replace(/\.$/,"")+'</p>';
+    return bisuH(maiusc1(p.b),rotBisu)}).join("");
+}
+function naoHtml(c){var ps=separar(c.html), fs=ps.filter(function(p){return p.f!==undefined}), bs=ps.filter(function(p){return p.b});
+  return '<div class="nao"><div class="rot">Não fale</div>'+fs.map(function(p){return '<p>"'+p.f+'"</p>'}).join("")+bs.map(function(p){return '<p style="text-decoration:none">'+maiusc1(p.b)+'</p>'}).join("")+'</div>'}
+function LEG(){return '<div class="leg"><span><i class="lf"></i>O que você fala</span><span><i class="lb"></i>Bisu: dica do Sargento, não se fala</span></div>'}
+function roteiroNovo(r,modo){
+  var n=r.n, h=LEG();
+  if(modo==="curto"){
+    var c=K.cartoes[n];
+    if(c)h+=c.linhas.map(function(l){var rui=/reagir|disser|vier/i.test(l.rotulo);
+      return rui?'<div class="bloco-x"><div class="rot">'+esc(l.rotulo)+'</div>'+falasHtml(l.html)+'</div>':'<div class="passo2"><div class="fase">'+esc(l.rotulo)+'</div>'+falasHtml(l.html)+'</div>'}).join("");
+    var ev=r.campos.filter(function(x){return x.tipo==="evite"})[0];if(ev)h+=naoHtml(ev);
+    return seu(n,h);
+  }
+  var antes=r.campos.filter(function(c){return !NO_TEMPO(c.rotulo)&&(c.tipo==="passo"||c.tipo==="antes")});
+  if(antes.length)h+='<div class="tempo-t">Antes de começar</div>'+antes.map(function(c){return '<div class="passo2"><div class="fase">'+esc(c.rotulo)+'</div>'+falasHtml(c.html)+'</div>'}).join("");
+  var k=0;
+  TEMPOS().forEach(function(t,ti){
+    var fs=t.fases.map(function(f){var c=r.campos.filter(function(x){return x.rotulo===f[0]})[0];if(!c)return "";
+      if(c.rotulo==="Retorno")return "";
+      k++;return '<div class="passo2'+(c.pula?" campo pula":"")+'"><div class="fase">'+k+' · '+esc(c.rotulo)+(c.extra&&c.rotulo!=="Retorno"?' <em>('+esc(c.extra)+')</em>':"")+'</div>'+falasHtml(c.html)+'</div>'}).join("");
+    var ret=t.fases.some(function(f){return f[0]==="Retorno"})&&r.campos.filter(function(x){return x.rotulo==="Retorno"})[0];
+    if(ret){var ps=separar(ret.html), quando=ps[0]&&ps[0].b?ps[0].b.replace(/[.:]\s*$/,""):"";
+      fs+='<div class="bloco-x"><div class="linha-n" style="margin-bottom:8px"><span class="rot" style="color:var(--gold2);margin:0">Retorno · depois da conversa</span>'+(quando?'<span class="selo ouro">'+quando+'</span>':"")+'</div>'+
+        '<p class="peq mu" style="margin:0 0 10px">É uma segunda conversa, rápida, dias depois. Ao registrar como foi a conversa, você marca o dia e o app te lembra.</p>'+
+        (quando?bisuH("volte ao assunto "+quando+"."):"")+
+        ps.slice(quando?1:0).map(function(p){return p.f!==undefined?balaoH(p.f):bisuH(maiusc1(p.b))}).join("")+'</div>'}
+    if(fs)h+='<div class="tempo-t"><span>'+(ti+1)+'</span>'+t.nome+(t.sub?' <em>('+t.sub+')</em>':"")+'</div>'+fs;
+  });
+  r.campos.filter(function(c){return c.tipo==="reacao"}).forEach(function(c){
+    h+='<div class="bloco-x"><div class="rot">'+esc(c.rotulo)+'</div><div class="fase">Você responde</div>'+falasHtml(c.html)+
+      '</div>'});
+  r.campos.filter(function(c){return c.tipo==="evite"}).forEach(function(c){h+=naoHtml(c)});
+  r.campos.filter(function(c){return c.tipo==="porque"}).forEach(function(c){h+='<div class="cartao">'+bisuH(maiusc1(c.html),"Bisu · "+c.rotulo.toLowerCase())+'</div>'});
+  return seu(n,h);
+}
 function telaRoteiro(n){
   var r=ROT[n];if(!r)return telaGrupos();
   E.lidos=E.lidos||{};if(!E.lidos[n]){E.lidos[n]=1;salvar()}
-  var gi=GRUPO_DE[n];
-  tela('<a class="voltar" href="#/g/'+gi+'">‹ '+esc(K.grupos[gi].nome)+'</a>'+
-    '<div class="rot">Roteiro '+n+' de '+nRot()+'</div><h1>'+esc(r.titulo)+'</h1>'+audioHtml(String(n),"Ouça o Sargento neste roteiro")+
-    (temAmarelo(r)?(preparado(n)?'<p class="dica">Esta é a <mark class="pre seu">sua conversa</mark>, já com o seu caso.</p>':DICA())+
-      '<a class="btn sec" href="#/preparar/'+n+'" style="margin-bottom:14px">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':"")+
+  var gi=GRUPO_DE[n], modo=RG.modo||"curto";
+  tela('<a class="voltar" href="#/roteiros">‹ Roteiros</a>'+
+    '<div class="rot">Roteiro '+n+' de '+nRot()+' · '+esc(K.grupos[gi].nome)+'</div><h1>'+esc(r.titulo)+'</h1>'+audioHtml(String(n),"Ouça o Sargento neste roteiro")+
+    (preparado(n)?'<p style="margin:-4px 0 12px"><span class="selo verde">a sua conversa, já com o seu caso</span></p>':"")+
     (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
-    seu(n,roteiroHtml(r))+
-    '<div class="cartao bolso-bloco"><div class="tempo-t">Cartão de bolso <em>(você pode treinar isso)</em></div>'+seu(n,bolsoHtml(n))+
-    '<a class="btn" href="#/carta/'+n+'" style="margin-top:14px">Treinar este cartão</a></div>'+
-    '<div class="btns"><a class="btn sec" href="#/agora/'+n+'">Vou ter essa conversa agora</a>'+
-    '<a class="btn sec" href="#/marcar/roteiro/'+n+'">Marcar na agenda</a>'+
-    (TX().semWhats[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>'+
+    '<div class="seg" id="rmodo"><button data-v="curto" class="'+(modo==="curto"?"on":"")+'">Em 1 minuto</button><button data-v="longo" class="'+(modo==="longo"?"on":"")+'">Completo</button></div>'+
+    roteiroNovo(r,modo)+
+    (temAmarelo(r)?'<a class="btn" href="#/preparar/'+n+'" style="margin-top:16px">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':'<a class="btn" href="#/agora/'+n+'" style="margin-top:16px">Vou ter essa conversa agora</a>')+
+    '<div class="atalhos">'+atalho("#/marcar/roteiro/"+n,"cal","Marcar")+(TX().semWhats[n]?atalho("#/agora/"+n,"play","Ler antes"):atalho("#/whats/"+n,"zap","WhatsApp"))+atalho("#/carta/"+n,"card","Treinar")+atalho("#/debriefing/"+n,"ok","Como foi")+'</div>'+
+    '<p class="dica">'+(temAmarelo(r)?'O <mark class="pre">amarelo</mark> é o que você troca pelo seu caso. ':"")+(TX().dica||"Fale do seu jeito e use só o que servir.")+(TX().semWhats[n]?" Esta conversa é só pessoalmente.":" No WhatsApp vão só os balões.")+'</p>'+
     '<div class="navr">'+(ROT[n-1]?'<a class="btn sec" href="#/r/'+(n-1)+'">‹ '+(n-1)+'</a>':'<span></span>')+(ROT[n+1]?'<a class="btn sec" href="#/r/'+(n+1)+'">'+(n+1)+' ›</a>':'<span></span>')+'</div>',
     {aba:"roteiros"});
+  app.querySelectorAll("#rmodo button").forEach(function(b){b.onclick=function(){RG.modo=b.dataset.v;telaRoteiro(n)}});
 }
 /* antes da conversa real: a carta já virada */
 function telaAgora(n){
   var r=ROT[n];if(!r)return telaGrupos("agora");
   tela('<a class="voltar" href="#/">‹ Hoje</a><div class="rot">Leia em 1 minuto</div><h1>'+n+' · '+esc(r.titulo)+'</h1>'+audioHtml(String(n),"Ouça antes de entrar na sala")+DICA()+
     (r.nota?'<div class="nota">'+r.nota+'</div>':"")+
-    '<div class="cartao destaque">'+seu(n,bolsoHtml(n))+'</div>'+
-    '<details class="ex"><summary>O roteiro inteiro</summary><div class="texto" style="margin-top:8px">'+seu(n,r.campos.map(campoHtml).join(""))+'</div></details>'+
+    roteiroNovo(r,"curto")+
+    '<details class="ex"><summary>O roteiro inteiro</summary><div style="margin-top:8px">'+roteiroNovo(r,"longo")+'</div></details>'+
     '<div class="btns">'+(temAmarelo(r)?'<a class="btn sec" href="#/preparar/'+n+'">✎ '+(preparado(n)?"Editar a minha conversa":"Preparar a minha conversa")+'</a>':"")+
-    (TX().semWhats[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn sec" href="#/debriefing/'+n+'">Tive essa conversa · registrar o debriefing</a></div>',
+    (TX().semWhats[n]?"":'<a class="btn sec" href="#/whats/'+n+'">Enviar pelo WhatsApp</a>')+'<a class="btn" href="#/debriefing/'+n+'">Tive a conversa · como foi</a></div>',
     {aba:"hoje"});
 }
 
@@ -586,7 +754,7 @@ function telaDebriefing(n,pid){
   var r=ROT[n];if(!r)return telaGrupos();
   var F={como:null,ret:7,pessoa:pessoa(pid)?pid:""};
   var temEquipe=KIT==="lider"&&(E.equipe||[]).filter(ativa).length;
-  tela('<a class="voltar" href="'+(F.pessoa?"#/pessoa/"+F.pessoa:"#/r/"+n)+'">‹ Voltar</a><div class="rot">Debriefing · a volta da missão</div><h1>'+esc(r.titulo)+'</h1>'+
+  tela('<a class="voltar" href="'+(F.pessoa?"#/pessoa/"+F.pessoa:"#/r/"+n)+'">‹ Voltar</a><div class="rot">Como foi a conversa · o debriefing</div><h1>'+esc(r.titulo)+'</h1>'+
     '<p class="mu">Como na volta de uma missão: o que deu certo, o que ajustar e quando você volta ao assunto. Ninguém procura culpado.</p>'+
     (temEquipe?'<div class="pergunta-t">Com quem foi a conversa?</div>'+chipsPessoas("fpes",F.pessoa,"Ninguém da lista"):"")+
     '<div class="pergunta-t">Como foi a conversa?</div><div class="chips" id="fcomo">'+COMO.map(function(v){return '<button data-v="'+v+'" aria-pressed="false">'+v+'</button>'}).join("")+'</div>'+
@@ -594,7 +762,7 @@ function telaDebriefing(n,pid){
     '<div class="campo-f"><label for="fmelhor">Oportunidade de melhoria: o que ajustar na próxima</label><textarea id="fmelhor" rows="3"></textarea></div>'+
     '<div class="campo-f"><label for="fcomb">O que ficou combinado</label><input id="fcomb" autocomplete="off"></div>'+
     '<div class="pergunta-t">'+TX().retornoPergunta+'</div><div class="chips" id="fret">'+RETORNO.map(function(v){return '<button data-v="'+v[1]+'" aria-pressed="'+(v[1]===7)+'">'+v[0]+'</button>'}).join("")+'</div>'+
-    '<div class="btns"><button class="btn" id="fsalva">Salvar o debriefing</button></div>',{aba:F.pessoa?"hoje":"roteiros"});
+    '<div class="btns"><button class="btn" id="fsalva">Salvar o debriefing</button></div>',{aba:F.pessoa?"equipe":"roteiros"});
   escolha("#fpes",function(v){F.pessoa=v});
   escolha("#fcomo",function(v){F.como=v});
   escolha("#fret",function(v){F.ret=+v});
@@ -625,9 +793,9 @@ function debriefHtml(d,i){
 function ligarFeito(volta){app.querySelectorAll("[data-feito]").forEach(function(b){b.onclick=function(){var d=E.debriefs[+b.dataset.feito];d.feito=true;d.feitoEm=hoje();salvar();aviso("Retorno feito");volta()}})}
 function telaDebriefings(){
   var ds=E.debriefs;
-  tela('<a class="voltar" href="#/">‹ Hoje</a><h1>Meus debriefings</h1>'+
+  tela('<a class="voltar" href="#/">‹ Hoje</a><h1>Como foram as conversas<span class="velho">meus debriefings</span></h1>'+
     (ds.length?'<p class="mu">Cada conversa que você teve, com o ponto forte, a melhoria e o dia de voltar ao assunto.</p>'+ds.map(debriefHtml).join(""):
-      '<p class="mu">Ainda não há conversa registrada. Depois de ter uma conversa, abra o roteiro e toque em "Tive essa conversa · registrar o debriefing".</p><a class="btn" href="#/roteiros">Ir para os roteiros</a>'),{aba:"hoje"});
+      '<p class="mu">Ainda não há conversa registrada. Depois de ter uma conversa, abra o roteiro e toque em "Como foi a conversa".</p><a class="btn" href="#/roteiros">Ir para os roteiros</a>'),{aba:"hoje"});
   ligarFeito(telaDebriefings);
 }
 
@@ -665,7 +833,7 @@ function telaTeste(){
   var P=K.teste.passos, p=P[T.passo-1], h="", barra="", ok=true, et=etapa(), ultimo=T.passo===etapas().length;
   var topo='<a class="voltar" href="#/">‹ Hoje</a><div class="rot">'+esc(K.teste.titulo)+'</div><div class="progresso"><b style="width:'+(T.passo*100/etapas().length)+'%"></b></div><h2>Passo '+p.n+' · '+esc(p.titulo)+'</h2>';
   if(et==="marcar"){
-    h='<p class="mu">'+esc(K.teste.subtitulo)+'</p><div class="lista">'+K.teste.itens.map(function(t,i){
+    h='<p class="mu">'+esc(K.teste.subtitulo)+'</p><div class="lista soltos">'+K.teste.itens.map(function(t,i){
       var on=T.marcados.indexOf(i)>=0;
       return '<button class="chk" data-i="'+i+'" aria-pressed="'+on+'"><span class="cx"></span><span>'+esc(t)+'</span></button>'}).join("")+'</div>'+
       '<details class="ex"><summary>Ver o exemplo preenchido</summary><div class="texto" style="margin-top:10px">'+K.teste.exemplo+'</div></details>';
@@ -696,7 +864,7 @@ function telaTeste(){
     for(var k=0;k<7;k++){var dd=new Date(d);dd.setDate(d.getDate()+k);
       dias.push((k===0?"hoje":k===1?"amanhã":DIAS[dd.getDay()])+" "+("0"+dd.getDate()).slice(-2)+"/"+("0"+(dd.getMonth()+1)).slice(-2))}
     h='<p class="mu">A de nota mais alta: '+esc(K.teste.itens[top5.i])+'</p>'+
-      '<div class="pergunta-t">A conversa: roteiro nº</div><div class="lista">'+opcoes.map(function(n){
+      '<div class="pergunta-t">A conversa: roteiro nº</div><div class="lista soltos">'+opcoes.map(function(n){
         return '<button class="chk" data-n="'+n+'" aria-pressed="'+(T.n===n)+'"><span class="cx"></span><span>'+n+' · '+esc(ROT[n].titulo)+'</span></button>'}).join("")+'</div>'+
       '<div class="pergunta-t">O dia</div><div class="chips" data-campo="dia">'+dias.map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.dia===v)+'">'+v+'</button>'}).join("")+'</div>'+
       '<div class="pergunta-t">O horário</div>'+(TX().horaNota?'<p class="mu">'+TX().horaNota+'</p>':"")+'<div class="chips" data-campo="hora">'+["8h","9h","10h","11h","14h","15h","16h","17h"].map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(T.hora===v)+'">'+v+'</button>'}).join("")+'</div>'+
@@ -774,12 +942,12 @@ function telaTreino(){
     g.roteiros.map(function(r){var c=E.cartas[r.n];
       var sub=c?(c.dominada?"":"Volta "+(c.volta<=hoje()?"hoje":"em "+dataBR(c.volta))):(marcadas.indexOf(r.n)>=0?"Do seu teste":"");
       return item("#/carta/"+r.n,r.n,esc(r.titulo),seloCarta(r.n),sub)}).join("")+'</ul></section>'}).join("");
-  tela('<h1>Treino dos cartões</h1>'+
+  tela(segRoteiros("treino")+'<h1>Treino dos cartões</h1>'+
     '<div class="cartao destaque"><div class="rot">Treino de hoje · 2 minutos</div>'+
     (fila.length?'<p>'+plural(fila.length,"carta")+': '+fila.join(", ")+'</p><button class="btn" id="comeca">Começar</button>'
       :'<p>Treino de hoje feito. Amanhã tem mais.</p>')+
     '<p class="peq mu" style="margin:12px 0 0">Cartas dominadas: '+dom+' de '+nRot()+' · dias de treino: '+E.diasTreino.length+' · seguidos: '+diasSeguidos()+'</p></div>'+
-    '<p class="mu">Ou escolha uma carta do monte.</p>'+monte,{aba:"treino"});
+    '<p class="mu">Ou escolha uma carta do monte.</p>'+monte.replace(/<ul class="lista">/g,'<ul class="lista">'),{aba:"roteiros"});
   var b=$("#comeca");if(b)b.onclick=comecarTreino;
 }
 var C={};
@@ -804,7 +972,7 @@ function telaCarta(n,modo){
     h+='</div>';
   }
   if(C.i>=ps.length){return fimCarta(n,modo,ps)}
-  tela(h,{semAbas:true,barra:barra,aba:"treino",manterRolagem:C.i>=0});
+  tela(h,{semAbas:true,barra:barra,aba:"roteiros",manterRolagem:C.i>=0});
   if(C.i>=0){var ult=app.querySelectorAll(".revelado");var el=ult[ult.length-1];if(el)el.scrollIntoView({block:"center",behavior:"smooth"})}
   var v=$("#virar");if(v)v.onclick=function(){C.i++;telaCarta(n,modo)};
   document.querySelectorAll(".aval button").forEach(function(b){b.onclick=function(){
@@ -834,7 +1002,7 @@ function fimCarta(n,modo,ps){
   tela('<div class="rot">Carta '+n+'</div><h1>Lembrou '+lembrou+' de '+ps.length+' passos</h1>'+
     (E.cartas[n].dominada?'<p><span class="selo ouro">Carta dominada</span></p>':'<p class="mu">Acertando os '+ps.length+' passos em 3 treinos seguidos, a carta fica dominada.</p>')+
     '<div class="cartao texto"><div class="problema" style="font:600 22px/1.2 var(--tit);margin-bottom:8px">'+esc(r.titulo)+'</div>'+r.campos.filter(function(c){return c.tipo!=="antes"}).map(campoHtml).join("")+'</div>',
-    {semAbas:true,barra:barra,aba:"treino"});
+    {semAbas:true,barra:barra,aba:"roteiros"});
   C={};
 }
 
@@ -871,7 +1039,7 @@ function blocoFeedback(){
   return '<div class="cartao" id="fb"><h2>Me conte como foi</h2><p class="mu">Escolha as respostas e envie para o Sargento pelo WhatsApp.</p>'+
     '<div class="pergunta-t">'+TX().fbPergunta+'</div><div class="chips" data-fb="respeito">'+
     RESPEITO.map(function(v){return '<button data-v="'+v+'" aria-pressed="'+(F.respeito===v)+'">'+v+'</button>'}).join("")+'</div>'+
-    '<div class="pergunta-t">Qual conversa mais ajudou?</div><div class="lista">'+
+    '<div class="pergunta-t">Qual conversa mais ajudou?</div><div class="lista soltos">'+
     conv.map(function(n){return '<button class="chk" data-fbn="'+n+'" aria-pressed="'+(F.conversa===n)+'"><span class="cx"></span><span>'+n+' · '+esc(ROT[n].titulo)+'</span></button>'}).join("")+'</div>'+
     '<a class="btn" href="https://wa.me/'+ZAP+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener">Enviar pelo WhatsApp</a>'+
     '<p class="peq mu" style="margin-top:10px">WhatsApp do Sargento: '+ZAP_TXT+'</p></div>';
@@ -926,21 +1094,23 @@ function avaliacao(r,iso){return E.agenda.feitas[r.id+"|"+iso]}
 var COMO_FOI=[["boa","Boa"],["media","Média"],["ruim","Ruim"]];
 function comoFoiNome(v){var x=COMO_FOI.filter(function(c){return c[0]===v})[0];return x?x[1]:""}
 var AG={vista:null,dia:null};
+function zapAgendaDia(iso){var os=ocorrencias(iso,iso);if(!os.length)return "";
+  return "Agenda de "+diaLongo(iso)+":\n\n"+os.map(function(o){return (o.r.hora||"")+" · "+o.r.assunto+(comQuem(o.r)?" ("+comQuem(o.r)+")":"")+(o.r.local?" · "+o.r.local:"")}).join("\n")}
 function telaAgenda(){
-  AG.vista=AG.vista||LS.getItem(PRE+"vistaAgenda")||"semana";AG.dia=AG.dia||hoje();
-  var v=AG.vista, h='<h1>Agenda</h1><div class="chips" id="agv">'+[["dia","Dia"],["semana","Semana"],["mes","Mês"]].map(function(x){return '<button data-v="'+x[0]+'" aria-pressed="'+(v===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>';
+  AG.vista=AG.vista||LS.getItem(PRE+"vistaAgenda")||"semana";if(AG.vista==="dia")AG.vista="semana";AG.dia=AG.dia||hoje();
+  var v=AG.vista, h='<div class="linha-n" style="margin-bottom:12px"><h1 style="margin:0">Agenda</h1><div class="seg" id="agv" style="margin:0;min-width:150px">'+[["semana","Semana"],["mes","Mês"]].map(function(x){return '<button data-v="'+x[0]+'" class="'+(v===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div></div>';
   var rotulo, corpo="";
-  if(v==="dia"){
-    rotulo=maiuscula(diaLongo(AG.dia));
-    var os=ocorrencias(AG.dia,AG.dia), fd=feriado(AG.dia);
-    corpo=(fd?'<p class="feriado-t">'+(fd.facultativo?"":"Feriado: ")+esc(fd.nome)+(fd.facultativo?"":". As reuniões que se repetem não acontecem hoje.")+'</p>':"")+(os.length?'<ul class="lista">'+os.map(itemOcorrencia).join("")+'</ul>':'<p class="mu">Nada marcado neste dia.</p>');
-  }else if(v==="semana"){
+  if(v==="semana"){
     var s=segundaDe(AG.dia), fim=somaDias(s,6);
     rotulo=dataBR(s)+" a "+dataBR(fim);
-    for(var iso=s;iso<=fim;iso=somaDias(iso,1)){var o=ocorrencias(iso,iso), fs=feriado(iso);
-      corpo+='<div class="rot agdia'+(iso===hoje()?" hoje":"")+'">'+maiuscula(DIAS[dataDe(iso).getDay()])+' '+dataBR(iso)+(iso===hoje()?" · hoje":"")+'</div>'+
-        (fs?'<p class="feriado-t">'+(fs.facultativo?"":"Feriado: ")+esc(fs.nome)+'</p>':"")+
-        (o.length?'<ul class="lista">'+o.map(itemOcorrencia).join("")+'</ul>':'<p class="peq mu" style="margin:0 0 10px">Livre</p>')}
+    corpo='<div class="faixa">';
+    for(var iso=s;iso<=fim;iso=somaDias(iso,1)){var tem=ocorrencias(iso,iso).length, fx=feriado(iso);
+      corpo+='<button data-dia="'+iso+'" class="'+(iso===AG.dia?"on":"")+(iso===hoje()?" hj":"")+(fx&&!fx.facultativo?" fer":"")+'" aria-label="'+diaLongo(iso)+(tem?", "+plural(tem,"reunião","reuniões"):"")+'"><span>'+DIAS_C[dataDe(iso).getDay()]+'</span><b>'+dataDe(iso).getDate()+'</b><i class="'+(tem?"":"vz")+'"></i></button>'}
+    corpo+='</div>';
+    var os=ocorrencias(AG.dia,AG.dia), fd=feriado(AG.dia);
+    corpo+='<div class="sec-t">'+esc(maiuscula(diaLongo(AG.dia)))+(AG.dia===hoje()?" · hoje":"")+'</div>'+
+      (fd?'<p class="feriado-t">'+(fd.facultativo?"":"Feriado: ")+esc(fd.nome)+(fd.facultativo?"":". As reuniões que se repetem não acontecem neste dia.")+'</p>':"")+
+      (os.length?'<ul class="lista">'+os.map(itemOcorrencia).join("")+'</ul>':'<div class="cartao"><p class="mu" style="margin:0">Nada marcado neste dia.</p></div>');
   }else{
     var d=dataDe(AG.dia), ini=isoDe(new Date(d.getFullYear(),d.getMonth(),1)), ult=isoDe(new Date(d.getFullYear(),d.getMonth()+1,0));
     rotulo=maiuscula(MESES[d.getMonth()])+" de "+d.getFullYear();
@@ -953,23 +1123,27 @@ function telaAgenda(){
     corpo+='</div><p class="peq mu">Toque num dia para ver as reuniões.'+(fl.length?' Dia em vermelho é feriado nacional: a reunião que se repete não acontece nele.':"")+'</p>'+
       (fl.length?'<ul class="feriados-mes">'+fl.map(function(k){return '<li><b>'+dataBR(k)+'</b> '+esc(feriado(k).nome)+'</li>'}).join("")+'</ul>':"");
   }
+  var zd=v==="semana"?zapAgendaDia(AG.dia):"";
   h+='<div class="agnav"><button id="agant" aria-label="Anterior">‹</button><b>'+esc(rotulo)+'</b><button id="agprox" aria-label="Próximo">›</button></div>'+
-    (AG.dia!==hoje()?'<button class="btn sec" id="aghoje" style="min-height:44px;margin-bottom:12px">Voltar para hoje</button>':"")+corpo+
-    '<div class="btns"><a class="btn" href="#/marcar'+(v==="dia"?"/dia/"+AG.dia:"")+'">Marcar reunião</a></div>'+
-    '<h2 style="margin-top:22px">Modelos prontos</h2><p class="mu">Toque e a reunião já vem preenchida. Você ajusta o dia e a hora.</p>'+
-    Object.keys(TX().modelos).map(function(k){var m=TX().modelos[k];
-      return '<div class="cartao"><h3 style="margin:0 0 4px">'+esc(m.nome)+'</h3><p class="mu peq">'+esc(m.sub)+(m.roteiro&&ROT[m.roteiro]?" · roteiro "+m.roteiro:"")+'</p>'+
-        '<p class="peq" style="margin:0 0 10px">Pauta: '+m.pauta.map(esc).join(" · ")+'</p><a class="btn sec" href="#/marcar/modelo/'+k+'">Usar este modelo</a></div>'}).join("");
+    corpo+(AG.dia!==hoje()?'<button class="btn sec" id="aghoje" style="min-height:44px;margin-bottom:10px">Voltar para hoje</button>':"")+
+    '<a class="btn" href="#/marcar/dia/'+AG.dia+'">Marcar reunião</a>'+
+    (zd?'<a class="btn sec" href="#" data-zap="'+esc(zd)+'" style="margin-top:10px">'+IC.zapCheio.replace("<svg",'<svg style="width:19px;height:19px;fill:#25d366"')+' Enviar a agenda do dia pelo WhatsApp</a>'+
+      '<p class="dica">Abre o WhatsApp com a mensagem pronta. Você escolhe para quem manda: a equipe, uma pessoa ou você mesmo.</p>':"")+
+    '<p class="dica">Ao marcar, escolha um dos '+Object.keys(TX().modelos).length+' modelos prontos: a pauta já vem e você ajusta como quiser.</p>';
   tela(h,{aba:"agenda"});
-  escolha("#agv",function(x){AG.vista=x;LS.setItem(PRE+"vistaAgenda",x);telaAgenda()});
-  function anda(n){var d=dataDe(AG.dia);if(v==="dia")AG.dia=somaDias(AG.dia,n);else if(v==="semana")AG.dia=somaDias(AG.dia,7*n);else AG.dia=isoDe(new Date(d.getFullYear(),d.getMonth()+n,1));telaAgenda()}
+  app.querySelectorAll("#agv button").forEach(function(b){b.onclick=function(){AG.vista=b.dataset.v;LS.setItem(PRE+"vistaAgenda",AG.vista);telaAgenda()}});
+  app.querySelectorAll(".faixa button").forEach(function(b){b.onclick=function(){AG.dia=b.dataset.dia;telaAgenda()}});
+  function anda(n){var d=dataDe(AG.dia);if(v==="semana")AG.dia=somaDias(AG.dia,7*n);else AG.dia=isoDe(new Date(d.getFullYear(),d.getMonth()+n,1));telaAgenda()}
   $("#agant").onclick=function(){anda(-1)};$("#agprox").onclick=function(){anda(1)};
   var hj=$("#aghoje");if(hj)hj.onclick=function(){AG.dia=hoje();telaAgenda()};
-  app.querySelectorAll(".mes button").forEach(function(b){b.onclick=function(){AG.dia=b.dataset.dia;AG.vista="dia";telaAgenda()}});
+  app.querySelectorAll(".mes button").forEach(function(b){b.onclick=function(){AG.dia=b.dataset.dia;AG.vista="semana";telaAgenda()}});
 }
+/* a pauta de uma reunião: a dela (versão 5, editável) ou a do modelo (reuniões marcadas antes) */
+function pautaDe(r){if(r.pauta)return r.pauta.filter(function(p){return p&&p.trim()});var m=r.modelo&&TX().modelos[r.modelo];return m?m.pauta.slice():[]}
 function itemOcorrencia(o){
-  var a=avaliacao(o.r,o.iso), sel=a?'<span class="selo '+(a.como==="boa"?"verde":a.como==="ruim"?"vermelho":"amarelo")+'">'+comoFoiNome(a.como)+'</span>':"";
-  return item("#/reuniao/"+o.r.id+"/"+o.iso,o.r.hora||"",esc(o.r.assunto),sel,esc([comQuem(o.r),o.r.local||"",o.r.rep!=="nao"?repNome(o.r.rep):""].filter(Boolean).join(" · ")));
+  var a=avaliacao(o.r,o.iso), sel=a?'<span class="selo '+(a.como==="boa"?"verde":a.como==="ruim"?"vermelho":"amarelo")+'">'+comoFoiNome(a.como)+'</span>':"", np=pautaDe(o.r).length;
+  return '<li><a class="item" href="#/reuniao/'+o.r.id+'/'+o.iso+'"><span class="hh">'+esc(o.r.hora||"")+'</span><span class="txt">'+esc(o.r.assunto)+'<small>'+
+    esc([comQuem(o.r),o.r.dur?o.r.dur+" min":"",np?plural(np,"item","itens")+" na pauta":"",o.r.rep!=="nao"?repNome(o.r.rep):""].filter(Boolean).join(" · "))+'</small></span>'+(sel||'<span class="seta">›</span>')+'</a></li>';
 }
 /* marcar ou editar: #/marcar, #/marcar/modelo/<k>[/<pessoa>], #/marcar/roteiro/<n>, #/marcar/dia/<iso>, #/editar/<id> */
 function telaMarcar(tipo,val,extra){
@@ -989,16 +1163,23 @@ function telaMarcar(tipo,val,extra){
     if(extra&&pessoa(extra)){r.pessoa=extra;r.com=""}
   }
   var F=JSON.parse(JSON.stringify(r));
+  F.pauta=pautaDe(r);if(!F.pauta.length)F.pauta=[""];
   var rots=Object.keys(ROT).map(Number).sort(function(a,b){return a-b});
   var temEquipe=KIT==="lider"&&(E.equipe||[]).filter(ativa).length;
+  var MS=TX().modelos, cur=TX().curtos||{}, sufixo=(F.pessoa?"/"+F.pessoa:"");
+  var chipsMod=novo?'<div class="campo-f"><label>Começar de um modelo · '+Object.keys(MS).length+' prontos</label><div class="chips" id="mmod">'+
+    Object.keys(MS).map(function(k){return '<a class="chipm" href="#/marcar/modelo/'+k+sufixo+'" aria-pressed="'+(F.modelo===k)+'">'+esc(cur[k]||MS[k].nome)+'</a>'}).join("")+
+    '<a class="chipm" href="#/marcar'+(F.pessoa?"/modelo/branco"+sufixo:"")+'" aria-pressed="'+(!F.modelo)+'">Em branco</a></div></div>':"";
   tela('<a class="voltar" href="'+(novo?"#/agenda":"#/reuniao/"+r.id+"/"+(proximaOcorrencia(r)||r.dia))+'">‹ Voltar</a><h1>'+(novo?"Marcar reunião":"Editar reunião")+'</h1>'+
-    (F.modelo?'<p class="mu">Modelo: '+esc(TX().modelos[F.modelo].nome)+'. A pauta aparece na reunião.</p>':"")+
+    chipsMod+
     '<div class="campo-f"><label for="mass">Assunto</label><input id="mass" autocomplete="off" value="'+esc(F.assunto)+'" placeholder="Ex.: alinhar a escala de janeiro"></div>'+
     (temEquipe?'<div class="pergunta-t">Com quem</div>'+chipsPessoas("mpes",F.pessoa,"Outra pessoa ou grupo"):"")+
     '<div class="campo-f" id="mcomf"'+(F.pessoa?" hidden":"")+'><label for="mcom">'+(temEquipe?"Ou escreva com quem":"Com quem")+'</label><input id="mcom" autocomplete="off" value="'+esc(F.com||"")+'"></div>'+
     '<div class="campo-f"><label for="mlocal">Local (opcional)</label><input id="mlocal" autocomplete="off" maxlength="120" value="'+esc(F.local||"")+'" placeholder="Ex.: sala do gerente, Google Meet ou o link"></div>'+
     '<div class="duas"><div class="campo-f"><label for="mdia">Dia</label><input id="mdia" type="date" value="'+F.dia+'"></div>'+
     '<div class="campo-f"><label for="mhora">Hora</label><input id="mhora" type="time" value="'+esc(F.hora)+'"></div></div>'+
+    '<div class="campo-f"><label>Pauta <span style="text-transform:none;letter-spacing:0;font-weight:500">· toque no texto para mudar</span></label><ol class="pauta-ed" id="ped"></ol>'+
+      '<button type="button" class="add" id="padd"><span style="font-size:18px">+</span> Acrescentar item</button><p class="dica">A pauta vai junto no lembrete do celular e do WhatsApp.</p></div>'+
     '<div class="pergunta-t">Repetição</div><div class="chips" id="mrep">'+REP.map(function(x){return '<button type="button" data-v="'+x[0]+'" aria-pressed="'+(F.rep===x[0])+'">'+x[1]+'</button>'}).join("")+'</div>'+
     '<div class="campo-f"><label for="mrot">Roteiro ligado (opcional)</label><select id="mrot"><option value="">Nenhum</option>'+
       rots.map(function(n){return '<option value="'+n+'"'+(F.roteiro===n?" selected":"")+'>'+n+' · '+esc(ROT[n].titulo)+'</option>'}).join("")+'</select></div>'+
@@ -1006,7 +1187,19 @@ function telaMarcar(tipo,val,extra){
     '<div class="btns"><button class="btn" id="msalva">'+(novo?"Marcar":"Salvar")+'</button>'+(novo?"":'<button class="btn sec" id="mtira">Tirar da agenda</button>')+'</div>',{aba:"agenda"});
   escolha("#mpes",function(v){F.pessoa=v||null;$("#mcomf").hidden=!!v});
   escolha("#mrep",function(v){F.rep=v});
+  /* a pauta editável: mudar o texto, subir, tirar e acrescentar */
+  function lePauta(){app.querySelectorAll("#ped input").forEach(function(x){F.pauta[+x.dataset.i]=x.value})}
+  function pauta(foco){
+    $("#ped").innerHTML=F.pauta.map(function(p,i){return '<li><span class="n">'+(i+1)+'</span><input data-i="'+i+'" maxlength="120" value="'+esc(p)+'" placeholder="Escreva o item da pauta" aria-label="Item '+(i+1)+' da pauta">'+
+      (i?'<button type="button" class="pmini" data-sobe="'+i+'" aria-label="Subir o item">↑</button>':"")+'<button type="button" class="pmini" data-tira="'+i+'" aria-label="Tirar o item">✕</button></li>'}).join("");
+    app.querySelectorAll("[data-sobe]").forEach(function(b){b.onclick=function(){lePauta();var i=+b.dataset.sobe,x=F.pauta[i];F.pauta[i]=F.pauta[i-1];F.pauta[i-1]=x;pauta()}});
+    app.querySelectorAll("[data-tira]").forEach(function(b){b.onclick=function(){lePauta();F.pauta.splice(+b.dataset.tira,1);if(!F.pauta.length)F.pauta=[""];pauta()}});
+    if(foco!==undefined){var e=app.querySelector('#ped input[data-i="'+foco+'"]');if(e)e.focus()}
+  }
+  pauta();
+  $("#padd").onclick=function(){lePauta();F.pauta.push("");pauta(F.pauta.length-1)};
   $("#msalva").onclick=function(){
+    lePauta();F.pauta=F.pauta.map(function(p){return p.trim().slice(0,120)}).filter(Boolean);
     F.assunto=$("#mass").value.trim();F.com=F.pessoa?"":$("#mcom").value.trim();F.local=$("#mlocal").value.trim().slice(0,120);F.dia=$("#mdia").value;F.hora=$("#mhora").value;F.roteiro=+$("#mrot").value||null;
     if(!F.assunto){$("#merro").textContent="Escreva o assunto.";return}
     if(!/^\d{4}-\d{2}-\d{2}$/.test(F.dia)){$("#merro").textContent="Escolha o dia.";return}
@@ -1018,21 +1211,41 @@ function telaMarcar(tipo,val,extra){
     if(!t.dataset.certo){t.dataset.certo=1;t.textContent=r.rep==="nao"?"Toque de novo para tirar":"Toque de novo: as próximas saem, o histórico fica";return}
     r.removidaEm=r.rep==="nao"?r.dia:hoje();salvar();aviso("Tirada da agenda");location.hash="#/agenda"};
 }
+function telaReuniaoFica(id,iso){var y=window.scrollY;telaReuniao(id,iso);window.scrollTo(0,y)}
 function telaReuniao(id,iso){
   var r=reuniao(id);if(!r)return telaAgenda();
   iso=iso||proximaOcorrencia(r)||r.dia;
-  var m=r.modelo?TX().modelos[r.modelo]:null, a=avaliacao(r,iso), F={como:a?a.como:null};
-  var lk=lembreteLinks(r.assunto+(comQuem(r)?" ("+comQuem(r)+")":""),iso,r.hora,(m?"Pauta: "+m.pauta.join(". ")+". ":"")+TX().nome+".",r.rep,r.dur,r.local);
+  var pt=pautaDe(r), a=avaliacao(r,iso), F={como:a?a.como:null}, ch=r.id+"|"+iso;
+  var ata=E.agenda.atas[ch]||{itens:[],comb:[]};ata.itens=ata.itens||[];ata.comb=ata.comb||[];
+  var lk=lembreteLinks(r.assunto+(comQuem(r)?" ("+comQuem(r)+")":""),iso,r.hora,(pt.length?"Pauta: "+pt.join(". ")+". ":"")+TX().nome+".",r.rep,r.dur,r.local);
   var passou=iso<hoje()||(iso===hoje()&&(r.hora||"00:00")<=horaAgora());
-  /* lembrete pelo WhatsApp: abre o WhatsApp com o texto pronto e a pessoa escolhe para quem manda (ela mesma ou alguém da equipe) */
-  var zapLemb="Lembrete: "+r.assunto+(comQuem(r)?" ("+comQuem(r)+")":"")+"\n"+maiuscula(diaLongo(iso))+(r.hora?" às "+r.hora:"")+
-    (r.rep!=="nao"?" · "+repNome(r.rep).toLowerCase():"")+(r.dur?" · "+r.dur+" minutos":"")+
+  var quem=nomePessoa(r.pessoa)||(r.com&&!/equipe|chefe|time/i.test(r.com)?r.com:"");
+  /* avisar pelo WhatsApp: a mensagem vai pronta, com o dia, a hora, o local e a pauta; a pessoa escolhe para quem manda */
+  var zapLemb=(quem?"Oi, "+quem+"! Marquei a nossa reunião.":"Reunião marcada: "+r.assunto+(comQuem(r)?" ("+comQuem(r)+")":""))+"\n\n"+
+    (quem?r.assunto+"\n":"")+maiuscula(diaLongo(iso))+(r.hora?", às "+r.hora:"")+(r.dur?" ("+r.dur+" minutos)":"")+
+    (r.rep!=="nao"?" · "+repNome(r.rep).toLowerCase():"")+
     (r.local?"\nLocal: "+r.local:"")+
-    (m?"\n\nPauta:\n"+m.pauta.map(function(p,i){return (i+1)+". "+p}).join("\n"):"");
-  tela('<a class="voltar" href="#/agenda">‹ Agenda</a><div class="rot">'+esc(diaLongo(iso))+(r.hora?" · "+esc(r.hora):"")+'</div><h1>'+esc(r.assunto)+'</h1>'+
-    '<p class="mu">'+esc([comQuem(r),repNome(r.rep),r.dur?r.dur+" minutos":""].filter(Boolean).join(" · "))+'</p>'+
+    (pt.length?"\n\nPauta:\n"+pt.map(function(p,i){return (i+1)+". "+p}).join("\n"):"")+"\n\nSe precisar mudar o horário, me avisa.";
+  var feitos=pt.filter(function(p,i){return ata.itens[i]&&ata.itens[i].ok}).length;
+  tela('<a class="voltar" href="#/agenda">‹ Agenda</a><div class="rot">'+esc(maiuscula(diaLongo(iso)))+(r.hora?" · "+esc(r.hora):"")+'</div><h1>'+esc(r.assunto)+'</h1>'+
+    '<div class="chips" style="margin:-4px 0 12px;gap:6px">'+[comQuem(r),r.dur?r.dur+" min":"",r.rep!=="nao"?repNome(r.rep):""].filter(Boolean).map(function(x){return '<span class="selo">'+esc(x)+'</span>'}).join("")+'</div>'+
     (r.local?'<p class="local-r">Local: '+(/^https?:\/\//i.test(r.local)?'<a href="'+esc(r.local)+'" target="_blank" rel="noopener">'+esc(r.local)+'</a>':esc(r.local))+'</p>':"")+
-    (m?'<div class="cartao"><div class="tempo-t">Pauta</div><ol class="pauta">'+m.pauta.map(function(p){return '<li>'+esc(p)+'</li>'}).join("")+'</ol></div>':"")+
+    '<div class="cartao"><div class="rot" style="margin-bottom:2px">'+(quem?"Avisar "+esc(quem):"Avisar quem vai estar")+'</div><p class="peq mu" style="margin:0">A mensagem vai pronta, com o dia, a hora'+(r.local?", o local":"")+' e a pauta.</p>'+
+      '<a class="btn zapv" href="#" data-zap="'+esc(zapLemb)+'" style="margin-top:12px">'+IC.zapCheio+' Enviar a reunião e a pauta pelo WhatsApp</a>'+
+      (lk?'<div class="duas" style="margin-top:10px"><a class="btn sec" href="#" data-lemb="'+guardaLembrete(lk)+'">Agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a></div>':"")+
+      '<button class="btn sec" id="vermsg" style="margin-top:10px;min-height:44px">Ver a mensagem</button><pre class="msg" id="msgzap" hidden>'+esc(zapLemb)+'</pre></div>'+
+    '<div class="cartao"><div class="linha-n"><span class="rot" style="margin:0">Pauta</span>'+(pt.length?'<span><b>'+feitos+'</b> de '+pt.length+'</span>':"")+'</div>'+
+      (pt.length?'<div class="progresso" style="margin:8px 0 14px"><b style="width:'+(feitos*100/pt.length)+'%"></b></div><ul class="check">'+pt.map(function(p,i){var it=ata.itens[i]||{};
+        return '<li><button class="ck'+(it.ok?" ok":"")+'" data-ck="'+i+'"><span class="box"></span><span class="t">'+esc(p)+'</span></button><input class="anota" data-an="'+i+'" maxlength="200" value="'+esc(it.n||"")+'" placeholder="Anotar o que saiu (opcional)"></li>'}).join("")+'</ul>'
+        :'<p class="mu peq" style="margin:8px 0 0">Esta reunião ainda não tem pauta.</p>')+
+      '<a class="btn sec" href="#/editar/'+r.id+'" style="margin-top:12px;min-height:44px">'+(pt.length?"Editar a pauta":"Pôr a pauta")+'</a></div>'+
+    '<div class="cartao"><div class="linha-n" style="margin-bottom:6px"><span class="rot" style="margin:0">Combinados</span></div>'+
+      (ata.comb.length?ata.comb.map(function(c,i){return '<div class="dec"><div class="q">'+esc(c.o)+'</div><div><div class="p">'+esc(c.q||"")+'</div><div class="d">'+(c.ate?"até "+DIAS_C[dataDe(c.ate).getDay()]+", "+dataBR(c.ate):"")+'</div></div><button class="pmini" data-tc="'+i+'" aria-label="Tirar o combinado">✕</button></div>'}).join("")
+        :'<p class="mu peq" style="margin:0 0 6px">O que ficou combinado: o quê, quem e até quando.</p>')+
+      '<form id="fcb" style="margin-top:10px"><input class="inp" id="cbo" maxlength="120" placeholder="O que ficou combinado" autocomplete="off">'+
+      '<div class="duas" style="margin-top:8px"><input class="inp" id="cbq" maxlength="40" placeholder="Quem" autocomplete="off" value="'+esc(quem)+'"><input class="inp" id="cba" type="date" aria-label="Até quando"></div>'+
+      '<button class="add" style="margin-top:8px"><span style="font-size:18px">+</span> Acrescentar o combinado</button></form></div>'+
+    (r.roteiro&&ROT[r.roteiro]?'<div class="cartao"><div class="rot">Roteiro ligado</div><h2>'+r.roteiro+' · '+esc(ROT[r.roteiro].titulo)+'</h2><div class="btns" style="margin-bottom:0"><a class="btn sec" href="#/agora/'+r.roteiro+'">Ler o cartão em 1 minuto</a><a class="btn sec" href="#/r/'+r.roteiro+'">Abrir o roteiro</a></div></div>':"")+
     (r.roteiro&&ROT[r.roteiro]?'<div class="cartao"><div class="rot">Roteiro ligado</div><h2>'+r.roteiro+' · '+esc(ROT[r.roteiro].titulo)+'</h2><div class="btns" style="margin-bottom:0"><a class="btn sec" href="#/agora/'+r.roteiro+'">Ler o cartão em 1 minuto</a><a class="btn sec" href="#/r/'+r.roteiro+'">Abrir o roteiro</a></div></div>':"")+
     (r.modelo==="contas"?'<a class="btn sec" href="#/relatorio" style="margin-bottom:14px">Montar o relatório da semana</a>':"")+
     (r.modelo==="limites"?'<a class="btn sec" href="#/limites" style="margin-bottom:14px">Ver os meus limites combinados</a>':"")+
@@ -1041,12 +1254,22 @@ function telaReuniao(id,iso){
       '<div class="campo-f"><label for="cnota">Uma nota curta (opcional)</label><input id="cnota" autocomplete="off" maxlength="200" value="'+esc(a&&a.nota||"")+'"></div>'+
       '<button class="btn" id="csalva">'+(a?"Salvar de novo":"Salvar")+'</button>'
       :'<p class="mu" style="margin:0">Depois da reunião, volte aqui e responda em dois toques.</p>')+'</div>'+
-    (lk?'<div class="cartao"><div class="rot">Lembrete no celular</div><p class="mu peq">Põe a reunião na agenda do celular'+(r.rep!=="nao"?", já com a repetição":"")+', com aviso 30 minutos antes.</p>'+
-      '<div class="btns" style="margin-bottom:0"><a class="btn sec" href="#" data-lemb="'+guardaLembrete(lk)+'">Pôr na agenda do celular</a><a class="btn sec" href="'+lk.google+'" target="_blank" rel="noopener">Google Agenda</a>'+
-        '<a class="btn sec" href="#" data-zap="'+esc(zapLemb)+'">Lembrete pelo WhatsApp</a></div>'+
-      '<p class="peq mu" style="margin:8px 0 0">Pelo WhatsApp, a mensagem vai pronta: mande para você mesmo ou para quem vai estar na reunião.</p>'+
-      '<p class="peq mu" style="margin:8px 0 0">No Android, abre o Google Agenda já preenchido: é só tocar em Salvar. No iPhone, toque em "Adicionar ao Calendário". Não precisa cadastrar nada no app.</p></div>':"")+
+    '<a class="btn sec" href="#" id="resumo">'+IC.zapCheio.replace("<svg",'<svg style="width:19px;height:19px;fill:#25d366"')+' Mandar o resumo pelo WhatsApp</a>'+
+    '<p class="dica">'+(lk?'Na agenda do celular a reunião entra com aviso 30 minutos antes'+(r.rep!=="nao"?", já com a repetição":"")+'. ':"")+'O resumo leva a pauta marcada, as notas e os combinados.</p>'+
     '<div class="btns"><a class="btn sec" href="#/editar/'+r.id+'">Editar a reunião</a></div>',{aba:"agenda"});
+  function guardaAta(){E.agenda.atas[ch]=ata;salvar()}
+  app.querySelectorAll("[data-ck]").forEach(function(b){b.onclick=function(){var i=+b.dataset.ck;ata.itens[i]=ata.itens[i]||{};ata.itens[i].ok=!ata.itens[i].ok;guardaAta();telaReuniaoFica(id,iso)}});
+  app.querySelectorAll("[data-an]").forEach(function(x){var t;x.oninput=function(){var i=+x.dataset.an;ata.itens[i]=ata.itens[i]||{};ata.itens[i].n=x.value.slice(0,200);clearTimeout(t);t=setTimeout(guardaAta,500)}});
+  app.querySelectorAll("[data-tc]").forEach(function(b){b.onclick=function(){ata.comb.splice(+b.dataset.tc,1);guardaAta();telaReuniaoFica(id,iso)}});
+  $("#fcb").onsubmit=function(e){e.preventDefault();var o=$("#cbo").value.trim();if(!o){$("#cbo").focus();return}
+    ata.comb.push({o:o.slice(0,120),q:$("#cbq").value.trim().slice(0,40),ate:$("#cba").value||""});guardaAta();aviso("Combinado anotado");telaReuniaoFica(id,iso)};
+  $("#vermsg").onclick=function(){var p=$("#msgzap");p.hidden=!p.hidden;this.textContent=p.hidden?"Ver a mensagem":"Esconder a mensagem"};
+  $("#resumo").onclick=function(e){e.preventDefault();
+    var t="Resumo: "+r.assunto+"\n"+maiuscula(diaLongo(iso))+(r.hora?", "+r.hora:"")+"\n"+
+      (pt.length?"\nPauta:\n"+pt.map(function(p,i){var it=ata.itens[i]||{};return (it.ok?"✓ ":"· ")+p+(it.n?": "+it.n:"")}).join("\n"):"")+
+      (ata.comb.length?"\n\nCombinados:\n"+ata.comb.map(function(c){return "· "+c.o+(c.q?" ("+c.q+")":"")+(c.ate?", até "+dataBR(c.ate):"")}).join("\n"):"")+
+      (F.como?"\n\nComo foi: "+comoFoiNome(F.como):"");
+    zapEscolher(t)};
   escolha("#cfoi",function(v){F.como=v});
   var s=$("#csalva");if(s)s.onclick=function(){
     if(!F.como){aviso("Escolha: boa, média ou ruim");return}
@@ -1057,12 +1280,21 @@ function telaReuniao(id,iso){
 
 /* ---------- Briefing do Líder · Minha equipe ---------- */
 function telaEquipe(){
-  if(KIT!=="lider")return telaHoje();
+  if(KIT!=="lider")return telaChefe();
   var ps=E.equipe.filter(ativa);
-  tela('<a class="voltar" href="#/">‹ Hoje</a><h1>Minha equipe</h1><p class="mu">A ficha de cada pessoa: as conversas, os debriefings, os retornos e as reuniões. Use o nome ou um apelido. Fica só na sua conta.</p>'+
-    (ps.length?'<ul class="lista">'+ps.map(function(p){var ds=E.debriefs.filter(function(d){return d.pessoa===p.id}), pend=ds.filter(function(d){return !d.feito&&d.retorno<=hoje()}).length;
-      return item("#/pessoa/"+p.id,"",esc(p.nome),pend?'<span class="selo ouro">Retorno hoje</span>':"",plural(ds.length,"conversa"))}).join("")+'</ul>':"")+
-    '<form id="fpn" class="campo-f"><label for="pnome">Pôr alguém na equipe</label><input id="pnome" autocomplete="off" maxlength="40" placeholder="Nome ou apelido"><div class="erro" id="perro"></div><button class="btn" style="margin-top:8px">Pôr na equipe</button></form>',{aba:"hoje"});
+  function info(p){var ds=E.debriefs.filter(function(d){return d.pessoa===p.id}), pend=ds.filter(function(d){return !d.feito&&d.retorno<=hoje()}), ab=ds.filter(function(d){return !d.feito}).length;
+    return {ds:ds,pend:pend,ab:ab}}
+  function linha(p){var x=info(p), ult=x.pend[0];
+    var sub=ult&&ROT[ult.n]?"Retorno hoje · "+ROT[ult.n].titulo:(x.ds.length?plural(x.ds.length,"conversa")+(x.ab?" · "+plural(x.ab,"retorno")+" em aberto":" · tudo em dia"):"Ainda sem conversa");
+    var dir=x.pend.length?'<span class="selo vermelho">hoje</span>':(x.ds.length&&!x.ab?'<span class="selo verde">em dia</span>':'<span class="seta">›</span>');
+    return '<li><a class="item" href="#/pessoa/'+p.id+'"><span class="ini">'+esc(iniciais(p.nome))+'</span><span class="txt">'+esc(p.nome)+'<small>'+esc(sub)+'</small></span>'+dir+'</a></li>'}
+  var precisa=ps.filter(function(p){return info(p).pend.length}), vence=precisa.length, conv=E.debriefs.filter(function(d){return d.pessoa}).length;
+  tela('<h1>Minha equipe</h1>'+
+    '<div class="kpis"><div class="kpi"><b>'+ps.length+'</b><span>'+(ps.length===1?"pessoa":"pessoas")+'</span></div><div class="kpi"><b'+(vence?' style="color:#e9a08c"':"")+'>'+vence+'</b><span>'+(vence===1?"retorno vence hoje":"retornos vencem hoje")+'</span></div><div class="kpi"><b>'+conv+'</b><span>'+(conv===1?"conversa feita":"conversas feitas")+'</span></div></div>'+
+    (precisa.length?'<div class="sec-t">Precisa de você</div><ul class="lista">'+precisa.map(linha).join("")+'</ul>':"")+
+    (ps.length?'<div class="sec-t">Todos</div><ul class="lista">'+ps.map(linha).join("")+'</ul>':'<div class="cartao"><p class="mu" style="margin:0">A ficha de cada pessoa guarda as conversas, os combinados, os retornos e as reuniões. Comece pondo 2 ou 3 pessoas.</p></div>')+
+    '<form id="fpn" class="campo-f"><label for="pnome">Pôr alguém na equipe</label><div class="linha-f"><input class="inp" id="pnome" autocomplete="off" maxlength="40" placeholder="Nome ou apelido"><button class="btn mini">Pôr</button></div><div class="erro" id="perro"></div></form>'+
+    '<p class="dica">Use o nome ou um apelido. Fica só na sua conta.</p>',{aba:"equipe"});
   $("#fpn").onsubmit=function(e){e.preventDefault();var v=$("#pnome").value.trim();if(!v){$("#perro").textContent="Escreva o nome ou um apelido.";return}
     E.equipe.push({id:novoId("p"),nome:v,criado:hoje()});salvar();aviso("Na equipe");telaEquipe()};
 }
@@ -1071,15 +1303,18 @@ function telaPessoa(id){
   var ds=E.debriefs.map(function(d,i){return {d:d,i:i}}).filter(function(x){return x.d.pessoa===id});
   var rs=E.agenda.reunioes.filter(function(r){return r.pessoa===id&&!(r.removidaEm&&r.removidaEm<=hoje())});
   var hist=Object.keys(E.agenda.feitas).filter(function(k){var r=reuniao(k.split("|")[0]);return r&&r.pessoa===id}).sort().reverse();
-  tela('<a class="voltar" href="#/equipe">‹ Minha equipe</a><h1>'+esc(p.nome)+'</h1>'+
-    '<div class="prog"><div><b>'+ds.length+'</b><span>'+(ds.length===1?"conversa":"conversas")+'</span></div><div><b>'+ds.filter(function(x){return !x.d.feito}).length+'</b><span>retornos em aberto</span></div></div>'+
-    '<div class="btns"><a class="btn" href="#/conversa/'+id+'">Registrar uma conversa</a><a class="btn sec" href="#/marcar/modelo/individual/'+id+'">Marcar conversa individual</a></div>'+
-    (rs.length?'<h2>Reuniões</h2><ul class="lista">'+rs.map(function(r){var px=proximaOcorrencia(r);return item("#/reuniao/"+r.id+"/"+(px||r.dia),"",esc(r.assunto),"",esc((px?"Próxima: "+DIAS[dataDe(px).getDay()]+" "+dataBR(px):"Sem próxima data")+(r.hora?" · "+r.hora:"")+" · "+repNome(r.rep)))}).join("")+'</ul>':"")+
-    (hist.length?'<h2>Como foram as reuniões</h2><ul class="lista">'+hist.slice(0,10).map(function(k){var a=E.agenda.feitas[k],r=reuniao(k.split("|")[0]);
+  var pend=ds.filter(function(x){return !x.d.feito&&x.d.retorno<=hoje()})[0], rr=pend&&ROT[pend.d.n], rc=rr&&rr.campos.filter(function(c){return c.rotulo==="Retorno"})[0];
+  tela('<a class="voltar" href="#/equipe">‹ Equipe</a>'+
+    '<div style="display:flex;gap:14px;align-items:center;margin:4px 0 16px"><span class="ini g">'+esc(iniciais(p.nome))+'</span><div><h1 style="margin:0">'+esc(p.nome)+'</h1><div class="peq mu">'+(p.criado?"Na equipe desde "+dataBR(p.criado)+" · ":"")+plural(ds.length,"conversa")+' · '+plural(ds.filter(function(x){return !x.d.feito}).length,"retorno")+' em aberto</div></div></div>'+
+    (pend?'<div class="cartao destaque"><div class="rot" style="color:var(--gold2)">Retorno de hoje</div><h2>'+esc(rr?rr.titulo:"")+'</h2>'+(pend.d.combinado?'<p class="mu">Vocês combinaram: '+esc(pend.d.combinado)+'</p>':"")+
+      (rc?'<div class="fase">O que dizer</div>'+seu(pend.d.n,falasHtml(rc.html)):"")+'<button class="btn" data-feito="'+pend.i+'">Dei o retorno</button></div>':"")+
+    '<div class="atalhos tres">'+atalho("#/conversa/"+id,"mais","Registrar conversa")+atalho("#/marcar/modelo/individual/"+id,"cal","Marcar individual")+atalho("#/marcar/modelo/feedback/"+id,"ok","Marcar feedback")+'</div>'+
+    (rs.length?'<div class="sec-t">Reuniões</div><ul class="lista">'+rs.map(function(r){var px=proximaOcorrencia(r);return item("#/reuniao/"+r.id+"/"+(px||r.dia),"",esc(r.assunto),"",esc((px?"Próxima: "+DIAS[dataDe(px).getDay()]+" "+dataBR(px):"Sem próxima data")+(r.hora?" · "+r.hora:"")+" · "+repNome(r.rep)))}).join("")+'</ul>':"")+
+    (hist.length?'<div class="sec-t">Como foram as reuniões</div><ul class="lista">'+hist.slice(0,10).map(function(k){var a=E.agenda.feitas[k],r=reuniao(k.split("|")[0]);
       return item("#/reuniao/"+r.id+"/"+k.split("|")[1],"",esc(r.assunto)+" · "+dataBR(k.split("|")[1]),'<span class="selo">'+comoFoiNome(a.como)+'</span>',esc(a.nota||""))}).join("")+'</ul>':"")+
-    '<h2>Conversas e debriefings</h2>'+(ds.length?ds.map(function(x){return debriefHtml(x.d,x.i)}).join(""):'<p class="mu">Ainda não há conversa registrada com '+esc(p.nome)+'.</p>')+
+    '<div class="sec-t">Como foram as conversas</div>'+(ds.length?ds.map(function(x){return debriefHtml(x.d,x.i)}).join(""):'<p class="mu">Ainda não há conversa registrada com '+esc(p.nome)+'.</p>')+
     '<details class="ex"><summary>Mudar o nome ou tirar da equipe</summary><div class="campo-f"><input id="pren" maxlength="40" value="'+esc(p.nome)+'"></div>'+
-    '<div class="btns"><button class="btn sec" id="psalvan">Salvar o nome</button><button class="btn sec" id="ptira">Tirar da equipe</button></div><p class="peq mu">Quem sai da equipe continua no histórico das conversas.</p></details>',{aba:"hoje"});
+    '<div class="btns"><button class="btn sec" id="psalvan">Salvar o nome</button><button class="btn sec" id="ptira">Tirar da equipe</button></div><p class="peq mu">Quem sai da equipe continua no histórico das conversas.</p></details>',{aba:"equipe"});
   ligarFeito(function(){telaPessoa(id)});
   $("#psalvan").onclick=function(){var v=$("#pren").value.trim();if(v){p.nome=v;salvar();aviso("Nome salvo");telaPessoa(id)}};
   var t=$("#ptira");t.onclick=function(){if(!t.dataset.certo){t.dataset.certo=1;t.textContent="Toque de novo para tirar";return}p.arquivada=hoje();salvar();aviso("Fora da equipe");location.hash="#/equipe"};
@@ -1088,7 +1323,7 @@ function telaEscolherRoteiro(pid){
   var p=pessoa(pid);if(!p)return telaEquipe();
   tela('<a class="voltar" href="#/pessoa/'+pid+'">‹ '+esc(p.nome)+'</a><h1>Qual foi a conversa?</h1>'+
     K.grupos.map(function(g){return '<div class="rot" style="margin-top:14px">'+esc(g.nome)+'</div><ul class="lista">'+
-      g.roteiros.map(function(r){return item("#/debriefing/"+r.n+"/"+pid,r.n,esc(r.titulo))}).join("")+'</ul>'}).join(""),{aba:"hoje"});
+      g.roteiros.map(function(r){return item("#/debriefing/"+r.n+"/"+pid,r.n,esc(r.titulo))}).join("")+'</ul>'}).join(""),{aba:"equipe"});
 }
 
 /* ---------- Ao Comando · Meus limites combinados ---------- */
@@ -1098,7 +1333,7 @@ function linhas(t){return String(t||"").split(/\r?\n/).map(function(x){return x.
 function telaLimites(){
   if(KIT!=="ao-comando")return telaHoje();
   var L=E.limites, venc=L.data&&diasEntre(L.data,hoje())>=30;
-  tela('<a class="voltar" href="#/">‹ Hoje</a><h1>Meus limites combinados</h1>'+
+  tela('<a class="voltar" href="#/chefe">‹ Chefe</a><h1>Meus limites combinados</h1>'+
     '<p class="mu">O que você decide sozinho e o que leva ao chefe. Combine com ele no roteiro 1 e reveja uma vez por mês.</p>'+
     '<div class="cartao'+(venc||!L.data?" destaque":"")+'"><div class="rot">Alinhamento com o chefe</div><h2>'+esc(ultimoAlinhamentoTxt())+'</h2>'+
       (venc?'<p class="mu">Já passou um mês: hora de rever os limites.</p>':"")+
@@ -1107,7 +1342,7 @@ function telaLimites(){
     '<div class="campo-f"><label for="lsoz">O que eu decido sozinho e depois informo</label><textarea id="lsoz" rows="5" placeholder="Um por linha. Ex.: troca de horário na escala da semana">'+esc(L.sozinho||"")+'</textarea></div>'+
     '<div class="campo-f"><label for="llevo">O que eu levo ao chefe, já com a proposta</label><textarea id="llevo" rows="5" placeholder="Um por linha. Ex.: gasto acima de R$ 500">'+esc(L.levo||"")+'</textarea></div>'+
     '<div class="btns"><button class="btn" id="lsalva">Salvar os limites</button></div>'+
-    (L.alinhamentos.length?'<p class="peq mu">Alinhamentos: '+L.alinhamentos.slice(-6).map(dataBR).join(" · ")+'</p>':""),{aba:"hoje"});
+    (L.alinhamentos.length?'<p class="peq mu">Alinhamentos: '+L.alinhamentos.slice(-6).map(dataBR).join(" · ")+'</p>':""),{aba:"equipe"});
   $("#lsalva").onclick=function(){L.sozinho=$("#lsoz").value.trim();L.levo=$("#llevo").value.trim();L.editado=hoje();salvar();aviso("Limites salvos")};
   $("#lalinhou").onclick=function(){L.sozinho=$("#lsoz").value.trim();L.levo=$("#llevo").value.trim();alinhou();salvar();aviso("Alinhamento anotado");telaLimites()};
 }
@@ -1125,7 +1360,7 @@ function telaRelatorio(){
   var F=R0||base;
   function texto(){return "Resumo da semana ("+dataBR(seg)+" a "+dataBR(sex)+")\nO que fiz: "+$("#rfiz").value.trim()+"\nO que está em risco: "+$("#rrisco").value.trim()+"\nPróximo passo: "+$("#rprox").value.trim()}
   function guarda(enviado){E.relatorios[seg]={fiz:$("#rfiz").value.trim(),risco:$("#rrisco").value.trim(),proximo:$("#rprox").value.trim(),enviado:enviado||(R0&&R0.enviado)||null};salvar()}
-  tela('<a class="voltar" href="#/">‹ Hoje</a><div class="rot">Semana de '+dataBR(seg)+' a '+dataBR(sex)+'</div><h1>Relatório da semana</h1>'+
+  tela('<a class="voltar" href="#/chefe">‹ Chefe</a><div class="rot">Semana de '+dataBR(seg)+' a '+dataBR(sex)+'</div><h1>Relatório da semana</h1>'+
     '<p class="mu">A prestação de contas em 3 linhas, para mandar ao chefe antes de ele perguntar. O app já preencheu o que sabe. Complete e ajuste antes de enviar.</p>'+
     (R0&&R0.enviado?'<p><span class="selo ouro">Enviado em '+dataBR(R0.enviado)+'</span></p>':"")+
     '<div class="campo-f"><label for="rfiz">O que fiz</label><textarea id="rfiz" rows="3">'+esc(F.fiz)+'</textarea></div>'+
@@ -1133,7 +1368,7 @@ function telaRelatorio(){
     '<div class="campo-f"><label for="rprox">Próximo passo</label><textarea id="rprox" rows="2">'+esc(F.proximo)+'</textarea></div>'+
     '<p class="peq mu" id="rfalta"></p>'+
     '<div class="btns"><button class="btn" id="renvia">Abrir no WhatsApp</button><button class="btn sec" id="rcopia">Copiar o texto</button><button class="btn sec" id="rguarda">Guardar para depois</button></div>'+
-    '<p class="peq mu">O WhatsApp abre e você escolhe o seu chefe. '+(ROT[10]?'Antes, se quiser, leia o <a href="#/agora/10" style="color:var(--gold2)">cartão do roteiro 10</a>.':"")+'</p>',{aba:"hoje"});
+    '<p class="peq mu">O WhatsApp abre e você escolhe o seu chefe. '+(ROT[10]?'Antes, se quiser, leia o <a href="#/agora/10" style="color:var(--gold2)">cartão do roteiro 10</a>.':"")+'</p>',{aba:"equipe"});
   function confere(){var t=texto();$("#rfalta").textContent=/\[[^\]]+\]/.test(t)?"O que está entre [colchetes] é para você completar.":"";return t}
   app.querySelectorAll("textarea").forEach(function(t){t.oninput=confere});confere();
   $("#renvia").onclick=function(){var t=confere();guarda(hoje());zapEscolher(t);aviso("Relatório anotado como enviado")};
@@ -1242,14 +1477,53 @@ function telaMelhorias(){
   };
 }
 
-/* ---------- conta ---------- */
-function telaConta(){
-  tela('<h1>Conta</h1><div class="cartao"><div class="rot">Entrou com</div><p>'+esc(email())+'</p></div>'+
-    '<div class="btns"><button class="btn sec" id="sair">Sair</button><a class="btn sec" href="#/intro/0">Ver de novo como o app funciona</a>'+
-    (CFG.modoTeste?'<button class="btn sec" id="zera">Apagar o progresso deste teste</button>':"")+'</div>'+
-    '<div class="cartao"><div class="rot">Na tela do celular</div>'+(instalado()?'<p class="mu">O app já está instalado neste aparelho.</p>':comoInstalar())+'</div>'+
-    '<p class="peq mu">'+esc(TX().nome)+' · Sargento Bittencourt</p>',{aba:""});
+/* ---------- Ao Comando · a 2ª aba: o chefe (limites, relatório e as conversas com ele) ---------- */
+function telaChefe(){
+  if(KIT==="lider")return telaEquipe();
+  var L=E.limites, env=Object.keys(E.relatorios).filter(function(k){return E.relatorios[k].enviado}).length, ab=E.debriefs.filter(function(d){return !d.feito}).length;
+  tela('<h1>Meu chefe</h1>'+
+    '<div class="kpis"><div class="kpi"><b style="font-size:19px">'+(L.data?dataBR(L.data):"Ainda não")+'</b><span>último alinhamento dos limites</span></div><div class="kpi"><b>'+env+'</b><span>'+(env===1?"relatório enviado":"relatórios enviados")+'</span></div><div class="kpi"><b>'+ab+'</b><span>'+(ab===1?"retorno em aberto":"retornos em aberto")+'</span></div></div>'+
+    '<ul class="lista" style="margin-top:12px">'+item("#/limites","","Meus limites combinados","",ultimoAlinhamentoTxt())+item("#/relatorio","","Relatório da semana","","A prestação de contas em 3 linhas, pronta para o WhatsApp")+
+      item("#/debriefings","","Como foram as conversas","",resumoDebriefs())+item("#/marcar/modelo/contas","","Marcar a prestação de contas","","15 minutos, toda semana")+'</ul>',{aba:"equipe"});
+}
+
+/* ---------- pôr o app na tela do celular (versão 5: o passo a passo, com o ícone) ---------- */
+var SO=null;
+function telaInstalar(){
+  SO=SO||(ehIphone()?"ios":"android");
+  var ios=SO==="ios", nome=TX().nome;
+  var passos=ios?[["Abra este link no Safari","O ícone só aparece pelo Safari, o navegador da bússola azul."],["Toque em Compartilhar","O quadrado com a seta para cima, na barra de baixo da tela."],["Toque em \"Adicionar à Tela de Início\"","Role a lista para baixo se não aparecer de cara."],["Toque em \"Adicionar\"","Pronto: o ícone do "+nome+" aparece junto dos seus aplicativos."]]
+    :[["Abra este link no Chrome","O navegador colorido, que já vem no celular."],["Toque nos 3 pontinhos (⋮)","No canto de cima, à direita."],["Toque em \"Instalar app\" ou \"Adicionar à tela inicial\"","O nome muda um pouco de um celular para outro."],["Confirme em \"Instalar\"","Pronto: o ícone do "+nome+" aparece junto dos seus aplicativos."]];
+  tela('<a class="voltar" href="#/" onclick="history.back();return false">‹ Voltar</a><div class="rot" style="color:var(--gold2)">Deixe o kit à mão</div><h1>Ponha o app na tela do celular</h1>'+
+    '<p class="mu">Vira um ícone, como um aplicativo. Abre num toque e funciona até sem internet, depois da primeira vez. Não precisa baixar nada na loja.</p>'+
+    (instalado()?'<div class="cartao destaque"><strong>Pronto: o app já está na tela deste celular.</strong></div>':"")+
+    '<div class="cartao tela-cel"><div class="outro"><i style="background:#3a3d48"></i>Fotos</div><div class="outro"><i style="background:#1f5f3a"></i>WhatsApp</div><div class="eu"><img src="icone-192.png" alt="">'+esc(nome.length<=12?nome:nome.split(" ")[0])+'</div></div>'+
+    '<p class="dica" style="text-align:center;margin-top:-4px">Assim fica o ícone na tela do celular.</p>'+
+    '<div class="seg" id="so"><button data-v="ios" class="'+(ios?"on":"")+'">iPhone</button><button data-v="android" class="'+(ios?"":"on")+'">Android</button></div>'+
+    (!ios&&pedidoInstalar?'<button class="btn" id="instala" style="margin-bottom:12px">Instalar agora</button>':"")+
+    '<div class="cartao">'+passos.map(function(p,i){return '<div class="passo"><div class="rot">Passo '+(i+1)+'</div><p><strong>'+esc(p[0])+'</strong></p><p class="mu" style="font-size:13.5px">'+esc(p[1])+'</p></div>'}).join("")+'</div>'+
+    (instalado()?"":'<button class="btn sec" id="jainst">Já pus o ícone na tela</button>')+
+    '<p class="dica">O app descobre sozinho se o celular é iPhone ou Android e abre na aba certa.</p>',{aba:""});
+  app.querySelectorAll("#so button").forEach(function(b){b.onclick=function(){SO=b.dataset.v;telaInstalar()}});
   ligarInstalar();
+  var j=$("#jainst");if(j)j.onclick=function(){E.instalou=hoje();salvar();aviso("Anotado");history.back()};
+}
+
+/* ---------- conta (versão 5: o nome, as Melhorias, instalar, como usar o app e sair) ---------- */
+function telaConta(){
+  var falta=testeVence();
+  tela('<h1>Conta</h1>'+
+    '<div class="cartao"><div class="rot">Como você quer ser chamado</div><div class="linha-f"><input class="inp" id="nomeConta" maxlength="30" placeholder="Seu nome ou apelido" value="'+esc(E.nome||"")+'"><button class="btn mini" id="nomeSalva">Salvar</button></div></div>'+
+    '<div class="cartao"><div class="rot">Entrou com</div><p style="margin:0">'+esc(email())+'</p></div>'+
+    '<a class="cartao destaque" href="#/melhorias" style="display:block;text-decoration:none"><div class="rot" style="color:var(--gold2)">Melhorias</div><h2 style="margin:0 0 4px">O que podemos melhorar no app?</h2><p class="mu peq" style="margin:0">Conte o que não funcionou, o que faltou ou o que ajudou. Vai direto para o WhatsApp do Sargento.</p></a>'+
+    '<ul class="lista">'+(instalado()?"":item("#/instalar","","Pôr na tela do celular","","Vira um ícone e abre sem internet"))+
+      item("#/intro/0","","Ver de novo como o app funciona","","As telas do primeiro acesso")+
+      item("#/briefing","","Como usar o app","",'O antigo "Briefing da missão"')+
+      (E.teste&&E.teste.missao?item("#/refazer","","Refazer o Teste de 2 minutos","",falta?"O ideal é em "+plural(falta,"dia"):"Já faz 30 dias: veja o que mudou"):"")+
+      '<li><button class="item" id="sair"><span class="txt">Sair</span></button></li>'+
+      (CFG.modoTeste?'<li><button class="item" id="zera"><span class="txt">Apagar o progresso deste teste</span></button></li>':"")+'</ul>'+
+    '<p class="peq mu">'+esc(TX().nome)+' · Sargento Bittencourt</p>',{aba:""});
+  $("#nomeSalva").onclick=function(){E.nome=$("#nomeConta").value.trim().slice(0,30);salvar();aviso(E.nome?"Agora o app te chama de "+E.nome:"Nome tirado");telaConta()};
   $("#sair").onclick=sair;
   var z=$("#zera");if(z)z.onclick=function(){if(!z.dataset.certo){z.dataset.certo=1;z.textContent="Toque de novo para apagar";return}LS.removeItem(chave());E=null;carregar();aviso("Progresso apagado");location.hash="#/"};
 }
@@ -1298,6 +1572,8 @@ function rota(){
     case "relatorio": return telaRelatorio();
     case "melhorias": return telaMelhorias();
     case "conta": return telaConta();
+    case "chefe": return telaChefe();
+    case "instalar": return telaInstalar();
     default: return telaHoje();
   }
 }

@@ -1736,6 +1736,7 @@ function telaOferta3c(){
     '<div class="m3aviso"><b>Use o mesmo e-mail:</b> compre com <b class="k">'+esc(email())+'</b>, o e-mail com que você entra aqui. O Plano 3C abre neste app, sem instalar nada de novo.</div>'+
     '<div class="m3preco">R$ 37</div>'+
     (CFG.oferta3c?'<a class="btn" href="'+esc(CFG.oferta3c)+'" target="_blank" rel="noopener">Quero o Plano 3C</a>':'<button class="btn" id="o3pag">Quero o Plano 3C</button>')+
+    '<a class="btn sec" href="https://sargentobittencourt.com.br/plano-3c/" target="_blank" rel="noopener">Entender o Plano 3C</a>'+
     '<button class="btn sec" id="o3lib">Já comprei, liberar</button>'+
     '<p class="peq mu" style="text-align:center">Garantia de 7 dias · Dúvidas: contato@sargentobittencourt.com.br</p></div>',{aba:""});
   var pg=$("#o3pag");if(pg)pg.onclick=function(){aviso("No site, aqui abre o checkout do Plano 3C.")};

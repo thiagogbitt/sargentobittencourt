@@ -114,7 +114,7 @@ var NOMES_CORES={Vermelho:"vermelho",Amarelo:"amarelo",Verde:"verde"};
 
 /* nome no topo, no título da aba e no ícone da tela do celular (cada app tem o seu manifest e o seu ícone) */
 function marcaDoKit(){
-  var t=TX(), m=$(".marca");if(m)m.innerHTML=t.marca;
+  var t=TX(), m=$(".marca");if(m)m.innerHTML=t.marca+(KIT==="lider"?'<span class="selo3c" aria-hidden="true"><i class="c0"></i><i class="c1"></i><i class="c2"></i>3C</span>':"");
   document.title=t.nome+" · Sargento Bittencourt";
   var ap=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(ap)ap.setAttribute("content",t.nome);
   /* a 2ª aba: a Equipe no Briefing do Líder; o Chefe (limites e relatório) no Ao Comando */
@@ -164,7 +164,7 @@ function completar(){
   E.debriefs=E.debriefs||[];
   /* o histórico dos testes (para o antes e depois) começa com o teste que já estava feito */
   if(!E.testes){E.testes=[];if(E.teste&&E.teste.resultados&&K)E.testes.push(resumoTeste(E.teste))}
-  if(KIT==="lider")E.equipe=E.equipe||[];
+  if(KIT==="lider"){E.equipe=E.equipe||[];E.planos3c=E.planos3c||[]}
   else{E.limites=E.limites||{sozinho:"",levo:"",alinhamentos:[]};E.limites.alinhamentos=E.limites.alinhamentos||[];E.relatorios=E.relatorios||{}}
 }
 function carregar(){
@@ -183,6 +183,7 @@ function compactar(){
   if(E.debriefs.length>300)E.debriefs=E.debriefs.slice(0,300);
   if(E.testes.length>12)E.testes=[E.testes[0]].concat(E.testes.slice(-11));
   if(E.relatorios){var rs=Object.keys(E.relatorios).sort();rs.slice(0,Math.max(0,rs.length-26)).forEach(function(k){delete E.relatorios[k]})}
+  if(E.planos3c&&E.planos3c.length>80)E.planos3c=E.planos3c.slice(0,80);
   if(E.sugestoesEnviadas&&E.sugestoesEnviadas.length>50)E.sugestoesEnviadas=E.sugestoesEnviadas.slice(-50);
   if(JSON.stringify(E).length>=LIMITE)aviso("Seu histórico está muito grande: as anotações mais antigas não vão para o banco");
 }
@@ -214,6 +215,8 @@ function receberKit(j){
   var c=(j.kits&&j.kits[KIT])||j.conteudo;
   usarConteudo(c);LS.setItem(SESSAO,j.email);if(j.token)LS.setItem(TOKEN,j.token);
   LS.setItem(GUARDADO,JSON.stringify(c));
+  /* Plano 3C: a função nova manda "modulos" (vazio para quem não comprou); a antiga não manda, e fica o que estava guardado */
+  if(KIT==="lider")usar3c(j.modulos?j.modulos["plano-3c"]:guardado3());
   carregar();
   var doBanco=j.progresso;
   if(doBanco&&(doBanco.atualizado||0)>(E.atualizado||0)){E=doBanco;completar();LS.setItem(chave(),JSON.stringify(E))}
@@ -296,7 +299,7 @@ function linkAjuda(){return '<a href="https://wa.me/5569981279266?text='+encodeU
 function sair(){
   enviarJa();
   var t=LS.getItem(TOKEN);if(t&&!CFG.modoTeste)chamar("sair",{token:t},true).catch(function(){});
-  LS.removeItem(SESSAO);LS.removeItem(TOKEN);LS.removeItem(GUARDADO);E=null;K=null;
+  LS.removeItem(SESSAO);LS.removeItem(TOKEN);LS.removeItem(GUARDADO);LS.removeItem(PRE+"3c-teste");usar3c(null);E=null;K=null;
   location.hash="#/";rota();
 }
 
@@ -421,6 +424,7 @@ function telaHoje(){
     h+='<div class="cartao destaque"><div class="rot" style="color:var(--gold2)">Missão do dia</div><h2>Missão do dia cumprida</h2><p class="mu">Nada pendente para hoje. Volte amanhã, ou marque a próxima reunião na Agenda.</p>'+
       '<a class="btn sec" href="#/agenda">Abrir a agenda</a></div>';
   }
+  h+=cartaoVoltou3();
   h+='<div class="atalhos">'+atalho("#/agora","play","Vou ter uma conversa agora")+atalho("#/marcar","cal","Marcar reunião")+atalho("#/debriefings","ok","Como foi a conversa")+atalho("#/treinar","card","Treinar 2 min")+'</div>';
   /* a lista do dia: a agenda de hoje e o que mais pede você */
   var os=ocorrencias(hoje(),hoje()), dia=os.map(itemOcorrencia);
@@ -430,6 +434,7 @@ function telaHoje(){
     var dw=new Date().getDay(), rel=E.relatorios[segundaDe(hoje())];
     if((dw===4||dw===5)&&!(rel&&rel.enviado))dia.push(item("#/relatorio","","Relatório da semana","","Preste contas antes de ele perguntar"));
   }
+  h+=cartao3c();
   h+='<div class="sec-t">Para hoje <a href="#/agenda">Ver a semana ›</a></div>'+(dia.length?'<ul class="lista">'+dia.join("")+'</ul>':'<div class="cartao"><p class="mu" style="margin:0">Nada marcado para hoje.</p></div>');
   var p=nivel();
   h+='<a class="cartao" href="#/evolucao" style="display:block;text-decoration:none"><div class="linha-n"><b>Seu nível · '+p.nome+'</b><span>'+(p.prox?plural(p.falta,"missão","missões")+" para o "+p.prox:"O nível mais alto")+'</span></div>'+
@@ -440,6 +445,7 @@ function telaHoje(){
   tela(h,{aba:"hoje"});
   var si=$("#seminst");if(si)si.onclick=function(){E.semInstalar=1;salvar();telaHoje()};
   var pf=$("#ppfecha");if(pf)pf.onclick=function(){E.ppFechado=1;salvar();telaHoje()};
+  ligarVoltou3(telaHoje);subiuDeNivel();
 }
 
 /* ---------- briefing ---------- */
@@ -1432,6 +1438,7 @@ function telaEquipe(){
     '<div class="kpis"><div class="kpi"><b>'+ps.length+'</b><span>'+(ps.length===1?"pessoa":"pessoas")+'</span></div><div class="kpi"><b'+(vence?' style="color:#e9a08c"':"")+'>'+vence+'</b><span>'+(vence===1?"retorno vence hoje":"retornos vencem hoje")+'</span></div><div class="kpi"><b>'+conv+'</b><span>'+(conv===1?"conversa feita":"conversas feitas")+'</span></div></div>'+
     (precisa.length?'<div class="sec-t">Precisa de você</div><ul class="lista">'+precisa.map(linha).join("")+'</ul>':"")+
     (ps.length?'<div class="sec-t">Todos</div><ul class="lista">'+ps.map(linha).join("")+'</ul>':'<div class="cartao"><p class="mu" style="margin:0">A ficha de cada pessoa guarda as conversas, os combinados, os retornos e as reuniões. Comece pondo 2 ou 3 pessoas.</p></div>')+
+    cartao3c()+
     '<form id="fpn" class="campo-f"><label for="pnome">Pôr alguém na equipe</label><div class="linha-f"><input class="inp" id="pnome" autocomplete="off" maxlength="40" placeholder="Nome ou apelido"><button class="btn mini">Pôr</button></div><div class="erro" id="perro"></div></form>'+
     '<p class="dica">Use o nome ou um apelido. Fica só na sua conta.</p>',{aba:"equipe"});
   $("#fpn").onsubmit=function(e){e.preventDefault();var v=$("#pnome").value.trim();if(!v){$("#perro").textContent="Escreva o nome ou um apelido.";return}
@@ -1661,6 +1668,9 @@ function telaConta(){
   tela('<h1>Conta</h1>'+
     '<div class="cartao"><div class="rot">Como você quer ser chamado</div><div class="linha-f"><input class="inp" id="nomeConta" maxlength="30" placeholder="Seu nome ou apelido" value="'+esc(E.nome||"")+'"><button class="btn mini" id="nomeSalva">Salvar</button></div></div>'+
     '<div class="cartao"><div class="rot">Entrou com</div><p style="margin:0">'+esc(email())+'</p></div>'+
+    (tem3c()?'<a class="cartao m3c" href="#/3c"><div class="linha-n"><span class="rot" style="margin:0">Plano 3C · liberado</span>'+tri3()+'</div><p class="mu peq" style="margin:6px 0 0">Seus planos nas três cores: Conduta, Contingência e Comando.</p></a>':"")+
+    (oferta3c()?'<a class="cartao m3oferta" href="#/3c"><div class="rot">Aproveite · Plano 3C</div><h2 style="margin:0 0 4px">Combine com a equipe quem resolve o quê</h2>'+
+      '<p class="mu peq" style="margin:0 0 10px">Um produto à parte, que completa o Briefing do Líder sem mudar nada do que você já tem. Veja como funciona.</p>'+tri3()+'</a>':"")+
     '<a class="cartao destaque" href="#/melhorias" style="display:block;text-decoration:none"><div class="rot" style="color:var(--gold2)">Melhorias</div><h2 style="margin:0 0 4px">O que podemos melhorar no app?</h2><p class="mu peq" style="margin:0">Conte o que não funcionou, o que faltou ou o que ajudou. Vai direto para o WhatsApp do Sargento.</p></a>'+
     '<ul class="lista">'+(instalado()?"":item("#/instalar","","Pôr na tela do celular","","Vira um ícone e abre sem internet"))+
       item("#/intro/0","","Ver de novo como o app funciona","","As telas do primeiro acesso")+
@@ -1673,6 +1683,347 @@ function telaConta(){
   $("#sair").onclick=sair;
   var z=$("#zera");if(z)z.onclick=function(){if(!z.dataset.certo){z.dataset.certo=1;z.textContent="Toque de novo para apagar";return}LS.removeItem(chave());E=null;carregar();aviso("Progresso apagado");location.hash="#/"};
 }
+
+/* ---------- Plano 3C (versão 6, 2027-01-02: módulo dentro do Briefing do Líder, prévia aprovada pelo dono) ----------
+   Produto à parte (R$ 37), liberado pelo mesmo e-mail. O texto dos 22 problemas vem do banco ("modulos" na resposta da
+   função kit) só para quem comprou; aqui não há texto do 3C. Os planos do líder ficam em E.planos3c (o mesmo progresso).
+   Sem cadeado nas telas (pedido do dono): quem não tem vê só a oferta na Conta, e só quando CFG.oferta3c existe.
+   Modelo de um plano: {id,p,a,x:[[cor,texto,quem]],env,ens,criado}. Cor 0 Conduta, 1 Contingência, 2 Comando. */
+var M3=null, GUARDADO3=PRE+"3c", VISTO3=PRE+"3c-visto";
+var CORES3=["Conduta","Contingência","Comando"];
+var DIZ3=["O que o funcionário resolve na hora","O plano B do líder imediato","O que sobe para o chefe, com a recomendação"];
+var QUEM3=["O funcionário","Líder imediato","Chefe"];
+var IPEGA='<svg viewBox="0 0 16 16"><circle cx="5" cy="3" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="13" r="1.4"/><circle cx="11" cy="13" r="1.4"/></svg>';
+function tem3c(){return KIT==="lider"&&!!(M3&&M3.problemas&&M3.problemas.length)}
+function guardado3(){try{var g=JSON.parse(LS.getItem(GUARDADO3));return g&&g.problemas?g:null}catch(e){return null}}
+function usar3c(m){M3=m&&m.problemas?m:null;if(M3)LS.setItem(GUARDADO3,JSON.stringify(M3));else LS.removeItem(GUARDADO3);document.body.classList.toggle("c3",tem3c())}
+/* a oferta aparece só quando a página e o checkout existem (config.js oferta3c); no teste do computador, sempre */
+function oferta3c(){return KIT==="lider"&&!tem3c()&&!!(CFG.oferta3c||CFG.modoTeste||CFG.simular)}
+function tri3(){return '<span class="tri3"><i class="c0"></i><i class="c1"></i><i class="c2"></i></span>'}
+function subiuDeNivel(){if(!tem3c()||LS.getItem(VISTO3))return;LS.setItem(VISTO3,"1");
+  var x=$("#topo");if(x){x.classList.add("subiu");setTimeout(function(){x.classList.remove("subiu")},1600)}
+  setTimeout(function(){aviso("Plano 3C liberado. O seu app subiu de nível.")},300)}
+function plano3(id){return (E.planos3c||[]).filter(function(p){return String(p.id)===String(id)})[0]}
+function equipe3(){return (E.equipe||[]).filter(ativa)}
+function ehNome3(q){return equipe3().some(function(p){return p.nome===q})}
+function contagem3(x){return [0,1,2].map(function(c){return x.filter(function(a){return a[0]===c}).length})}
+
+/* o problema que voltou: a mesma conversa com a mesma pessoa 2 vezes em 30 dias (regra sugerida, a confirmar com o dono) */
+function voltou3(){
+  if(!tem3c())return null;var de=somaDias(hoje(),-30),vis=E.voltou3||{},g={};
+  E.debriefs.forEach(function(d){if(!d.pessoa||!d.data||d.data<de||!ROT[d.n])return;var k=d.n+"|"+d.pessoa;(g[k]=g[k]||[]).push(d)});
+  var ks=Object.keys(g).filter(function(k){return g[k].length>=2&&!vis[k]&&pessoa(k.split("|")[1])});
+  if(!ks.length)return null;var k=ks[0];return {k:k,n:+k.split("|")[0],pid:k.split("|")[1],vezes:g[k].length};
+}
+function cartaoVoltou3(){var v=voltou3();if(!v)return "";
+  return '<div class="cartao voltou3"><div class="rot">O problema voltou</div><h2>'+esc(ROT[v.n].titulo)+' · '+esc(nomePessoa(v.pid))+'</h2>'+
+    '<p class="mu peq">Você teve essa conversa '+v.vezes+' vezes em 30 dias. A conversa resolve o hoje. O Plano 3C combina com a equipe quem resolve o quê, para não voltar.</p>'+
+    '<a class="btn" href="#/3c/novo">Montar um Plano 3C</a><button class="btn sec" data-voltou="'+esc(v.k)+'">Agora não</button></div>'}
+function ligarVoltou3(volta){app.querySelectorAll("[data-voltou]").forEach(function(b){b.onclick=function(){E.voltou3=E.voltou3||{};E.voltou3[b.dataset.voltou]=hoje();salvar();volta()}})}
+function cartao3c(){
+  if(!tem3c())return "";var n=E.planos3c.length;
+  return '<a class="cartao m3c" href="'+(n?"#/3c":"#/3c/novo")+'"><div class="linha-n"><span class="rot" style="margin:0">Plano 3C</span>'+tri3()+'</div>'+
+    '<h2>'+(n?plural(n,"plano combinado","planos combinados"):"Monte o seu primeiro plano")+'</h2>'+
+    '<p class="mu peq" style="margin:0">'+(n?"Toque para ver, mudar ou mandar de novo para a equipe.":"Escolha um problema que se repete na sua equipe. 22 já estão prontos.")+'</p></a>'}
+
+function tela3c(b,c,d){
+  if(KIT!=="lider")return telaHoje();
+  if(!tem3c())return telaOferta3c();
+  if(b==="novo")return telaNovo3c();
+  if(b==="p"&&d==="enviar")return telaEnviar3c(c);
+  if(b==="p")return telaEditor3c(c);
+  return telaPlanos3c();
+}
+function comoFunciona3(){return '<div class="m3cores">'+[0,1,2].map(function(c){return '<div class="m3cor"><i class="bola c'+c+'"></i><div><b>'+CORES3[c]+'</b><p>'+DIZ3[c]+'</p></div></div>'}).join("")+'</div>'}
+
+/* a oferta (só pela Conta): produto à parte, que completa o Briefing sem tirar nada */
+function telaOferta3c(){
+  if(!oferta3c())return telaConta();
+  tela('<div class="m3"><a class="voltar" href="#/conta">‹ Conta</a><div class="rot">Aproveite · Plano 3C</div>'+
+    '<h1>A sua equipe não precisa de mais papelada. Precisa saber o que fazer quando a pressão chegar.</h1>'+
+    '<p class="mu">O Plano 3C é um produto à parte. O Briefing do Líder continua igual: os roteiros, a equipe, a agenda e tudo o que você já fez ficam como estão.</p>'+
+    '<p class="mu">O Briefing prepara a conversa difícil. O Plano 3C combina antes, com a equipe, quem resolve cada problema que se repete, em três cores:</p>'+
+    comoFunciona3()+
+    '<p class="mu">22 problemas comuns já montados. Você arrasta as ações entre as cores, ajusta e manda o plano em PDF pelo WhatsApp.</p>'+
+    '<div class="m3aviso"><b>Use o mesmo e-mail:</b> compre com <b class="k">'+esc(email())+'</b>, o e-mail com que você entra aqui. O Plano 3C abre neste app, sem instalar nada de novo.</div>'+
+    '<div class="m3preco">R$ 37</div>'+
+    (CFG.oferta3c?'<a class="btn" href="'+esc(CFG.oferta3c)+'" target="_blank" rel="noopener">Conhecer o Plano 3C</a>':'<button class="btn" id="o3pag">Conhecer o Plano 3C</button>')+
+    '<button class="btn sec" id="o3lib">Já comprei, liberar</button>'+
+    '<p class="peq mu" style="text-align:center">Garantia de 7 dias · Dúvidas: contato@sargentobittencourt.com.br</p></div>',{aba:""});
+  var pg=$("#o3pag");if(pg)pg.onclick=function(){aviso("No site, aqui abre a página do Plano 3C.")};
+  $("#o3lib").onclick=liberar3c;
+}
+function liberar3c(){
+  var b=$("#o3lib");if(b){b.disabled=true;b.textContent="Conferindo..."}
+  function fim(){if(b){b.disabled=false;b.textContent="Já comprei, liberar"}}
+  if(CFG.modoTeste){LS.setItem(PRE+"3c-teste","1");return teste3c().then(function(){fim();subiuDeNivel();irPara("#/3c")},function(){fim();aviso("Rode python gerar_plano_3c.py --local")})}
+  var t=LS.getItem(TOKEN);if(!t){fim();return}
+  chamar("abrir",{token:t}).then(function(j){fim();
+    if(j.ok){receberKit(j);if(tem3c()){subiuDeNivel();irPara("#/3c");return}}
+    aviso("Ainda não achei o Plano 3C no e-mail "+email()+". Se comprou agora, espere 1 minuto e tente de novo.");
+  },function(){fim();aviso("Sem internet. Tente de novo quando conectar.")});
+}
+/* modo de teste: o texto do 3C vem de conteudo-plano-3c.js (só no computador) */
+function teste3c(){
+  if(window.MODULOS&&window.MODULOS["plano-3c"]){usar3c(window.MODULOS["plano-3c"]);return Promise.resolve()}
+  return carregarScript("conteudo-plano-3c.js").then(function(){usar3c((window.MODULOS||{})["plano-3c"])});
+}
+
+/* os planos */
+function telaPlanos3c(){
+  var h='<div class="m3"><div class="rot">Plano 3C</div><h1>Seus planos</h1>';
+  if(!E.planos3c.length)h+='<p class="mu">Ainda nenhum. Comece por um problema que volta na sua equipe.</p>';
+  h+=E.planos3c.map(function(p){var c=contagem3(p.x);
+    return '<a class="m3plano" href="#/3c/p/'+p.id+'">'+tri3()+'<span><b>'+esc(p.p||"Plano sem nome")+'</b><small>'+c[0]+' · '+c[1]+' · '+c[2]+' ações'+(p.env?' · enviado '+dataBR(p.env):'')+(p.ens?' · ensaiado '+dataBR(p.ens):'')+'</small></span></a>'}).join("");
+  h+='<a class="btn" href="#/3c/novo" style="margin-top:8px">Montar um plano novo</a>'+
+    '<div class="cartao" style="margin-top:14px"><div class="rot">Como funciona</div>'+comoFunciona3()+'<p class="mu peq" style="margin:10px 0 0">Cada problema passa pelas três cores, nessa ordem. O que uma cor resolve não sobe.</p></div></div>';
+  tela(h,{aba:"equipe"});
+}
+var F3={a:"Todas",q:""};
+function telaNovo3c(){
+  var areas=["Todas"];M3.problemas.forEach(function(p){if(areas.indexOf(p.a)<0)areas.push(p.a)});
+  tela('<div class="m3"><a class="voltar" href="#/3c">‹ Seus planos</a><div class="rot">Novo plano</div><h1>Qual problema volta na sua equipe?</h1>'+
+    '<input class="inp m3busca" id="q3" type="search" placeholder="Buscar: atraso, cliente, caixa..." value="'+esc(F3.q)+'">'+
+    '<div class="chips rola" id="a3">'+areas.map(function(a){return '<button data-v="'+esc(a)+'" aria-pressed="'+(a===F3.a)+'">'+esc(a)+'</button>'}).join("")+'</div>'+
+    '<div id="probs3"></div><button class="btn sec" id="zero3" style="margin-top:10px">Começar do zero</button></div>',{aba:"equipe",semAbas:true});
+  function listar(){var q=semAcento(F3.q.trim());
+    var L=M3.problemas.map(function(p,i){return {p:p,i:i}}).filter(function(o){var p=o.p;return (F3.a==="Todas"||p.a===F3.a)&&(!q||semAcento(p.p+" "+p.a+" "+p.x.map(function(x){return x[1]}).join(" ")).indexOf(q)>=0)});
+    $("#probs3").innerHTML=L.length?L.map(function(o){var c=contagem3(o.p.x);
+      return '<button class="m3prob" data-i="'+o.i+'"><span><b>'+esc(o.p.p)+'</b><small>'+esc(o.p.a)+'</small></span><span class="n3"><i class="c0">'+c[0]+'</i><i class="c1">'+c[1]+'</i><i class="c2">'+c[2]+'</i></span></button>'}).join(""):'<p class="mu">Nenhum problema com essa busca. Comece do zero, logo abaixo.</p>';
+    app.querySelectorAll(".m3prob").forEach(function(b){b.onclick=function(){var m=M3.problemas[+b.dataset.i];novo3(m.p,m.a,m.x)}});
+  }
+  listar();
+  $("#q3").oninput=function(){F3.q=this.value;listar()};
+  escolha("#a3",function(v){F3.a=v;listar()});
+  $("#zero3").onclick=function(){novo3("","",[])};
+}
+function novo3(nome,area,x){var id=novoId("3c");
+  E.planos3c.unshift({id:id,p:nome,a:area,x:x.map(function(a){return [a[0],a[1],a[2]]}),criado:hoje()});salvar();location.hash="#/3c/p/"+id}
+
+/* o editor: três cores, arrastar pelos pontinhos, tocar para editar */
+var PID3=null;
+function telaEditor3c(id){
+  var p=plano3(id);if(!p)return telaPlanos3c();PID3=p.id;
+  tela('<div class="m3"><a class="voltar" href="#/3c">‹ Seus planos</a>'+
+    '<input class="m3tit" id="tit3" maxlength="80" value="'+esc(p.p)+'" placeholder="Nome do problema">'+
+    '<div class="m3dica"><span class="m3pg">'+IPEGA+'</span><span>Segure os pontinhos e arraste para mudar de cor. Toque no texto para editar.</span></div>'+
+    '<div id="zonas3"></div><button class="btn sec" id="apaga3" style="margin-top:6px">Apagar este plano</button></div>',
+    {aba:"equipe",semAbas:true,barra:'<a class="btn zapv" href="#/3c/p/'+p.id+'/enviar">'+IC.zapCheio+'Mandar para a equipe</a>'});
+  $("#tit3").oninput=function(){p.p=this.value;salvar()};
+  var ap=$("#apaga3");ap.onclick=function(){if(!ap.dataset.certo){ap.dataset.certo=1;ap.textContent="Toque de novo para apagar";return}
+    E.planos3c=E.planos3c.filter(function(x){return x!==p});salvar();aviso("Plano apagado");location.hash="#/3c"};
+  zonas3();
+}
+function zonas3(){
+  var p=plano3(PID3),z=$("#zonas3");if(!p||!z)return;
+  z.innerHTML=[0,1,2].map(function(c){var it=[];p.x.forEach(function(a,i){if(a[0]===c)it.push(i)});
+    return '<section class="m3zona z'+c+'"><div class="zcab"><b>'+CORES3[c]+'</b><span>'+DIZ3[c]+'</span><em>'+it.length+'</em></div>'+
+      '<div class="lista3" data-c="'+c+'">'+(it.length?it.map(function(i){var a=p.x[i];
+        return '<div class="acao3" data-i="'+i+'"><button class="pega3" aria-label="Arrastar">'+IPEGA+'</button><button class="corpo3" data-ed="'+i+'"><span class="tx">'+esc(a[1])+'</span>'+(a[2]?'<span class="qm">Quem: '+esc(a[2])+'</span>':'')+'</button></div>'}).join(""):'<div class="vazia3">Arraste uma ação para cá</div>')+'</div>'+
+      '<button class="mais3" data-nova="'+c+'">+ Adicionar em '+CORES3[c]+'</button></section>'}).join("");
+  z.querySelectorAll(".pega3").forEach(function(h){h.addEventListener("pointerdown",comecar3)});
+  z.querySelectorAll("[data-ed]").forEach(function(b){b.onclick=function(){editar3(+b.dataset.ed)}});
+  z.querySelectorAll("[data-nova]").forEach(function(b){b.onclick=function(){editar3(-1,+b.dataset.nova)}});
+}
+/* arrastar com o dedo (pointer events, funciona no celular) */
+var AR3=null;
+function comecar3(ev){
+  if(ev.button>0)return;ev.preventDefault();
+  var card=ev.currentTarget.closest(".acao3"),r=card.getBoundingClientRect();
+  var g=card.cloneNode(true);g.classList.add("fantasma3");g.style.width=r.width+"px";g.style.left=r.left+"px";g.style.top=r.top+"px";document.body.appendChild(g);
+  var lugar=document.createElement("div");lugar.className="lugar3";lugar.style.height=r.height+"px";
+  card.parentNode.insertBefore(lugar,card);card.style.display="none";
+  AR3={card:card,g:g,lugar:lugar,dy:ev.clientY-r.top,i:+card.dataset.i,y:ev.clientY};
+  try{ev.currentTarget.setPointerCapture(ev.pointerId)}catch(x){}
+  document.addEventListener("pointermove",mover3,{passive:false});
+  document.addEventListener("pointerup",soltar3);document.addEventListener("pointercancel",soltar3);
+  AR3.tm=setInterval(rolar3,16);
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}
+}
+function rolar3(){if(!AR3)return;var y=AR3.y,H=innerHeight;if(y<90)scrollBy(0,-Math.ceil((90-y)/6));else if(y>H-140)scrollBy(0,Math.ceil((y-(H-140))/6));posicionar3(AR3.y)}
+function mover3(ev){if(!AR3)return;ev.preventDefault();AR3.y=ev.clientY;AR3.g.style.top=(ev.clientY-AR3.dy)+"px";posicionar3(ev.clientY)}
+function posicionar3(y){
+  var zs=app.querySelectorAll(".m3zona"),zona=null;
+  zs.forEach(function(z){var r=z.getBoundingClientRect();if(y>=r.top&&y<=r.bottom)zona=z;z.classList.remove("alvo")});
+  if(!zona){var m=1e9;zs.forEach(function(z){var r=z.getBoundingClientRect(),d=Math.min(Math.abs(y-r.top),Math.abs(y-r.bottom));if(d<m){m=d;zona=z}})}
+  if(!zona)return;zona.classList.add("alvo");
+  var lista=zona.querySelector(".lista3"),vazia=lista.querySelector(".vazia3");if(vazia)vazia.style.display="none";
+  var itens=[].slice.call(lista.querySelectorAll(".acao3")).filter(function(e){return e.style.display!=="none"});
+  var antes=null;for(var k=0;k<itens.length;k++){var r=itens[k].getBoundingClientRect();if(y<r.top+r.height/2){antes=itens[k];break}}
+  if(antes)lista.insertBefore(AR3.lugar,antes);else lista.appendChild(AR3.lugar);
+}
+function soltar3(){
+  if(!AR3)return;clearInterval(AR3.tm);
+  document.removeEventListener("pointermove",mover3);document.removeEventListener("pointerup",soltar3);document.removeEventListener("pointercancel",soltar3);
+  var lista=AR3.lugar.parentNode,c=+lista.dataset.c,p=plano3(PID3),ant=p.x[AR3.i],mov=[c,ant[1],quemAoMudar3(ant[2],ant[0],c)],nova=[];
+  app.querySelectorAll(".lista3").forEach(function(L){var cc=+L.dataset.c;
+    [].slice.call(L.children).forEach(function(el){
+      if(el===AR3.lugar)nova.push(mov);
+      else if(el.classList.contains("acao3")&&el!==AR3.card){var a=p.x[+el.dataset.i];nova.push([cc,a[1],a[2]])}
+    })});
+  var mudou=ant[0]!==c;p.x=nova;salvar();AR3.g.remove();AR3=null;zonas3();
+  if(mudou)aviso("Foi para "+CORES3[c]);
+}
+/* quando a ação muda de cor, o "Quem" acompanha: o padrão vira o da cor nova; um nome da equipe continua,
+   menos no Comando, que é sempre do chefe (regra do dono, 2027-01-02) */
+function quemAoMudar3(q,de,para,papel){
+  if(de===para)return q;
+  if(para===2)return "Chefe";
+  if(ehNome3(q))return q;
+  if(para===0)return papel||QUEM3[0];
+  return QUEM3[1];
+}
+function editar3(i,c){
+  var p=plano3(PID3),a=i>=0?p.x[i]:[c,"",""],cor=a[0];
+  var f=document.createElement("div");f.className="fundo3";
+  f.innerHTML='<div class="folha3" role="dialog" aria-label="Editar ação"><h2>'+(i>=0?"Editar ação":"Nova ação")+'</h2>'+
+    '<label for="etx3">O que fazer</label><textarea id="etx3" maxlength="300">'+esc(a[1])+'</textarea>'+
+    '<label for="equ3">Quem faz</label><input id="equ3" maxlength="40" value="'+esc(a[2]||QUEM3[cor])+'" placeholder="O nome da pessoa ou a função">'+
+    '<div class="chips" id="qch3" style="padding-top:8px"></div>'+
+    '<label>Cor</label><div class="mover3">'+[0,1,2].map(function(k){return '<button data-k="'+k+'" aria-pressed="'+(k===cor)+'"><i class="bola c'+k+'"></i>'+CORES3[k]+'</button>'}).join("")+'</div>'+
+    '<div style="height:14px"></div><button class="btn" id="esalva3">Salvar</button>'+
+    '<div class="btns2"><button class="btn sec" id="efecha3">Cancelar</button>'+(i>=0?'<button class="btn sec" id="eapaga3" style="color:#e9a08c">Apagar</button>':'<span></span>')+'</div></div>';
+  document.body.appendChild(f);
+  /* atalhos do "Quem": Conduta = a função e os nomes da equipe; Contingência = o líder imediato ou alguém escolhido; Comando = o chefe */
+  var papel=a[2]&&QUEM3.indexOf(a[2])<0&&!ehNome3(a[2])?a[2]:"", nomes=equipe3().map(function(x){return x.nome});
+  var qi=f.querySelector("#equ3"),qc=f.querySelector("#qch3");
+  function chipsQuem(){
+    var op=cor===2?["Chefe"]:cor===1?["Líder imediato"].concat(nomes):[papel||"O funcionário"].concat(nomes);
+    qc.innerHTML=op.map(function(o){return '<button aria-pressed="'+(o===qi.value)+'">'+esc(o)+'</button>'}).join("");
+    qc.querySelectorAll("button").forEach(function(b){b.onclick=function(){qi.value=b.textContent;chipsQuem()}});
+  }
+  chipsQuem();qi.oninput=chipsQuem;
+  f.querySelectorAll(".mover3 button").forEach(function(b){b.onclick=function(){var antes=cor;cor=+b.dataset.k;
+    qi.value=quemAoMudar3(qi.value,antes,cor,papel);
+    f.querySelectorAll(".mover3 button").forEach(function(x){x.setAttribute("aria-pressed",String(+x.dataset.k===cor))});chipsQuem()}});
+  function fecha(){f.remove()}
+  f.onclick=function(e){if(e.target===f)fecha()};
+  f.querySelector("#efecha3").onclick=fecha;
+  f.querySelector("#esalva3").onclick=function(){var t=f.querySelector("#etx3").value.trim();if(!t){f.querySelector("#etx3").focus();return}
+    var nova=[cor,t,qi.value.trim()];if(i>=0)p.x.splice(i,1);
+    var pos=0;for(var k=0;k<p.x.length;k++)if(p.x[k][0]<=cor)pos=k+1;
+    p.x.splice(pos,0,nova);salvar();fecha();zonas3()};
+  var ea=f.querySelector("#eapaga3");if(ea)ea.onclick=function(){p.x.splice(i,1);salvar();fecha();zonas3();aviso("Ação apagada")};
+  setTimeout(function(){var t=f.querySelector("#etx3");if(t)t.focus()},50);
+}
+
+/* mandar para a equipe: o PDF pelo WhatsApp */
+var PARA3={t:"equipe",s:"",ps:[]};
+function telaEnviar3c(id){
+  var p=plano3(id);if(!p)return telaPlanos3c();PID3=p.id;
+  var eq=equipe3(), sets=[];eq.forEach(function(x){if(x.setor&&sets.indexOf(x.setor)<0)sets.push(x.setor)});
+  if(PARA3.t==="setor"&&!sets.length)PARA3.t="equipe";
+  if(sets.indexOf(PARA3.s)<0)PARA3.s=sets[0]||"";
+  PARA3.ps=PARA3.ps.filter(function(x){return pessoa(x)});
+  var ops=[["equipe","Equipe toda"]];if(sets.length)ops.push(["setor","Um setor"]);if(eq.length)ops.push(["pessoas","Pessoas"]);
+  var um=PARA3.t==="pessoas"&&PARA3.ps.length===1?pessoa(PARA3.ps[0]):null;
+  tela('<div class="m3"><a class="voltar" href="#/3c/p/'+p.id+'">‹ Voltar ao plano</a><div class="rot">Mandar para a equipe</div><h1>'+esc(p.p||"Plano 3C")+'</h1>'+
+    '<p class="mu peq">Para quem vai?</p><div class="m3seg" id="para3" style="grid-template-columns:repeat('+ops.length+',1fr)">'+ops.map(function(o){return '<button data-v="'+o[0]+'" aria-pressed="'+(PARA3.t===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>'+
+    (PARA3.t==="setor"?'<div class="chips" id="set3" style="margin-bottom:12px">'+sets.map(function(s){return '<button data-v="'+esc(s)+'" aria-pressed="'+(PARA3.s===s)+'">'+esc(s)+'</button>'}).join("")+'</div>':"")+
+    (PARA3.t==="pessoas"?'<div class="chips" id="pes3" style="margin-bottom:12px">'+eq.map(function(x){return '<button data-v="'+x.id+'" aria-pressed="'+(PARA3.ps.indexOf(x.id)>=0)+'">'+esc(x.nome)+'</button>'}).join("")+'</div>':"")+
+    (!eq.length?'<p class="dica">Dica: com a sua equipe no app (aba Equipe), dá para mandar para um setor ou para pessoas, e o nome delas aparece no "Quem faz".</p>':"")+
+    '<p class="mu peq" style="margin-top:4px">A mensagem que vai junto com o PDF:</p><textarea class="m3msg" id="msg3">'+esc(mensagem3(p))+'</textarea>'+
+    '<div style="height:12px"></div><button class="btn zapv" id="env3">'+IC.zapCheio+'Enviar o PDF pelo WhatsApp</button>'+
+    '<button class="btn sec" id="ver3">Ver o PDF antes</button>'+
+    '<ol class="m3passos"><li>Toque em "Enviar o PDF pelo WhatsApp".</li><li>Escolha o WhatsApp.</li><li>Escolha '+(um?esc(um.nome):"o grupo"+(PARA3.t==="setor"?" do "+esc(PARA3.s):" da equipe"))+' e envie.</li></ol>'+
+    '<div class="cartao"><div class="rot">Depois de enviar: ensaie</div><h2>Leia com a equipe, em voz alta, uma vez</h2>'+
+    '<p class="mu peq">10 minutos. Pergunte: "Se acontecer agora, o que cada um faz?" Papel ninguém lembra. O que foi ensaiado, sim.</p>'+
+    (p.ens?'<p class="m3ok">✓ Ensaiado em '+dataBR(p.ens)+'</p>':'')+
+    '<button class="btn sec" id="ens3">'+(p.ens?"Ensaiamos de novo hoje":"Ensaiamos hoje")+'</button></div></div>',{aba:"equipe",manterRolagem:!!telaEnviar3c.fica});
+  telaEnviar3c.fica=false;
+  function fica(){telaEnviar3c.fica=true;var y=window.scrollY;telaEnviar3c(id);window.scrollTo(0,y)}
+  escolha("#para3",function(v){PARA3.t=v;fica()});
+  if($("#set3"))escolha("#set3",function(v){PARA3.s=v;fica()});
+  app.querySelectorAll("#pes3 button").forEach(function(b){b.onclick=function(){var k=PARA3.ps.indexOf(b.dataset.v);if(k>=0)PARA3.ps.splice(k,1);else PARA3.ps.push(b.dataset.v);fica()}});
+  $("#env3").onclick=function(){enviar3(p,$("#msg3").value,um)};
+  $("#ver3").onclick=function(){verPDF3(p)};
+  $("#ens3").onclick=function(){p.ens=hoje();salvar();aviso("Ensaio marcado. Daqui a 30 dias, ensaie de novo.");fica()};
+}
+function mensagem3(p){
+  var oi="Oi, pessoal!",ns=PARA3.ps.map(nomePessoa).filter(Boolean);
+  if(PARA3.t==="pessoas"&&ns.length)oi="Oi, "+listaNomes(ns)+"!";
+  else if(PARA3.t==="setor"&&PARA3.s)oi="Oi, pessoal do "+PARA3.s+"!";
+  return oi+"\n\nCombinei o nosso Plano 3C para quando acontecer: "+(p.p||"este problema")+".\n\nNo PDF:\n🟢 Verde: vocês resolvem na hora, sem me perguntar.\n🟡 Amarelo: o plano B, comigo ou com quem está indicado.\n🔴 Vermelho: sobe para o chefe.\n\nLeiam com calma. Esta semana a gente ensaia junto, 10 minutos.";
+}
+function nomeArq3(p){return "Plano-3C-"+(semAcento(p.p||"plano").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"plano")+".pdf"}
+function verPDF3(p){var u=URL.createObjectURL(new Blob([pdf3(p)],{type:"application/pdf"})),w=null;
+  try{w=window.open(u,"_blank")}catch(x){}
+  if(!w){var a=document.createElement("a");a.href=u;a.download=nomeArq3(p);document.body.appendChild(a);a.click();a.remove();aviso("O PDF foi baixado")}}
+function enviar3(p,txt,um){
+  var bytes=pdf3(p),nome=nomeArq3(p),arq=null;try{arq=new File([bytes],nome,{type:"application/pdf"})}catch(x){}
+  function feito(){p.env=hoje();salvar()}
+  if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){
+    navigator.share({files:[arq],text:txt,title:"Plano 3C"}).then(function(){feito();aviso("Enviado. Agora é ensaiar com a equipe.")},function(e){if(e&&e.name!=="AbortError")reserva3(bytes,nome,txt,um,feito)});
+  }else reserva3(bytes,nome,txt,um,feito);
+}
+/* sem compartilhar arquivo (computador): baixa o PDF e abre o WhatsApp com a mensagem */
+function reserva3(bytes,nome,txt,um,feito){
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"}));a.download=nome;document.body.appendChild(a);a.click();a.remove();
+  var n=um&&zapNum(um.zap);window.open("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(txt),"_blank");
+  feito();aviso("O PDF foi baixado. No WhatsApp, anexe o PDF junto com a mensagem.");
+}
+/* o PDF, feito no próprio celular, sem internet (Helvetica, A4) */
+function pdf3(p){
+  var W=595,H=842,M=44,pags=[],ops=[],y;
+  var CR=[[0.498,0.639,0.353],[0.839,0.647,0.188],[0.769,0.341,0.247]];
+  function larg(s,t,neg){var w=0;for(var i=0;i<s.length;i++){var ch=s[i];
+    w+=/[ilj.,;:'!|]/.test(ch)?.28:/[ frt()\-]/.test(ch)?.34:/[mwMW]/.test(ch)?.84:/[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(ch)?.64:/[0-9]/.test(ch)?.56:.53}
+    return w*t*(neg?1.02:1)}
+  function quebra(s,t,max,neg){var pal=String(s).split(/\s+/),ls=[],l="";pal.forEach(function(w){var n=l?l+" "+w:w;if(larg(n,t,neg)>max&&l){ls.push(l);l=w}else l=n});if(l)ls.push(l);return ls}
+  function enc(s){var o="";for(var i=0;i<s.length;i++){var c=s.charCodeAt(i),ch=s[i];
+    var mp={"\u2022":149,"\u2013":150,"\u2014":150,"\u201c":147,"\u201d":148,"\u2018":145,"\u2019":146,"\u2026":133,"\u20ac":128};
+    if(mp[ch])c=mp[ch];else if(c>255){continue}
+    if(ch==="("||ch===")"||ch==="\\")o+="\\"+ch;else o+=String.fromCharCode(c)}return o}
+  function txt(s,x,yy,t,neg,cor){cor=cor||[0.1,0.1,0.1];ops.push(cor.join(" ")+" rg BT /"+(neg?"F2":"F1")+" "+t+" Tf "+x.toFixed(1)+" "+yy.toFixed(1)+" Td ("+enc(s)+") Tj ET")}
+  function ret(x,yy,w,h,cor){ops.push(cor.join(" ")+" rg "+x.toFixed(1)+" "+yy.toFixed(1)+" "+w.toFixed(1)+" "+h.toFixed(1)+" re f")}
+  function novaPag(){if(ops.length)pags.push(ops.join("\n"));ops=[];
+    ret(0,H-74,W,74,[0.043,0.047,0.039]);
+    ret(0,H-78,W/3,4,CR[0]);ret(W/3,H-78,W/3,4,CR[1]);ret(2*W/3,H-78,W/3+1,4,CR[2]);
+    txt("PLANO 3C",M,H-34,11,true,[0.902,0.773,0.447]);
+    txt(quebra(p.p||"Plano 3C",17,W-2*M,true)[0],M,H-56,17,true,[0.945,0.937,0.91]);
+    y=H-104}
+  function precisa(h){if(y-h<56)novaPag()}
+  novaPag();
+  txt("Combinado por "+(E.nome||"o líder")+" em "+new Date().toLocaleDateString("pt-BR")+". Leia, guarde e ensaie com a equipe.",M,y,9.5,false,[0.35,0.35,0.35]);y-=32;
+  [0,1,2].forEach(function(c){
+    var it=p.x.filter(function(a){return a[0]===c});
+    precisa(60);
+    ret(M,y-8,W-2*M,26,CR[c].map(function(v){return +(v*0.18+0.82).toFixed(3)}));
+    ret(M,y-8,5,26,CR[c]);
+    txt(CORES3[c].toUpperCase(),M+14,y,12.5,true,[0.1,0.1,0.1]);
+    txt(DIZ3[c],M+14+larg(CORES3[c].toUpperCase(),12.5,true)+10,y,9.5,false,[0.35,0.35,0.35]);
+    y-=30;
+    if(!it.length){txt("Nenhuma ação nesta cor.",M+14,y,10,false,[0.45,0.45,0.45]);y-=20}
+    it.forEach(function(a,k){
+      var ls=quebra(a[1],11,W-2*M-34,false),h=ls.length*14+(a[2]?13:0)+8;precisa(h);
+      txt(String(k+1)+".",M+12,y,11,true,CR[c]);
+      ls.forEach(function(l,j){txt(l,M+30,y-j*14,11,false)});y-=ls.length*14;
+      if(a[2]){txt("Quem: "+a[2],M+30,y+1,9,false,[0.42,0.42,0.42]);y-=13}
+      y-=8;
+    });
+    y-=10;
+  });
+  precisa(40);
+  ret(M,y-6,W-2*M,0.8,[0.8,0.8,0.8]);y-=20;
+  txt("Na hora do aperto: comece pelo verde. O que uma cor resolve não sobe.",M,y,10,true,[0.2,0.2,0.2]);
+  pags.push(ops.join("\n"));
+  var obj=[],n=pags.length,i;
+  obj[1]="<< /Type /Catalog /Pages 2 0 R >>";
+  var kids=[];for(i=0;i<n;i++)kids.push((5+i*2)+" 0 R");
+  obj[2]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+n+" >>";
+  obj[3]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>";
+  obj[4]="<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>";
+  for(i=0;i<n;i++){var pg=5+i*2,ct=pg+1;
+    obj[pg]="<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+ct+" 0 R >>";
+    obj[ct]="<< /Length "+pags[i].length+" >>\nstream\n"+pags[i]+"\nendstream"}
+  var s="%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n",off=[0];
+  for(i=1;i<obj.length;i++){off[i]=s.length;s+=i+" 0 obj\n"+obj[i]+"\nendobj\n"}
+  var xr=s.length;s+="xref\n0 "+obj.length+"\n0000000000 65535 f \n";
+  for(i=1;i<obj.length;i++)s+=("0000000000"+off[i]).slice(-10)+" 00000 n \n";
+  s+="trailer\n<< /Size "+obj.length+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+  var u=new Uint8Array(s.length);for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;
+}
+if(CFG.modoTeste||CFG.simular)window.__pdf3=function(p){return pdf3(p)}; /* só para os testes do computador */
 
 /* ---------- rotas ---------- */
 var pronto=false;
@@ -1720,6 +2071,7 @@ function rota(){
     case "conta": return telaConta();
     case "chefe": return telaChefe();
     case "instalar": return telaInstalar();
+    case "3c": return tela3c(b,c,d);
     default: return telaHoje();
   }
 }
@@ -1747,8 +2099,10 @@ function kitDeTeste(){return KIT==="lider"?(window.KIT||(window.KITS||{}).lider)
 function iniciar(){
   marcaDoKit();
   if(CFG.modoTeste){
-    if(kitDeTeste()){usarConteudo(kitDeTeste());pronto=true;return rota()} /* versão de uma página só (link de teste) */
-    return carregarScript(KIT==="lider"?"conteudo.js":"conteudo-ao-comando.js").then(function(){usarConteudo(kitDeTeste());pronto=true;rota()},
+    /* Plano 3C no teste: só depois do "Já comprei, liberar" da Conta (fica marcado neste aparelho) */
+    var com3c=function(){return KIT==="lider"&&LS.getItem(PRE+"3c-teste")?teste3c().catch(function(){}):Promise.resolve()};
+    if(kitDeTeste()){usarConteudo(kitDeTeste());return com3c().then(function(){pronto=true;rota()})} /* versão de uma página só (link de teste) */
+    return carregarScript(KIT==="lider"?"conteudo.js":"conteudo-ao-comando.js").then(function(){usarConteudo(kitDeTeste());return com3c()}).then(function(){pronto=true;rota()},
       function(){tela('<div class="entrar"><h1>Não achei o texto do kit</h1><p class="mu">Rode python gerar_conteudo.py --kit '+KIT+' --local.</p></div>',{semAbas:true})});
   }
   if(CFG.simular)CFG.funcao="/functions/v1/kit";
@@ -1769,7 +2123,7 @@ function iniciar(){
   },function(){
     /* sem internet: abre com a última versão guardada neste aparelho */
     var g=guardadoNoAparelho();
-    if(g&&email()){usarConteudo(g);carregar();pronto=true;rota();aviso("Sem internet: abrindo a versão guardada");return}
+    if(g&&email()){usarConteudo(g);if(KIT==="lider")usar3c(guardado3());carregar();pronto=true;rota();aviso("Sem internet: abrindo a versão guardada");return}
     pronto=true;
     tela('<div class="entrar"><h1>Sem internet</h1><p class="mu">Na primeira vez, o app precisa de internet para abrir. Confira a conexão e tente de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>',{semAbas:true});
   });

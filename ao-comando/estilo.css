@@ -398,10 +398,6 @@ body.c3 .cartao.destaque:before{content:"";position:absolute;inset:-1px;border-r
 .m3c h2{margin:10px 0 4px}
 .m3oferta{border-color:rgba(201,162,75,.3)}
 .m3oferta .tri3{width:72px}
-.voltou3{border-color:rgba(196,87,63,.35);background:linear-gradient(180deg,rgba(196,87,63,.10),var(--bg2) 70%)}
-.voltou3 .rot{color:#e08a74}
-.voltou3 h2{font-size:19px}
-.voltou3 .btn.sec{margin-bottom:0}
 /* telas do módulo */
 .m3cores{display:grid;gap:8px;margin:14px 0}
 .m3cor{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--bg2);border:1px solid var(--line)}

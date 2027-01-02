@@ -424,7 +424,6 @@ function telaHoje(){
     h+='<div class="cartao destaque"><div class="rot" style="color:var(--gold2)">Missão do dia</div><h2>Missão do dia cumprida</h2><p class="mu">Nada pendente para hoje. Volte amanhã, ou marque a próxima reunião na Agenda.</p>'+
       '<a class="btn sec" href="#/agenda">Abrir a agenda</a></div>';
   }
-  h+=cartaoVoltou3();
   h+='<div class="atalhos">'+atalho("#/agora","play","Vou ter uma conversa agora")+atalho("#/marcar","cal","Marcar reunião")+atalho("#/debriefings","ok","Como foi a conversa")+atalho("#/treinar","card","Treinar 2 min")+'</div>';
   /* a lista do dia: a agenda de hoje e o que mais pede você */
   var os=ocorrencias(hoje(),hoje()), dia=os.map(itemOcorrencia);
@@ -445,7 +444,7 @@ function telaHoje(){
   tela(h,{aba:"hoje"});
   var si=$("#seminst");if(si)si.onclick=function(){E.semInstalar=1;salvar();telaHoje()};
   var pf=$("#ppfecha");if(pf)pf.onclick=function(){E.ppFechado=1;salvar();telaHoje()};
-  ligarVoltou3(telaHoje);subiuDeNivel();
+  subiuDeNivel();
 }
 
 /* ---------- briefing ---------- */
@@ -1708,18 +1707,6 @@ function equipe3(){return (E.equipe||[]).filter(ativa)}
 function ehNome3(q){return equipe3().some(function(p){return p.nome===q})}
 function contagem3(x){return [0,1,2].map(function(c){return x.filter(function(a){return a[0]===c}).length})}
 
-/* o problema que voltou: a mesma conversa com a mesma pessoa 2 vezes em 30 dias (regra sugerida, a confirmar com o dono) */
-function voltou3(){
-  if(!tem3c())return null;var de=somaDias(hoje(),-30),vis=E.voltou3||{},g={};
-  E.debriefs.forEach(function(d){if(!d.pessoa||!d.data||d.data<de||!ROT[d.n])return;var k=d.n+"|"+d.pessoa;(g[k]=g[k]||[]).push(d)});
-  var ks=Object.keys(g).filter(function(k){return g[k].length>=2&&!vis[k]&&pessoa(k.split("|")[1])});
-  if(!ks.length)return null;var k=ks[0];return {k:k,n:+k.split("|")[0],pid:k.split("|")[1],vezes:g[k].length};
-}
-function cartaoVoltou3(){var v=voltou3();if(!v)return "";
-  return '<div class="cartao voltou3"><div class="rot">O problema voltou</div><h2>'+esc(ROT[v.n].titulo)+' · '+esc(nomePessoa(v.pid))+'</h2>'+
-    '<p class="mu peq">Você teve essa conversa '+v.vezes+' vezes em 30 dias. A conversa resolve o hoje. O Plano 3C combina com a equipe quem resolve o quê, para não voltar.</p>'+
-    '<a class="btn" href="#/3c/novo">Montar um Plano 3C</a><button class="btn sec" data-voltou="'+esc(v.k)+'">Agora não</button></div>'}
-function ligarVoltou3(volta){app.querySelectorAll("[data-voltou]").forEach(function(b){b.onclick=function(){E.voltou3=E.voltou3||{};E.voltou3[b.dataset.voltou]=hoje();salvar();volta()}})}
 function cartao3c(){
   if(!tem3c())return "";var n=E.planos3c.length;
   return '<a class="cartao m3c" href="'+(n?"#/3c":"#/3c/novo")+'"><div class="linha-n"><span class="rot" style="margin:0">Plano 3C</span>'+tri3()+'</div>'+
